@@ -1,0 +1,518 @@
+@page "/periodos-escolares"
+@inject ServicioPeriodosEscolares Servicio
+
+<header class="encabezado">
+    <div>
+        <div class="migas">Académico / Periodos escolares</div>
+        <h1>Periodos escolares</h1>
+        <p class="subtitulo">
+            Con un periodo activo se pueden crear grupos, inscribir alumnos y moverlos de grupo.
+            Al cerrarlo, todo queda bloqueado menos las evaluaciones.
+            @if (activo is not null)
+            {
+                <span class="insignia activo">Activo: @activo.Codigo</span>
+            }
+            else if (errorCarga is null)
+            {
+                <span class="insignia alerta">Sin periodo activo</span>
+            }
+        </p>
+    </div>
+    @* Un periodo nuevo solo se inicia cuando el anterior ya se cerró (los alumnos suben de nivel al cerrar) *@
+    <button type="button" class="btn btn-primario" disabled="@(activo is not null)"
+            title="@(activo is not null ? $"Primero cierra el periodo {activo.Codigo}" : null)"
+            @onclick="AbrirNuevo">
+        <span class="ico" aria-hidden="true">&#xE710;</span> Iniciar periodo
+    </button>
+</header>
+
+<section class="tarjeta filtros" aria-label="Buscar y filtrar">
+    <div class="campo" style="flex: 1">
+        <label for="buscar">Buscar periodo</label>
+        <input id="buscar" type="search" class="control"
+               placeholder="Código o descripción"
+               @bind="busqueda" @bind:event="oninput" @bind:after="Actualizar" />
+    </div>
+
+    <div class="campo" style="width: 200px">
+        <label for="estado">Estado</label>
+        <select id="estado" class="control" @bind="estado" @bind:after="Actualizar">
+            <option value="">Todos</option>
+            @foreach (var e in Servicio.Estados)
+            {
+                <option value="@e">@e</option>
+            }
+        </select>
+    </div>
+
+    <button type="button" class="btn btn-secundario" @onclick="Limpiar">Limpiar filtros</button>
+</section>
+
+<section class="tarjeta tabla-contenedor" aria-label="Lista de periodos escolares">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudieron cargar los periodos. @errorCarga</div>
+    }
+    else if (filtrados.Count == 0)
+    {
+        <div class="vacio">No se encontraron periodos con esos filtros.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Periodo</th>
+                    <th scope="col">Vigencia</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" style="text-align: right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in PaginaActual)
+                {
+                    <tr>
+                        <td>
+                            <div class="alumno">
+                                <div class="avatar" aria-hidden="true"><span class="ico">&#xE787;</span></div>
+                                <div>
+                                    <div class="alumno-nombre">@p.Descripcion</div>
+                                    <div class="alumno-email">@p.Codigo</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="texto-sec">@p.Vigencia</td>
+                        <td><span class="insignia @(p.Activo ? "activo" : "inactivo")">@p.Estado</span></td>
+                        <td>
+                            <div class="acciones">
+                                <button type="button" class="btn btn-icono" title="Ver"
+                                        aria-label="@($"Ver {p.Codigo}")" @onclick="() => AbrirVer(p)">
+                                    <span class="ico" aria-hidden="true">&#xE890;</span>
+                                </button>
+                                <button type="button" class="btn btn-icono" title="Editar"
+                                        aria-label="@($"Editar {p.Codigo}")" @onclick="() => AbrirEditar(p)">
+                                    <span class="ico" aria-hidden="true">&#xE70F;</span>
+                                </button>
+                                @if (p.Activo)
+                                {
+                                    <button type="button" class="btn btn-icono" title="Cerrar periodo"
+                                            aria-label="@($"Cerrar periodo {p.Codigo}")" @onclick="() => AbrirCierre(p)">
+                                        <span class="ico" aria-hidden="true">&#xE72E;</span>
+                                    </button>
+                                }
+                                <button type="button" class="btn btn-icono" title="Eliminar"
+                                        aria-label="@($"Eliminar {p.Codigo}")" @onclick="() => AbrirEliminar(p)">
+                                    <span class="ico" aria-hidden="true">&#xE74D;</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@Resumen</span>
+        <nav class="paginacion" aria-label="Paginación">
+            <button type="button" class="btn btn-icono" aria-label="Página anterior"
+                    disabled="@(pagina <= 1)" @onclick="() => pagina--">
+                <span class="ico" aria-hidden="true">&#xE76B;</span>
+            </button>
+            <span>Página @pagina de @TotalPaginas</span>
+            <button type="button" class="btn btn-icono" aria-label="Página siguiente"
+                    disabled="@(pagina >= TotalPaginas)" @onclick="() => pagina++">
+                <span class="ico" aria-hidden="true">&#xE76C;</span>
+            </button>
+        </nav>
+    </div>
+</section>
+
+@* ============ Ventana modal: ver / iniciar / editar / eliminar / cerrar periodo ============ *@
+@if (modo != Modo.Cerrado)
+{
+    <div class="modal-fondo" @onclick="Cerrar">
+        <div class="tarjeta modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"
+             @onclick:stopPropagation @onkeydown="TeclaEnModal">
+
+            <h2 id="modal-titulo">@TituloModal</h2>
+
+            @if (modo == Modo.Cierre)
+            {
+                <p style="margin: 0">
+                    Se cerrará el periodo <strong>@periodo.Descripcion</strong> (@periodo.Codigo).
+                    <strong>No se puede deshacer.</strong>
+                </p>
+
+                @if (vistaPrevia is not null)
+                {
+                    <dl class="detalle">
+                        <dt>Alumnos que suben de nivel</dt>
+                        <dd>@vistaPrevia.Cuantos(AccionCierre.Sube)</dd>
+                        <dt>Terminan 5C y se gradúan</dt>
+                        <dd>@vistaPrevia.Cuantos(AccionCierre.Graduado)</dd>
+                        <dt>Grupos que pasan a inactivos</dt>
+                        <dd>@vistaPrevia.GruposADesactivar</dd>
+                        <dt>Grupos siguientes</dt>
+                        <dd>@vistaPrevia.GruposACrear <span class="texto-sec">(se crean al iniciar el próximo periodo)</span></dd>
+                        @if (vistaPrevia.Cuantos(AccionCierre.SinSiguiente) > 0)
+                        {
+                            <dt>Sin cambio (no hay nivel KIDS siguiente)</dt>
+                            <dd>@vistaPrevia.Cuantos(AccionCierre.SinSiguiente)</dd>
+                        }
+                        @if (vistaPrevia.Cuantos(AccionCierre.SinNivel) > 0)
+                        {
+                            <dt>Sin cambio (nivel no reconocido)</dt>
+                            <dd>@vistaPrevia.Cuantos(AccionCierre.SinNivel)</dd>
+                        }
+                    </dl>
+
+                    <p class="ayuda" style="margin: 0">
+                        Después de cerrar ya no se podrán inscribir alumnos ni modificar o eliminar los grupos de
+                        este periodo. Las evaluaciones se podrán seguir capturando.
+                    </p>
+
+                    @* Detalle para revisar antes de confirmar *@
+                    <div style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
+                        @ListaCierre("Se gradúan (terminaron 5C)", vistaPrevia.De(AccionCierre.Graduado), a => $"{a.Alumno} ({a.NivelActual})")
+                        @ListaCierre("No hay nivel KIDS siguiente (se quedan igual)", vistaPrevia.De(AccionCierre.SinSiguiente), a => $"{a.Alumno} ({a.NivelActual})")
+                        @ListaCierre("Con varias inscripciones en el periodo (se tomó la más reciente)", vistaPrevia.Duplicados,
+                                     a => $"{a.Alumno}: {a.Inscripciones} inscripciones, nivel {a.NivelActual}")
+                        @ListaCierre("Nivel no reconocido (se quedan igual)", vistaPrevia.De(AccionCierre.SinNivel), a => $"{a.Alumno} ({a.NivelActual ?? "sin nivel"})")
+                        @ListaCierre("Todos los alumnos", vistaPrevia.Alumnos,
+                                     a => a.NivelNuevo is null ? $"{a.Alumno}: {a.NivelActual}" : $"{a.Alumno}: {a.NivelActual} → {a.NivelNuevo}")
+                    </div>
+
+                    <label style="display: flex; gap: 8px; align-items: center">
+                        <input type="checkbox" @bind="confirmaCierre" />
+                        <span>Revisé el resumen y quiero cerrar el periodo</span>
+                    </label>
+                }
+
+                @if (errorGuardar is not null)
+                {
+                    <div class="validation-message" role="alert">@errorGuardar</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-peligro" disabled="@(vistaPrevia is null || !confirmaCierre)" @onclick="CerrarPeriodo">
+                        <span class="ico" aria-hidden="true">&#xE72E;</span> Cerrar periodo
+                    </button>
+                </div>
+            }
+            else if (modo == Modo.Eliminar)
+            {
+                <p style="margin: 0">
+                    Se eliminará el periodo <strong>@periodo.Descripcion</strong> (@periodo.Codigo).
+                </p>
+                @if (periodo.Activo)
+                {
+                    <p style="margin: 0">
+                        <span class="insignia alerta">Es el periodo activo</span>
+                    </p>
+                    <p class="ayuda" style="margin: 0">
+                        Si lo eliminas no quedará ningún periodo activo, y no se podrán crear grupos
+                        ni inscribir alumnos hasta que inicies otro.
+                    </p>
+                }
+                <p class="ayuda" style="margin: 0">
+                    El registro se conserva en la base de datos con la fecha y el usuario que lo eliminó.
+                </p>
+
+                @if (errorGuardar is not null)
+                {
+                    <div class="validation-message" role="alert">@errorGuardar</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-peligro" @onclick="Eliminar">
+                        <span class="ico" aria-hidden="true">&#xE74D;</span> Eliminar
+                    </button>
+                </div>
+            }
+            else if (modo == Modo.Ver)
+            {
+                <dl class="detalle">
+                    <dt>Código</dt>
+                    <dd>@periodo.Codigo</dd>
+                    <dt>Descripción</dt>
+                    <dd>@periodo.Descripcion</dd>
+                    <dt>Inicio</dt>
+                    <dd>@periodo.FechaInicio?.ToString("dd/MM/yyyy")</dd>
+                    <dt>Fin</dt>
+                    <dd>@periodo.FechaFin?.ToString("dd/MM/yyyy")</dd>
+                    <dt>Estado</dt>
+                    <dd><span class="insignia @(periodo.Activo ? "activo" : "inactivo")">@periodo.Estado</span></dd>
+                    @if (periodo.FechaCierre is DateTime cierre)
+                    {
+                        <dt>Cerrado el</dt>
+                        <dd>@cierre.ToString("dd/MM/yyyy HH:mm")</dd>
+                    }
+                </dl>
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cerrar</button>
+                    <button type="button" class="btn btn-primario" @onclick="() => { modo = Modo.Editar; enfocar = true; }">
+                        <span class="ico" aria-hidden="true">&#xE70F;</span> Editar
+                    </button>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="periodo" OnValidSubmit="Guardar" class="pila">
+                    <DataAnnotationsValidator />
+
+                    <div class="rejilla rejilla-2">
+                        <div class="campo">
+                            <label for="codigo">Código <span class="req">*</span></label>
+                            <InputText id="codigo" class="control" placeholder="Ej. 202601" inputmode="numeric" maxlength="9"
+                                       @ref="campoCodigo" @bind-Value="periodo.Codigo" />
+                            <span class="ayuda">Solo números</span>
+                            <ValidationMessage For="() => periodo.Codigo" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="descripcion">Descripción <span class="req">*</span></label>
+                            <InputText id="descripcion" class="control" placeholder="Ej. Ciclo escolar 2026-2027" maxlength="50"
+                                       @bind-Value="periodo.Descripcion" />
+                            <ValidationMessage For="() => periodo.Descripcion" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="inicio">Fecha de inicio <span class="req">*</span></label>
+                            <InputDate id="inicio" class="control" @bind-Value="periodo.FechaInicio" />
+                            <ValidationMessage For="() => periodo.FechaInicio" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="fin">Fecha de fin <span class="req">*</span></label>
+                            <InputDate id="fin" class="control" @bind-Value="periodo.FechaFin" />
+                            <ValidationMessage For="() => periodo.FechaFin" />
+                        </div>
+                    </div>
+
+                    @if (modo == Modo.Nuevo)
+                    {
+                        <p class="ayuda" style="margin: 0">El periodo quedará activo al guardarlo.</p>
+
+                        @if (gruposSiguientes is not null)
+                        {
+                            <p style="margin: 0">
+                                <span class="insignia alerta">
+                                    Se crearán @gruposSiguientes.Grupos grupos con @gruposSiguientes.Alumnos alumnos
+                                </span>
+                            </p>
+                            <p class="ayuda" style="margin: 0">
+                                Salen de los grupos del periodo @gruposSiguientes.PeriodoOrigen (@gruposSiguientes.DescripcionOrigen),
+                                con el nivel siguiente y el mismo maestro, salón y horario. Los alumnos quedan
+                                inscritos sin montos de pago. Los grupos nacen <strong>inactivos</strong>:
+                                actívalos en la pantalla de Grupos.
+                            </p>
+                        }
+                    }
+
+                    @if (errorGuardar is not null)
+                    {
+                        <div class="validation-message" role="alert">@errorGuardar</div>
+                    }
+
+                    <div class="modal-pie">
+                        <button type="button" class="btn btn-secundario" @onclick="Cerrar">Cancelar</button>
+                        <button type="submit" class="btn btn-primario">
+                            <span class="ico" aria-hidden="true">&#xE74E;</span> @(modo == Modo.Nuevo ? "Iniciar periodo" : "Guardar")
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private const int TamanoPagina = 7;
+
+    private enum Modo { Cerrado, Ver, Nuevo, Editar, Eliminar, Cierre }
+
+    private string busqueda = "";
+    private string estado = "";
+    private int pagina = 1;
+    private List<PeriodoEscolar> filtrados = new();
+    private PeriodoEscolar? activo;
+    private string? errorCarga;
+
+    // Ventana modal. Se trabaja sobre una copia para que "Cancelar" no deje cambios a medias.
+    private Modo modo = Modo.Cerrado;
+    private PeriodoEscolar periodo = new();
+    private string? errorGuardar;
+    private bool enfocar;
+    private InputText? campoCodigo;
+    private ElementReference botonCerrar;
+
+    // Cerrar periodo
+    private VistaPreviaCierre? vistaPrevia;
+    private bool confirmaCierre;
+
+    protected override void OnInitialized()
+    {
+        Servicio.Recargar();
+        Actualizar();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Al abrir la ventana: Ver/Eliminar/Cierre -> botón Cerrar/Cancelar, Nuevo/Editar -> código
+        if (!enfocar) return;
+        enfocar = false;
+
+        if (modo is Modo.Ver or Modo.Eliminar or Modo.Cierre)
+            await botonCerrar.FocusAsync();
+        else if (campoCodigo?.Element is ElementReference codigo)
+            await codigo.FocusAsync();
+    }
+
+    private void Actualizar()
+    {
+        try
+        {
+            filtrados = Servicio.Buscar(busqueda, estado);
+            activo = Servicio.ObtenerPeriodoActivo();
+            errorCarga = null;
+        }
+        catch (Exception ex)
+        {
+            // Por ejemplo, si todavía no se crea el SP NewCisoft_AcademicPeriods
+            filtrados = new();
+            activo = null;
+            errorCarga = ex.Message;
+        }
+
+        pagina = 1;
+    }
+
+    private void Limpiar()
+    {
+        busqueda = estado = "";
+        Actualizar();
+    }
+
+    // Iniciar periodo: grupos que se crearán a partir del último periodo cerrado
+    private GruposSiguientes? gruposSiguientes;
+
+    private void AbrirNuevo()
+    {
+        Abrir(Modo.Nuevo, new PeriodoEscolar());
+
+        try
+        {
+            gruposSiguientes = Servicio.VistaPreviaGruposSiguientes();
+        }
+        catch (Exception ex)
+        {
+            // Por ejemplo, si todavía no se actualiza el SP NewCisoft_AcademicPeriods
+            gruposSiguientes = null;
+            errorGuardar = ex.Message;
+        }
+    }
+
+    private void AbrirEditar(PeriodoEscolar p) => Abrir(Modo.Editar, p.Clonar());
+
+    private void AbrirVer(PeriodoEscolar p) => Abrir(Modo.Ver, p.Clonar());
+
+    private void AbrirEliminar(PeriodoEscolar p) => Abrir(Modo.Eliminar, p.Clonar());
+
+    private void AbrirCierre(PeriodoEscolar p)
+    {
+        Abrir(Modo.Cierre, p.Clonar());
+        confirmaCierre = false;
+
+        try
+        {
+            vistaPrevia = Servicio.VistaPrevia(periodo);
+        }
+        catch (Exception ex)
+        {
+            // Por ejemplo, si todavía no se actualiza el SP NewCisoft_AcademicPeriods
+            vistaPrevia = null;
+            errorGuardar = ex.Message;
+        }
+    }
+
+    private void CerrarPeriodo()
+    {
+        errorGuardar = Servicio.Cerrar(periodo);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        Cerrar();
+        Actualizar();
+    }
+
+    /// <summary>Lista plegable de alumnos para la vista previa del cierre; no se muestra si está vacía.</summary>
+    private static RenderFragment ListaCierre(string titulo, IEnumerable<CambioNivel> alumnos, Func<CambioNivel, string> texto) => __builder =>
+    {
+        var lista = alumnos.ToList();
+        if (lista.Count == 0) return;
+
+        <details>
+            <summary>@titulo (@lista.Count)</summary>
+            <ul style="margin: 4px 0 0; padding-left: 20px">
+                @foreach (var a in lista)
+                {
+                    <li>@texto(a)</li>
+                }
+            </ul>
+        </details>
+    };
+
+    private void Abrir(Modo nuevoModo, PeriodoEscolar p)
+    {
+        periodo = p;
+        modo = nuevoModo;
+        errorGuardar = null;
+        enfocar = true;
+    }
+
+    private void Cerrar() => modo = Modo.Cerrado;
+
+    private void TeclaEnModal(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Cerrar();
+    }
+
+    private void Guardar()
+    {
+        errorGuardar = Servicio.Guardar(periodo);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con lo capturado
+
+        Cerrar();
+        Actualizar();
+    }
+
+    private void Eliminar()
+    {
+        errorGuardar = Servicio.Eliminar(periodo);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        Cerrar();
+        Actualizar();
+    }
+
+    private string TituloModal => modo switch
+    {
+        Modo.Nuevo => "Iniciar periodo escolar",
+        Modo.Editar => "Editar periodo escolar",
+        Modo.Eliminar => "Eliminar periodo escolar",
+        Modo.Cierre => "Cerrar periodo escolar",
+        _ => periodo.Descripcion ?? ""
+    };
+
+    private int TotalPaginas => Math.Max(1, (int)Math.Ceiling(filtrados.Count / (double)TamanoPagina));
+
+    private IEnumerable<PeriodoEscolar> PaginaActual =>
+        filtrados.Skip((pagina - 1) * TamanoPagina).Take(TamanoPagina);
+
+    private string Resumen => filtrados.Count == 0
+        ? "Sin resultados"
+        : $"Mostrando {(pagina - 1) * TamanoPagina + 1}–{Math.Min(pagina * TamanoPagina, filtrados.Count)} de {filtrados.Count} periodos";
+}

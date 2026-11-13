@@ -1,0 +1,748 @@
+@page "/grupos"
+@inject ServicioGrupos Servicio
+
+<header class="encabezado">
+    <div>
+        <div class="migas">Académico / Grupos</div>
+        <h1>Grupos</h1>
+        <p class="subtitulo">
+            Grupos por periodo escolar, de 1A a 5C.
+            @if (periodo is not null)
+            {
+                <span class="insignia @(esActivo ? "activo" : "inactivo")">Periodo @periodo.Codigo@(esActivo ? "" : " · solo consulta")</span>
+            }
+            @if (!hayActivo && errorCarga is null)
+            {
+                <span class="insignia alerta">Sin periodo activo</span>
+            }
+            @if (porActivar > 0 && filtroEstado == "Activo")
+            {
+                <span class="insignia alerta" title="Cambia el filtro Estado a Inactivos para verlos">
+                    @porActivar @(porActivar == 1 ? "grupo inactivo" : "grupos inactivos") por activar
+                </span>
+            }
+        </p>
+    </div>
+    @* Los grupos solo se crean dentro del periodo escolar activo *@
+    <button type="button" class="btn btn-primario" disabled="@(!esActivo)"
+            title="@(esActivo ? null : hayActivo ? "Cambia al periodo activo para crear grupos" : "Inicia un periodo escolar para poder crear grupos")"
+            @onclick="AbrirNuevo">
+        <span class="ico" aria-hidden="true">&#xE710;</span> Nuevo grupo
+    </button>
+</header>
+
+@* Abre en el periodo activo. Los periodos anteriores son solo de consulta *@
+<section class="tarjeta filtros compactos" aria-label="Buscar y filtrar">
+    <div class="campo" style="width: 165px">
+        <label for="filtro-periodo">Periodo</label>
+        <select id="filtro-periodo" class="control" @bind="filtroPeriodo" @bind:after="CambiarPeriodo">
+            @foreach (var p in periodos)
+            {
+                <option value="@p.Id">@p.Codigo · @p.Estado</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="flex: 1; min-width: 160px">
+        <label for="buscar">Buscar grupo</label>
+        <input id="buscar" type="search" class="control"
+               placeholder="Grupo, nivel, maestro o salón"
+               @bind="busqueda" @bind:event="oninput" @bind:after="Actualizar" />
+    </div>
+
+    @* El estado no tiene "Todos": abre en Activos. En un periodo cerrado todos están inactivos y no se filtra *@
+    @if (esActivo)
+    {
+        <div class="campo" style="width: 110px">
+            <label for="estado">Estado</label>
+            <select id="estado" class="control" @bind="filtroEstado" @bind:after="Actualizar">
+                <option value="Activo">Activos</option>
+                <option value="Inactivo">Inactivos</option>
+            </select>
+        </div>
+    }
+
+    <div class="campo" style="width: 190px">
+        <label for="filtro-maestro">Maestro</label>
+        <select id="filtro-maestro" class="control" @bind="filtroMaestro" @bind:after="Actualizar">
+            <option value="">Todos</option>
+            @foreach (var m in maestrosFiltro)
+            {
+                <option value="@m.Id">@m.Texto</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="width: 140px">
+        <label for="filtro-salon">Salón</label>
+        <select id="filtro-salon" class="control" @bind="filtroSalon" @bind:after="Actualizar">
+            <option value="">Todos</option>
+            <option value="@ServicioGrupos.SinSalon">Sin salón</option>
+            @foreach (var s in salonesFiltro)
+            {
+                <option value="@s.Id">@s.Texto</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="width: 110px">
+        <label for="filtro-hora">Hora de inicio</label>
+        <select id="filtro-hora" class="control" @bind="filtroHora" @bind:after="Actualizar">
+            <option value="">Todas</option>
+            @foreach (var h in horasFiltro)
+            {
+                <option value="@h">@h</option>
+            }
+        </select>
+    </div>
+
+    <button type="button" class="btn btn-secundario" @onclick="Limpiar">Limpiar</button>
+</section>
+
+<section class="tarjeta tabla-contenedor" aria-label="Lista de grupos">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudieron cargar los grupos. @errorCarga</div>
+    }
+    else if (periodo is null)
+    {
+        <div class="vacio">No hay periodos escolares. Inicia uno en Académico / Periodos escolares.</div>
+    }
+    else if (filtrados.Count == 0)
+    {
+        <div class="vacio">No se encontraron grupos con esos filtros.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Grupo</th>
+                    <th scope="col">Maestro</th>
+                    <th scope="col">Salón</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Alumnos</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" style="text-align: right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in PaginaActual)
+                {
+                    <tr>
+                        <td>
+                            <div class="alumno">
+                                <div class="avatar" aria-hidden="true"><span class="ico">&#xE7BE;</span></div>
+                                <div>
+                                    <div class="alumno-nombre">@g.Nombre</div>
+                                    <div class="alumno-email">@g.Codigo</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(g.Maestro.Length == 0 ? "—" : g.Maestro)</td>
+                        <td class="texto-sec">@(g.Salon ?? "—")</td>
+                        <td class="texto-sec">@g.Horario</td>
+                        <td>@g.Alumnos</td>
+                        <td><span class="insignia @(g.Activo ? "activo" : "inactivo")">@(g.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td>
+                            <div class="acciones">
+                                <button type="button" class="btn btn-icono" title="Ver"
+                                        aria-label="@($"Ver {g.Nombre}")" @onclick="() => AbrirVer(g)">
+                                    <span class="ico" aria-hidden="true">&#xE890;</span>
+                                </button>
+                                @if (!esActivo)
+                                {
+                                    @* Periodo anterior: solo consulta *@
+                                }
+                                else if (g.Activo)
+                                {
+                                    <button type="button" class="btn btn-icono" title="Editar"
+                                            aria-label="@($"Editar {g.Nombre}")" @onclick="() => AbrirEditar(g)">
+                                        <span class="ico" aria-hidden="true">&#xE70F;</span>
+                                    </button>
+                                    <button type="button" class="btn btn-icono" title="Desactivar"
+                                            aria-label="@($"Desactivar {g.Nombre}")" @onclick="() => AbrirEstado(g)">
+                                        <span class="ico" aria-hidden="true">&#xE711;</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-icono" title="Reactivar"
+                                            aria-label="@($"Reactivar {g.Nombre}")" @onclick="() => AbrirEstado(g)">
+                                        <span class="ico" aria-hidden="true">&#xE72C;</span>
+                                    </button>
+                                }
+                                @if (esActivo)
+                                {
+                                    <button type="button" class="btn btn-icono" title="Eliminar"
+                                            aria-label="@($"Eliminar {g.Nombre}")" @onclick="() => AbrirEliminar(g)">
+                                        <span class="ico" aria-hidden="true">&#xE74D;</span>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@Resumen</span>
+        <nav class="paginacion" aria-label="Paginación">
+            <button type="button" class="btn btn-icono" aria-label="Página anterior"
+                    disabled="@(pagina <= 1)" @onclick="() => pagina--">
+                <span class="ico" aria-hidden="true">&#xE76B;</span>
+            </button>
+            <span>Página @pagina de @TotalPaginas</span>
+            <button type="button" class="btn btn-icono" aria-label="Página siguiente"
+                    disabled="@(pagina >= TotalPaginas)" @onclick="() => pagina++">
+                <span class="ico" aria-hidden="true">&#xE76C;</span>
+            </button>
+        </nav>
+    </div>
+</section>
+
+@* ============ Ventana modal: ver / nuevo / editar / activar-desactivar / eliminar ============ *@
+@if (modo != Modo.Cerrado)
+{
+    <div class="modal-fondo" @onclick="Cerrar">
+        <div class="tarjeta modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"
+             @onclick:stopPropagation @onkeydown="TeclaEnModal">
+
+            <h2 id="modal-titulo">@TituloModal</h2>
+
+            @if (modo == Modo.Eliminar)
+            {
+                <p style="margin: 0">
+                    Se eliminará el grupo <strong>@grupo.Nombre</strong> (@grupo.Codigo).
+                    <strong>No se puede deshacer.</strong>
+                </p>
+                @if (grupo.Alumnos > 0)
+                {
+                    <p style="margin: 0">
+                        <span class="insignia alerta">
+                            Tiene @grupo.Alumnos @(grupo.Alumnos == 1 ? "alumno inscrito" : "alumnos inscritos")
+                        </span>
+                    </p>
+                    <p class="ayuda" style="margin: 0">
+                        Sus inscripciones y pagos se conservan, pero quedarán sin grupo: en la tarjeta de cada
+                        alumno aparecerá "Sin grupo". Si prefieres, muévelos antes a otro grupo desde Ver.
+                    </p>
+                }
+
+                @if (errorGuardar is not null)
+                {
+                    <div class="validation-message" role="alert">@errorGuardar</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-peligro" @onclick="Eliminar">
+                        <span class="ico" aria-hidden="true">&#xE74D;</span> Eliminar
+                    </button>
+                </div>
+            }
+            else if (modo == Modo.Estado)
+            {
+                <p style="margin: 0">
+                    Se @(grupo.Activo ? "desactivará" : "reactivará") el grupo <strong>@grupo.Nombre</strong> (@grupo.Codigo).
+                </p>
+                @if (grupo.Activo)
+                {
+                    @if (grupo.Alumnos > 0)
+                    {
+                        <p style="margin: 0">
+                            <span class="insignia alerta">
+                                Tiene @grupo.Alumnos @(grupo.Alumnos == 1 ? "alumno inscrito" : "alumnos inscritos")
+                            </span>
+                        </p>
+                        <p class="ayuda" style="margin: 0">
+                            Seguirán inscritos en este grupo. Puedes cambiarlos de grupo después desde Ver,
+                            con el filtro en Inactivos.
+                        </p>
+                    }
+                    <p class="ayuda" style="margin: 0">
+                        Un grupo inactivo no se puede editar ni recibir alumnos de otros grupos.
+                    </p>
+                }
+
+                @if (errorGuardar is not null)
+                {
+                    <div class="validation-message" role="alert">@errorGuardar</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
+                    @if (grupo.Activo)
+                    {
+                        <button type="button" class="btn btn-peligro" @onclick="CambiarEstado">
+                            <span class="ico" aria-hidden="true">&#xE711;</span> Desactivar
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-primario" @onclick="CambiarEstado">
+                            <span class="ico" aria-hidden="true">&#xE72C;</span> Reactivar
+                        </button>
+                    }
+                </div>
+            }
+            else if (modo == Modo.Ver)
+            {
+                <dl class="detalle">
+                    <dt>Código</dt>
+                    <dd>@grupo.Codigo</dd>
+                    <dt>Estado</dt>
+                    <dd><span class="insignia @(grupo.Activo ? "activo" : "inactivo")">@(grupo.Activo ? "Activo" : "Inactivo")</span></dd>
+                    <dt>Maestro</dt>
+                    <dd>@(grupo.Maestro.Length == 0 ? "—" : grupo.Maestro)</dd>
+                    <dt>Salón</dt>
+                    <dd>@(grupo.Salon ?? "—")</dd>
+                    <dt>Horario</dt>
+                    <dd>@grupo.Horario</dd>
+                    <dt>Alumnos</dt>
+                    <dd>@alumnos.Count</dd>
+                </dl>
+
+                @* Lista de alumnos con casillas para cambiarlos de grupo (solo en el periodo activo) *@
+                @if (alumnos.Count == 0)
+                {
+                    <p class="texto-sec" style="margin: 0">Sin alumnos inscritos</p>
+                }
+                else if (!esActivo)
+                {
+                    <div style="max-height: 220px; overflow-y: auto">
+                        <ul style="margin: 0; padding-left: 20px">
+                            @foreach (var a in alumnos)
+                            {
+                                <li>@a.Nombre</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <fieldset class="campo">
+                        <legend>Cambiar alumnos de grupo</legend>
+
+                        <label style="display: flex; gap: 8px; align-items: center">
+                            <input type="checkbox" checked="@(seleccionados.Count == alumnos.Count)"
+                                   @onchange="e => SeleccionarTodos((bool)e.Value!)" />
+                            <span>Seleccionar todos</span>
+                        </label>
+
+                        <div style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px">
+                            @foreach (var a in alumnos)
+                            {
+                                <label style="display: flex; gap: 8px; align-items: center">
+                                    <input type="checkbox" checked="@seleccionados.Contains(a.Id)"
+                                           @onchange="e => Seleccionar(a.Id, (bool)e.Value!)" />
+                                    <span>@a.Nombre</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <div class="campo">
+                        <label for="destino">Mover a</label>
+                        <select id="destino" class="control" @bind="destinoId">
+                            <option value="">Selecciona el grupo destino...</option>
+                            @foreach (var g in gruposDestino)
+                            {
+                                <option value="@g.Id">@g.Nombre · @(g.Maestro.Length == 0 ? "sin maestro" : g.Maestro) (@g.Alumnos alumnos)</option>
+                            }
+                        </select>
+                        @if (Destino is Grupo d && d.Nivel != grupo.Nivel)
+                        {
+                            <span class="insignia alerta">El destino es de otro nivel: los alumnos pasarán de @grupo.Nivel a @d.Nivel</span>
+                        }
+                    </div>
+                }
+
+                @if (errorGuardar is not null)
+                {
+                    <div class="validation-message" role="alert">@errorGuardar</div>
+                }
+                @if (mensajeMovimiento is not null)
+                {
+                    <span class="insignia activo" role="status">@mensajeMovimiento</span>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cerrar</button>
+                    @if (esActivo && alumnos.Count > 0)
+                    {
+                        <button type="button" class="btn btn-secundario"
+                                disabled="@(seleccionados.Count == 0 || Destino is null)" @onclick="Mover">
+                            <span class="ico" aria-hidden="true">&#xE8AB;</span> Mover (@seleccionados.Count)
+                        </button>
+                    }
+                    @if (esActivo && grupo.Activo)
+                    {
+                        <button type="button" class="btn btn-primario" @onclick="() => AbrirEditar(grupo)">
+                            <span class="ico" aria-hidden="true">&#xE70F;</span> Editar
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <EditForm Model="formulario" OnValidSubmit="Guardar" class="pila">
+                    <DataAnnotationsValidator />
+
+                    <div class="rejilla rejilla-2">
+                        <div class="campo">
+                            <label for="nivel">Nivel @if (modo == Modo.Nuevo) { <span class="req">*</span> }</label>
+                            @if (modo == Modo.Nuevo)
+                            {
+                                <InputSelect id="nivel" class="control" @ref="campoNivel" @bind-Value="formulario.NivelId">
+                                    <option value="">Selecciona...</option>
+                                    @foreach (var n in niveles)
+                                    {
+                                        <option value="@n.Id">@n.Texto</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="() => formulario.NivelId" />
+                            }
+                            else
+                            {
+                                <input id="nivel" class="control" readonly value="@formulario.Nombre" />
+                                <span class="ayuda">El nivel no se puede cambiar</span>
+                            }
+                        </div>
+
+                        <div class="campo">
+                            <label for="maestro">Maestro <span class="req">*</span></label>
+                            <InputSelect id="maestro" class="control" @ref="campoMaestro" @bind-Value="formulario.MaestroId">
+                                <option value="">Selecciona...</option>
+                                @foreach (var m in maestros)
+                                {
+                                    <option value="@m.Id">@m.Texto</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => formulario.MaestroId" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="inicio">Hora de inicio <span class="req">*</span></label>
+                            <InputDate id="inicio" class="control" Type="InputDateType.Time" @bind-Value="formulario.HoraInicio" />
+                            <ValidationMessage For="() => formulario.HoraInicio" />
+                        </div>
+
+                        <div class="campo">
+                            <label for="fin">Hora de fin</label>
+                            <InputDate id="fin" class="control" Type="InputDateType.Time" @bind-Value="formulario.HoraFin" />
+                        </div>
+
+                        <div class="campo span-2">
+                            <label for="salon">Salón</label>
+                            <InputSelect id="salon" class="control" @bind-Value="formulario.SalonId">
+                                <option value="">Sin salón</option>
+                                @foreach (var s in salones)
+                                {
+                                    <option value="@s.Id">@s.Texto</option>
+                                }
+                            </InputSelect>
+                        </div>
+                    </div>
+
+                    @if (modo == Modo.Nuevo)
+                    {
+                        <p class="ayuda" style="margin: 0">
+                            Se creará en el periodo @periodo?.Codigo. El código y el número del grupo
+                            (p. ej. 1A - 2) se asignan solos.
+                        </p>
+                    }
+
+                    @if (errorGuardar is not null)
+                    {
+                        <div class="validation-message" role="alert">@errorGuardar</div>
+                    }
+
+                    <div class="modal-pie">
+                        <button type="button" class="btn btn-secundario" @onclick="Cerrar">Cancelar</button>
+                        <button type="submit" class="btn btn-primario">
+                            <span class="ico" aria-hidden="true">&#xE74E;</span> @(modo == Modo.Nuevo ? "Crear grupo" : "Guardar")
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private const int TamanoPagina = 8;
+
+    private enum Modo { Cerrado, Ver, Nuevo, Editar, Estado, Eliminar }
+
+    private string busqueda = "";
+    private string filtroEstado = "Activo";   // "Activo" o "Inactivo"
+    private string filtroMaestro = "";   // "" = todos
+    private string filtroSalon = "";     // "" = todos, "0" = sin salón
+    private string filtroHora = "";      // "" = todas, si no "HH:mm"
+    private int pagina = 1;
+    private List<Grupo> filtrados = new();
+    private List<OpcionCatalogo> maestrosFiltro = new();
+    private List<OpcionCatalogo> salonesFiltro = new();
+    private List<string> horasFiltro = new();
+    private PeriodoEscolar? periodo;              // el que se está viendo
+    private bool esActivo;                        // periodo visto = activo: se puede crear, editar, mover...
+    private bool hayActivo;
+    private int porActivar;                       // grupos inactivos del periodo activo
+    private List<PeriodoEscolar> periodos = new();
+    private string filtroPeriodo = "";
+    private string? errorCarga;
+
+    // Ventana modal. Se trabaja sobre una copia para que "Cancelar" no deje cambios a medias.
+    private Modo modo = Modo.Cerrado;
+    private Grupo grupo = new();
+    private List<AlumnoInscrito> alumnos = new();
+
+    // Cambio de grupo (desde la ventana Ver)
+    private HashSet<int> seleccionados = new();
+    private List<Grupo> gruposDestino = new();
+    private string destinoId = "";
+    private string? mensajeMovimiento;
+    private FormularioGrupo formulario = new();
+    private List<OpcionCatalogo> niveles = new();
+    private List<OpcionCatalogo> maestros = new();
+    private List<OpcionCatalogo> salones = new();
+    private string? errorGuardar;
+    private bool enfocar;
+    private InputSelect<int?>? campoNivel;
+    private InputSelect<int?>? campoMaestro;
+    private ElementReference botonCerrar;
+
+    protected override void OnInitialized()
+    {
+        // Periodo activo y número de alumnos frescos cada vez que se abre la pantalla
+        Servicio.Recargar();
+        Actualizar();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Al abrir la ventana: Ver/Estado -> botón Cerrar/Cancelar, Nuevo -> nivel, Editar -> maestro
+        if (!enfocar) return;
+        enfocar = false;
+
+        if (modo is Modo.Ver or Modo.Estado or Modo.Eliminar)
+            await botonCerrar.FocusAsync();
+        else if (modo == Modo.Nuevo && campoNivel?.Element is ElementReference nivel)
+            await nivel.FocusAsync();
+        else if (campoMaestro?.Element is ElementReference maestro)
+            await maestro.FocusAsync();
+    }
+
+    private void Actualizar()
+    {
+        try
+        {
+            periodos = Servicio.Periodos();
+            periodo = Servicio.PeriodoVisto;
+            esActivo = periodo is { Activo: true };
+            hayActivo = Servicio.PeriodoActivo is not null;
+            filtroPeriodo = periodo?.Id.ToString() ?? "";
+            filtrados = Servicio.Buscar(busqueda, esActivo ? filtroEstado == "Activo" : null,
+                                        ComoId(filtroMaestro), ComoId(filtroSalon), filtroHora);
+            // Los grupos que crea "Iniciar periodo" nacen inactivos: se avisa para activarlos
+            porActivar = esActivo ? Servicio.Buscar("", false, null, null, null).Count : 0;
+            maestrosFiltro = Servicio.MaestrosConGrupo();
+            salonesFiltro = Servicio.SalonesConGrupo();
+            horasFiltro = Servicio.HorasConGrupo();
+            errorCarga = null;
+        }
+        catch (Exception ex)
+        {
+            // Por ejemplo, si todavía no se crea el SP NewCisoft_Groups
+            filtrados = new();
+            maestrosFiltro = salonesFiltro = new();
+            horasFiltro = new();
+            periodo = null;
+            esActivo = hayActivo = false;
+            periodos = new();
+            errorCarga = ex.Message;
+        }
+
+        pagina = 1;
+    }
+
+    private static int? ComoId(string valor) => int.TryParse(valor, out int id) ? id : null;
+
+    private void CambiarPeriodo()
+    {
+        if (ComoId(filtroPeriodo) is int id)
+            Servicio.VerPeriodo(id);
+
+        // Los maestros, salones y horas cambian de un periodo a otro
+        filtroMaestro = filtroSalon = filtroHora = "";
+        Actualizar();
+    }
+
+    private void Limpiar()
+    {
+        busqueda = filtroMaestro = filtroSalon = filtroHora = "";
+        filtroEstado = "Activo";
+        Actualizar();
+    }
+
+    private void AbrirVer(Grupo g)
+    {
+        grupo = g;
+        errorGuardar = null;
+        mensajeMovimiento = null;
+        destinoId = "";
+        CargarAlumnos();
+
+        modo = Modo.Ver;
+        enfocar = true;
+    }
+
+    private void CargarAlumnos()
+    {
+        seleccionados.Clear();
+
+        try
+        {
+            alumnos = Servicio.Alumnos(grupo);
+            gruposDestino = Servicio.GruposDestino(grupo);
+        }
+        catch (Exception ex)
+        {
+            alumnos = new();
+            gruposDestino = new();
+            errorGuardar = ex.Message;
+        }
+    }
+
+    private Grupo? Destino => gruposDestino.FirstOrDefault(g => g.Id.ToString() == destinoId);
+
+    private void Seleccionar(int alumnoId, bool marcado)
+    {
+        if (marcado)
+            seleccionados.Add(alumnoId);
+        else
+            seleccionados.Remove(alumnoId);
+    }
+
+    private void SeleccionarTodos(bool marcado)
+    {
+        seleccionados = marcado ? alumnos.Select(a => a.Id).ToHashSet() : new();
+    }
+
+    private void Mover()
+    {
+        if (Destino is not Grupo destino) return;
+
+        int cantidad = seleccionados.Count;
+        mensajeMovimiento = null;
+        errorGuardar = Servicio.Mover(grupo, destino, seleccionados);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        // La ventana se queda abierta para seguir acomodando alumnos del mismo grupo
+        mensajeMovimiento = $"{cantidad} {(cantidad == 1 ? "alumno movido" : "alumnos movidos")} a {destino.Nombre}";
+        destinoId = "";
+        Actualizar();
+        CargarAlumnos();
+    }
+
+    private void AbrirNuevo() => AbrirFormulario(Modo.Nuevo, new FormularioGrupo());
+
+    private void AbrirEditar(Grupo g)
+    {
+        AbrirFormulario(Modo.Editar, FormularioGrupo.Desde(g));
+
+        // Si el maestro del grupo ya está inactivo, se agrega a la lista para no perderlo al guardar
+        if (g.MaestroId is int id && maestros.All(m => m.Id != id))
+            maestros.Insert(0, new OpcionCatalogo(id, $"{g.Maestro} (inactivo)"));
+    }
+
+    private void AbrirFormulario(Modo nuevoModo, FormularioGrupo f)
+    {
+        formulario = f;
+        errorGuardar = null;
+
+        try
+        {
+            (niveles, maestros, salones) = Servicio.Catalogos();
+        }
+        catch (Exception ex)
+        {
+            niveles = maestros = salones = new();
+            errorGuardar = ex.Message;
+        }
+
+        modo = nuevoModo;
+        enfocar = true;
+    }
+
+    private void AbrirEliminar(Grupo g)
+    {
+        grupo = g;
+        errorGuardar = null;
+        modo = Modo.Eliminar;
+        enfocar = true;
+    }
+
+    private void Eliminar()
+    {
+        errorGuardar = Servicio.Eliminar(grupo);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        Cerrar();
+        Actualizar();
+    }
+
+    private void AbrirEstado(Grupo g)
+    {
+        grupo = g;
+        errorGuardar = null;
+        modo = Modo.Estado;
+        enfocar = true;
+    }
+
+    private void CambiarEstado()
+    {
+        errorGuardar = Servicio.CambiarEstado(grupo, !grupo.Activo);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        Cerrar();
+        Actualizar();
+    }
+
+    private void Cerrar() => modo = Modo.Cerrado;
+
+    private void TeclaEnModal(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Cerrar();
+    }
+
+    private void Guardar()
+    {
+        errorGuardar = Servicio.Guardar(formulario);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con lo capturado
+
+        Cerrar();
+        Actualizar();
+    }
+
+    private string TituloModal => modo switch
+    {
+        Modo.Nuevo => "Nuevo grupo",
+        Modo.Editar => $"Editar grupo {formulario.Nombre}",
+        Modo.Estado => grupo.Activo ? "Desactivar grupo" : "Reactivar grupo",
+        Modo.Eliminar => "Eliminar grupo",
+        _ => grupo.Nombre
+    };
+
+    private int TotalPaginas => Math.Max(1, (int)Math.Ceiling(filtrados.Count / (double)TamanoPagina));
+
+    private IEnumerable<Grupo> PaginaActual =>
+        filtrados.Skip((pagina - 1) * TamanoPagina).Take(TamanoPagina);
+
+    private string Resumen => filtrados.Count == 0
+        ? "Sin resultados"
+        : $"Mostrando {(pagina - 1) * TamanoPagina + 1}–{Math.Min(pagina * TamanoPagina, filtrados.Count)} de {filtrados.Count} grupos";
+}

@@ -38,13 +38,14 @@ namespace CISOFTNEW
             tlpInicio.Dock = DockStyle.Top;
             tlpInicio.Location = new Point(32, 24);
             tlpInicio.Name = "tlpInicio";
-            tlpInicio.RowCount = 5;
+            tlpInicio.RowCount = 6;
             tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));   // Encabezado
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));  // Indicadores
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));   // Título "Resumen" (pliega los indicadores)
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));  // Indicadores (0 cuando están ocultos)
             tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));   // Título "Academic"
             tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));   // Tarjetas Academic
             tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 240F));  // Catalogs + Administration
-            tlpInicio.Size = new Size(1000, 566);
+            tlpInicio.Size = new Size(1000, 602);
             tlpInicio.TabIndex = 0;
             //
             // Inicio
