@@ -6,12 +6,12 @@ using Microsoft.Data.SqlClient;
 
 namespace CISOFTNEW.Servicios
 {
-    //Libro de los cursos. Las existencias salen de la base de datos inventario de SOCOADA 10.10.15.2 (solo lectura)
+    /// <summary>Libro de los cursos. Las existencias salen del inventario de SOCOADA (solo lectura).</summary>
     public class Libro
     {
         public int Id { get; set; }
 
-        //Código del inventario (FC1, FC2, FC3, FFC4 ,PSSG.. hasta el momento son los 5 libros que se utilizan). Se captura al dar de alta y ya no cambia.
+        /// <summary>Código del inventario (FC1, PSSG...). Se captura al dar de alta y ya no cambia.</summary>
         [StringLength(30, ErrorMessage = "Máximo 30 caracteres.")]
         public string? Codigo { get; set; }
 
@@ -91,6 +91,29 @@ namespace CISOFTNEW.Servicios
             {
                 // Los RAISERROR del SP llegan aquí con su mensaje, por ejemplo
                 // "Ya existe un libro con el código FC1."
+                return ex.Message;
+            }
+
+            Recargar();
+            return null;
+        }
+
+        /// <summary>Elimina un libro. Regresa un mensaje de error, o null si se eliminó.</summary>
+        public string? Eliminar(Libro libro)
+        {
+            try
+            {
+                EjecutarSP(
+                    new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "DELETE" },
+                    new SqlParameter("@BookId", SqlDbType.Int) { Value = libro.Id });
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                // Llave foránea: otra tabla (por ejemplo, inscripciones) usa este libro
+                return "No se puede eliminar porque hay registros que usan este libro. Desactívalo en su lugar.";
+            }
+            catch (SqlException ex)
+            {
                 return ex.Message;
             }
 

@@ -1,13 +1,16 @@
 using System;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Windows.Forms;
 using CISOFTNEW.Controles;
+using CISOFTNEW.Servicios;
 
 namespace CISOFTNEW
 {
     /// <summary>Pantalla de inicio (dashboard) que se muestra dentro de FrmMain.
-    /// Por ahora es solo visual: los indicadores muestran "—" y los clics no hacen nada.</summary>
+    /// Los indicadores de alumnos y grupos activos se leen de la base; "Pendientes de pago"
+    /// todavía muestra "—" y los clics de las tarjetas no hacen nada.</summary>
     public partial class Inicio : UserControl
     {
         // Colores del diseño (inspo/socoada_home_redesign.html)
@@ -18,10 +21,29 @@ namespace CISOFTNEW
         private static readonly Color AzulClaro = Color.FromArgb(220, 230, 239);     // #DCE6EF
         private static readonly Color FondoClaro = Color.FromArgb(238, 244, 237);    // #EEF4ED
 
-        // Valores de los indicadores (se llenarán desde la base de datos)
+        // Valores de los indicadores (alumnos y grupos se llenan desde la base al cargar)
         private Label lblActiveStudents = null!;
         private Label lblGroupsInProgress = null!;
         private Label lblPendingPayments = null!;
+
+        // Fila de los indicadores en tlpInicio (su alto se calcula con las fuentes, ver AltoIndicadores)
+        private const int FilaIndicadores = 2;
+
+        // Fuentes de las tarjetas de indicadores
+        private static readonly Font FuenteTituloIndicador = new Font("Segoe UI", 10.5F);
+        private static readonly Font FuenteValorIndicador = new Font("Segoe UI Semibold", 24F);
+
+        // Plegar / mostrar los indicadores
+        private Control _indicadores = null!;
+        private Label lblResumenFlecha = null!;
+        private Label lblResumenAccion = null!;
+        private bool _indicadoresVisibles = true;
+
+        // Se recuerda entre sesiones, por usuario de Windows
+        private static readonly string ArchivoPreferencias = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CISOFTNEW",
+            "inicio.config");
 
         public Inicio(string nombreUsuario)
         {
@@ -33,24 +55,263 @@ namespace CISOFTNEW
                 0);
 
             tlpInicio.Controls.Add(
-                CrearIndicadores(),
+                CrearTituloResumen(),
                 0,
                 1);
+
+            _indicadores = CrearIndicadores();
+
+            tlpInicio.Controls.Add(
+                _indicadores,
+                0,
+                FilaIndicadores);
 
             tlpInicio.Controls.Add(
                 CrearTituloSeccion("Académico"),
                 0,
-                2);
+                3);
 
             tlpInicio.Controls.Add(
                 CrearAcademic(),
                 0,
-                3);
+                4);
 
             tlpInicio.Controls.Add(
                 CrearCatalogosYAdministracion(),
                 0,
-                4);
+                5);
+
+            _indicadoresVisibles =
+                LeerIndicadoresVisibles();
+
+            AplicarIndicadores();
+
+            // Los números se leen al mostrarse; FrmMain crea un Inicio nuevo
+            // cada vez que se vuelve al dashboard, así que siempre están al día.
+            Load += async (sender, e) =>
+            {
+                // Se vuelve a aplicar ya con la escala de Windows (125 %, 150 %...) aplicada
+                AplicarIndicadores();
+
+                await CargarIndicadoresAsync();
+            };
+        }
+
+        /// <summary>
+        /// Alto de la fila de indicadores: título + número + relleno de la tarjeta + separación.
+        /// Se calcula con el alto real de las fuentes para que el número no se corte
+        /// cuando Windows usa una escala mayor a 100 %.
+        /// </summary>
+        private float AltoIndicadores()
+        {
+            int relleno = LogicalToDeviceUnits(14) * 2;      // Padding de arriba y abajo de la tarjeta
+            int separacion = LogicalToDeviceUnits(14);       // Margin inferior de la tabla
+            int holgura = LogicalToDeviceUnits(8);
+
+            return relleno
+                + AltoTituloIndicador()
+                + FuenteValorIndicador.Height
+                + holgura
+                + separacion;
+        }
+
+        private int AltoTituloIndicador()
+        {
+            return FuenteTituloIndicador.Height
+                + LogicalToDeviceUnits(8);
+        }
+
+        // ---------- Datos de los indicadores ----------
+
+        /// <summary>Lee los alumnos y grupos activos con los mismos servicios
+        /// que usan las pantallas de Alumnos y Grupos.</summary>
+        private async Task CargarIndicadoresAsync()
+        {
+            // En segundo plano para no congelar la pantalla mientras responde la base
+            Task<int?> alumnos = Task.Run(
+                ContarAlumnosActivos);
+
+            Task<int?> grupos = Task.Run(
+                ContarGruposActivos);
+
+            MostrarValor(
+                lblActiveStudents,
+                await alumnos);
+
+            MostrarValor(
+                lblGroupsInProgress,
+                await grupos);
+        }
+
+        /// <summary>Alumnos que no están dados de baja (filtro "Activo" de la pantalla Alumnos).</summary>
+        private static int? ContarAlumnosActivos()
+        {
+            try
+            {
+                ServicioAlumnos servicio = new ServicioAlumnos();
+
+                servicio.CargarAlumnos();
+
+                return servicio.Buscar(
+                    "",
+                    "",
+                    "",
+                    "Activo").Count;
+            }
+            catch
+            {
+                // Sin conexión: la tarjeta se queda en "—"
+                return null;
+            }
+        }
+
+        /// <summary>Grupos activos del periodo escolar activo (filtro "Activos" de la pantalla Grupos).</summary>
+        private static int? ContarGruposActivos()
+        {
+            try
+            {
+                ServicioGrupos servicio = new ServicioGrupos(
+                    new ServicioPeriodosEscolares());
+
+                // Sin periodo activo, la pantalla de Grupos mostraría otro periodo; aquí no cuenta
+                if (servicio.PeriodoActivo is null)
+                {
+                    return 0;
+                }
+
+                return servicio.Buscar(
+                    "",
+                    true,
+                    null,
+                    null,
+                    null).Count;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private void MostrarValor(
+            Label etiqueta,
+            int? valor)
+        {
+            // Pudo cerrarse el Inicio mientras se consultaba la base
+            if (IsDisposed || etiqueta.IsDisposed)
+            {
+                return;
+            }
+
+            etiqueta.Text = valor is int numero
+                ? numero.ToString("N0", new CultureInfo("es-MX"))
+                : "—";
+        }
+
+        // ---------- Resumen: título que pliega o muestra los indicadores ----------
+
+        private Control CrearTituloResumen()
+        {
+            FlowLayoutPanel titulo = new FlowLayoutPanel();
+            titulo.Dock = DockStyle.Fill;
+            titulo.Margin = new Padding(0);
+            titulo.WrapContents = false;
+            titulo.BackColor = Color.Transparent;
+            titulo.Cursor = Cursors.Hand;
+
+            lblResumenFlecha = CrearIcono(
+                "E70E",
+                9F,
+                AzulPrimario);
+            lblResumenFlecha.AutoSize = false;
+            lblResumenFlecha.Size = new Size(22, 36);
+            lblResumenFlecha.Margin = new Padding(0);
+            lblResumenFlecha.TextAlign = ContentAlignment.MiddleLeft;
+
+            Label lblTitulo = CrearTituloSeccion("Resumen");
+            lblTitulo.Dock = DockStyle.None;
+            lblTitulo.AutoSize = false;
+            lblTitulo.Size = new Size(84, 36);
+
+            lblResumenAccion = new Label();
+            lblResumenAccion.AutoSize = false;
+            lblResumenAccion.Size = new Size(120, 36);
+            lblResumenAccion.Margin = new Padding(0);
+            lblResumenAccion.Font = new Font("Segoe UI", 9.5F);
+            lblResumenAccion.ForeColor = AzulGris;
+            lblResumenAccion.BackColor = Color.Transparent;
+            lblResumenAccion.TextAlign = ContentAlignment.MiddleLeft;
+
+            titulo.Controls.Add(lblResumenFlecha);
+            titulo.Controls.Add(lblTitulo);
+            titulo.Controls.Add(lblResumenAccion);
+
+            // Clic en cualquier parte del título
+            foreach (Control control in new Control[] { titulo, lblResumenFlecha, lblTitulo, lblResumenAccion })
+            {
+                control.Cursor = Cursors.Hand;
+                control.Click += (sender, e) =>
+                    AlternarIndicadores();
+            }
+
+            return titulo;
+        }
+
+        private void AlternarIndicadores()
+        {
+            _indicadoresVisibles = !_indicadoresVisibles;
+
+            AplicarIndicadores();
+
+            GuardarIndicadoresVisibles(
+                _indicadoresVisibles);
+        }
+
+        private void AplicarIndicadores()
+        {
+            _indicadores.Visible = _indicadoresVisibles;
+
+            tlpInicio.RowStyles[FilaIndicadores].Height = _indicadoresVisibles
+                ? AltoIndicadores()
+                : 0F;
+
+            // E70E = flecha arriba (se puede plegar), E70D = flecha abajo (se puede mostrar)
+            lblResumenFlecha.Text = char.ConvertFromUtf32(
+                _indicadoresVisibles ? 0xE70E : 0xE70D);
+
+            lblResumenAccion.Text = _indicadoresVisibles
+                ? "Ocultar datos"
+                : "Mostrar datos";
+        }
+
+        private static bool LeerIndicadoresVisibles()
+        {
+            try
+            {
+                return !File.Exists(ArchivoPreferencias)
+                    || File.ReadAllText(ArchivoPreferencias).Trim() != "indicadores=0";
+            }
+            catch
+            {
+                // Si no se puede leer, se muestran
+                return true;
+            }
+        }
+
+        private static void GuardarIndicadoresVisibles(bool visibles)
+        {
+            try
+            {
+                Directory.CreateDirectory(
+                    Path.GetDirectoryName(ArchivoPreferencias)!);
+
+                File.WriteAllText(
+                    ArchivoPreferencias,
+                    visibles ? "indicadores=1" : "indicadores=0");
+            }
+            catch
+            {
+                // No es grave: la próxima vez se muestran
+            }
         }
 
         // ---------- Encabezado: fecha, saludo y accesos rápidos ----------
@@ -182,7 +443,7 @@ namespace CISOFTNEW
 
             valor.Dock = DockStyle.Fill;
             valor.Text = "—";
-            valor.Font = new Font("Segoe UI Semibold", 24F);
+            valor.Font = FuenteValorIndicador;
             valor.ForeColor = AzulOscuro;
             valor.BackColor = Color.Transparent;
             valor.TextAlign = ContentAlignment.MiddleLeft;
@@ -198,9 +459,9 @@ namespace CISOFTNEW
 
             Label lblTitulo = new Label();
             lblTitulo.Dock = DockStyle.Top;
-            lblTitulo.Height = 30;
+            lblTitulo.Height = AltoTituloIndicador();
             lblTitulo.Text = titulo;
-            lblTitulo.Font = new Font("Segoe UI", 10.5F);
+            lblTitulo.Font = FuenteTituloIndicador;
             lblTitulo.ForeColor = AzulPrimario;
             lblTitulo.BackColor = Color.Transparent;
 

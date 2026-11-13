@@ -36,9 +36,6 @@ namespace CISOFTNEW.Servicios
         /// <summary>Nombre del tipo de sangre (p. ej. "O+"), tomado del catálogo de tipos de sangre.</summary>
         public string? TipoSangre { get; set; }
 
-        [StringLength(500, ErrorMessage = "Máximo 500 caracteres.")]
-        public string? Alergias { get; set; }
-
         [Required(ErrorMessage = "Escribe el correo electrónico.")]
         [EmailAddress(ErrorMessage = "El correo no tiene un formato válido.")]
         public string? Email { get; set; }
@@ -67,16 +64,31 @@ namespace CISOFTNEW.Servicios
         [Required(ErrorMessage = "Escribe la ciudad.")]
         public string? Ciudad { get; set; }
 
-        [Required(ErrorMessage = "Selecciona el tipo.")]
+        /// <summary>Tipo de inscripción. Solo lectura: lo asignará el módulo de Inscripciones.</summary>
         public string? Tipo { get; set; }
 
+        /// <summary>Grupo de su inscripción más reciente. Solo lectura: se cambia desde el módulo de Grupos.</summary>
         public string? Grupo { get; set; }
 
         /// <summary>false = dado de baja: no debe tomarse en cuenta en los demás procesos del sistema.</summary>
         public bool Activo { get; set; } = true;
 
         public int? BloodTypeId {get;set;}
+
+        /// <summary>Alergia del catálogo de alergias; null = ninguna.</summary>
         public int? AllergiesId {get;set;}
+
+        /// <summary>Nivel que le toca (Students.LevelId). Solo lo cambian el cierre de periodo
+        /// y el "Mover" de la pantalla de Grupos.</summary>
+        public int? LevelId { get; set; }
+
+        /// <summary>Código del nivel, por ejemplo "1A" o "2AKIDS", o "GRADUADO" si ya terminó 5C. Solo lectura.</summary>
+        public string? Nivel { get; set; }
+
+        /// <summary>Cuándo terminó el último nivel (5C) al cerrar un periodo; null si no se ha graduado.</summary>
+        public DateTime? FechaGraduacion { get; set; }
+
+        public bool Graduado => FechaGraduacion is not null;
 
 
         // ---- Propiedades calculadas (no se guardan) ----
@@ -92,6 +104,12 @@ namespace CISOFTNEW.Servicios
     }
 
   
+    /// <summary>Opción de un catálogo que puede estar desactivado (alergia o nivel).</summary>
+    public record OpcionConEstado(int Id, string Texto, bool Activo);
+
+    /// <summary>Un renglón del historial del alumno: en qué grupo estuvo en cada periodo.</summary>
+    public record PeriodoCursado(string? Periodo, string? DescripcionPeriodo, string? Grupo, string? Nivel, string? Maestro, DateTime? Fecha);
+
       public class ServicioAlumnos
     {
         private const string SP_ALUMNOS = "NewCisoft_StudentData";
@@ -197,6 +215,11 @@ namespace CISOFTNEW.Servicios
             DataRow r = ds.Tables[0].Rows[0];
             string sexo = (Texto(r, "Sex") ?? "").ToUpperInvariant();
 
+            // La columna llega cuando ya se ejecutó Sql/AgregarGraduadosYGruposSiguientes.sql
+            DateTime? graduacion = r.Table.Columns.Contains("GraduatedDate") && r["GraduatedDate"] != DBNull.Value
+                ? Convert.ToDateTime(r["GraduatedDate"])
+                : null;
+
             return new Alumno
             {
                 Matricula       = Texto(r, "StudentId"),
@@ -221,8 +244,72 @@ namespace CISOFTNEW.Servicios
                 Grupo           = Texto(r, "GroupName"),
                 BloodTypeId     =Entero(r,"BloodTypeId"),
                 AllergiesId = Entero(r, "AllergiesId"),
-                Activo          = r["IsActive"] != DBNull.Value && Convert.ToBoolean(r["IsActive"])
+                LevelId         = Entero(r, "LevelId"),
+                Nivel           = graduacion is null ? Texto(r, "LevelCode") : "GRADUADO",
+                FechaGraduacion = graduacion,
+                Activo         = r["IsActive"] != DBNull.Value && Convert.ToBoolean(r["IsActive"])
             };
+        }
+
+        /// <summary>Periodos y grupos en los que ha estado el alumno, del más reciente al más antiguo (SP: HISTORY).</summary>
+        public List<PeriodoCursado> Historial(string matricula)
+        {
+            if (!int.TryParse(matricula, out int studentId))
+                return new();
+
+            DataSet ds = CISOFTDataOperations.Database.DataOperations.ExecuteProcedure(
+                CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                SP_ALUMNOS,
+                new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "HISTORY" },
+                new SqlParameter("@StudentId", SqlDbType.Int) { Value = studentId });
+
+            if (ds == null || ds.Tables.Count == 0)
+                return new();
+
+            return ds.Tables[0].Rows
+                .Cast<DataRow>()
+                .Select(r => new PeriodoCursado(
+                    Texto(r, "PeriodCode"),
+                    Texto(r, "PeriodDescription"),
+                    Texto(r, "GroupName"),
+                    Texto(r, "LevelCode"),
+                    Texto(r, "TeacherName"),
+                    r["InscriptionDate"] == DBNull.Value ? null : Convert.ToDateTime(r["InscriptionDate"])))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Alergias y niveles no eliminados, activos e inactivos (SP: CATALOGS).
+        /// Se lee cada vez: el catálogo de alergias se puede cambiar desde su pantalla.
+        /// </summary>
+        public (List<OpcionConEstado> Alergias, List<OpcionConEstado> Niveles) Catalogos()
+        {
+            DataSet ds = CISOFTDataOperations.Database.DataOperations.ExecuteProcedure(
+                CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                SP_ALUMNOS,
+                new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "CATALOGS" });
+
+            var alergias = ds.Tables[0].Rows
+                .Cast<DataRow>()
+                .Select(r =>
+                {
+                    string tipo = Texto(r, "AllergiesType") ?? "";
+                    string? detalle = Texto(r, "AllergiesDescription");
+                    // "Cacahuate" se repite en la descripción: solo se agrega si dice algo más
+                    string texto = string.IsNullOrEmpty(detalle) || detalle.Equals(tipo, StringComparison.OrdinalIgnoreCase)
+                        ? tipo
+                        : $"{tipo} — {detalle}";
+                    return new OpcionConEstado(Convert.ToInt32(r["AllergiesId"]), texto, Convert.ToBoolean(r["IsActive"]));
+                })
+                .ToList();
+
+            var niveles = ds.Tables[1].Rows
+                .Cast<DataRow>()
+                .Select(r => new OpcionConEstado(Convert.ToInt32(r["LevelId"]), Texto(r, "LevelCode") ?? "", Convert.ToBoolean(r["IsActive"])))
+                .OrderBy(n => ServicioGrupos.ClaveOrden(n.Texto))
+                .ToList();
+
+            return (alergias, niveles);
         }
 
         /// <summary>TEMPORAL: guarda solo en memoria. Se conecta al SP con INSERT / UPDATE.</summary>
@@ -232,9 +319,8 @@ namespace CISOFTNEW.Servicios
         {
             bool esNuevo = string.IsNullOrEmpty(a.Matricula);
 
-            if (!_tiposPorNombre.TryGetValue(a.Tipo ?? "", out int tipoId))
-                return "Selecciona una clasificación válida.";
-
+            // Tipo de inscripción, No. cliente STG, nivel y grupo no se mandan: en el formulario son
+            // de solo lectura. Al dar de alta quedan vacíos (NULL) y en la edición el SP no los toca.
             var parametros = new[]
             {
                 P("@Option",           esNuevo ? "INSERT" : "UPDATE"),
@@ -247,7 +333,6 @@ namespace CISOFTNEW.Servicios
                 P("@Sex",              a.Sexo == "Masculino" ? "M" : a.Sexo == "Femenino" ? "F" : null),
                 P("@CURP",             Limpio(a.Curp)?.ToUpperInvariant()),
                 P("@Email",            Limpio(a.Email)),
-                P("@StudentTypeId",    tipoId),
                 P("@PersonalPhone",    SoloDigitos(a.Celular)),
                 P("@EmergencyPhone",   SoloDigitos(a.Telefono)),
                 P("@Address",          Limpio(a.Calle)),
@@ -256,7 +341,6 @@ namespace CISOFTNEW.Servicios
                 P("@Neighborhood",     Limpio(a.Colonia)),
                 P("@SatcCodigoPostal", int.TryParse(a.CodigoPostal, out int cp) ? cp : null),
                 P("@City",             Limpio(a.Ciudad)),
-                P("@ClientId",         Limpio(a.NoClienteStg)),
                 P("@AllergiesId",      a.AllergiesId),
                 P("@BloodTypeId",      a.BloodTypeId),
                 P("@IsActive",         a.Activo)

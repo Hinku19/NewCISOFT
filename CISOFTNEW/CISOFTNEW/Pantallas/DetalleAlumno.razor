@@ -74,7 +74,7 @@ else
             <h2 id="h-medicos">Datos médicos</h2>
             <dl class="rejilla datos">
                 <div><dt>Tipo de sangre</dt><dd>@Valor(TipoSangre, "Sin especificar")</dd></div>
-                <div class="span-2"><dt>Alergias</dt><dd>@Valor(alumno.Alergias, "Ninguna registrada")</dd></div>
+                <div class="span-2"><dt>Alergia</dt><dd>@Valor(Alergia, "Ninguna registrada")</dd></div>
             </dl>
         </section>
 
@@ -89,8 +89,48 @@ else
                         else { <span class="pastilla">@alumno.Tipo</span> }
                     </dd>
                 </div>
+                <div><dt>Nivel</dt><dd>@Valor(alumno.Nivel, "Sin nivel")</dd></div>
                 <div><dt>Grupo asignado</dt><dd>@Valor(alumno.Grupo, "Sin grupo")</dd></div>
             </dl>
+        </section>
+
+        @* ============ 6. Historial ============ *@
+        <section class="tarjeta seccion" aria-labelledby="h-historial">
+            <h2 id="h-historial">Historial de periodos</h2>
+            @if (errorHistorial is not null)
+            {
+                <p class="validation-message" role="alert" style="margin: 0">No se pudo cargar el historial. @errorHistorial</p>
+            }
+            else if (historial.Count == 0)
+            {
+                <p class="texto-sec" style="margin: 0">Sin inscripciones registradas</p>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Periodo</th>
+                            <th scope="col">Grupo</th>
+                            <th scope="col">Nivel</th>
+                            <th scope="col">Maestro</th>
+                            <th scope="col">Inscripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in historial)
+                        {
+                            <tr>
+                                <td title="@h.DescripcionPeriodo">@Valor(h.Periodo)</td>
+                                <td>@Valor(h.Grupo, "Sin grupo")</td>
+                                <td class="texto-sec">@Valor(h.Nivel)</td>
+                                <td class="texto-sec">@Valor(h.Maestro)</td>
+                                <td class="texto-sec">@(h.Fecha?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
         </section>
     </div>
 }
@@ -101,8 +141,30 @@ else
 
     private Alumno? alumno;
 
-    protected override void OnParametersSet() =>
+    private List<PeriodoCursado> historial = new();
+    private string? errorHistorial;
+    private List<OpcionConEstado> alergias = new();
+
+    protected override void OnParametersSet()
+    {
         alumno = Matricula is null ? null : Servicio.ObtenerPorMatricula(Matricula);
+        if (alumno is null) return;
+
+        try
+        {
+            historial = Servicio.Historial(alumno.Matricula!);
+            alergias = Servicio.Catalogos().Alergias;
+            errorHistorial = null;
+        }
+        catch (Exception ex)
+        {
+            // Por ejemplo, si todavía no se actualiza el SP NewCisoft_StudentData
+            historial = new();
+            errorHistorial = ex.Message;
+        }
+    }
+
+    private string? Alergia => alergias.FirstOrDefault(a => a.Id == alumno?.AllergiesId)?.Texto;
 
     private string FechaNacimiento => alumno?.FechaNacimiento is DateTime f
         ? $"{f:dd/MM/yyyy} ({Edad(f)} años)"

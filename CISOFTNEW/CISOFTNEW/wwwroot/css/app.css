@@ -121,6 +121,12 @@ h1:focus { outline: none; }
 
 /* ---------- Filtros ---------- */
 .filtros { display: flex; gap: 16px; align-items: flex-end; padding: 20px; }
+/* Variante para pantallas con muchos filtros (Grupos): controles y botón más chicos */
+.filtros.compactos { gap: 10px; padding: 14px 16px; }
+.filtros.compactos .campo { gap: 4px; }
+.filtros.compactos .campo label { font-size: 13px; }
+.filtros.compactos .control { height: 36px; padding: 0 10px; font-size: 14px; border-radius: 8px; }
+.filtros.compactos .btn { height: 36px; padding: 0 12px; font-size: 14px; border-radius: 8px; flex-shrink: 0; }
 
 /* ---------- Tabla ---------- */
 /* flex-shrink 0: la tarjeta nunca se encoge (si no, overflow:hidden cortaba la paginación);

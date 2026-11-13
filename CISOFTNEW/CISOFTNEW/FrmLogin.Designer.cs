@@ -139,9 +139,9 @@
             // 
             pictureBox1.ErrorImage = null;
             pictureBox1.Image = Resource.Resources.EnglishCenter_PrincipalLogo;
-            pictureBox1.Location = new Point(95, 19);
+            pictureBox1.Location = new Point(20, 30);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(194, 192);
+            pictureBox1.Size = new Size(340, 180);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;

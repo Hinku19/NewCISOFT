@@ -39,6 +39,9 @@ namespace CISOFTNEW
 
             _session = session;
 
+            // Para que las pantallas Blazor sepan qué usuario hace los cambios
+            Servicios.SesionActual.Usuario = session;
+
             CargarLogo();
 
             ConfigurarSidebar();
@@ -52,8 +55,8 @@ namespace CISOFTNEW
 
         private void CargarLogo()
         {
-            // Logo horizontal (barra abierta). La imagen original es enorme
-            // (14221 x 3884 px, ~220 MB en memoria): se hace una copia pequeña y se libera la original.
+            // Logo completo de ECSoft (barra abierta). La imagen original es grande
+            // (2172 x 724 px): se hace una copia pequeña y se libera la original.
             using (Bitmap original = Resource.Resources.EnglishCenter_Horizontal)
             {
                 int ancho = 400;
@@ -62,38 +65,13 @@ namespace CISOFTNEW
                 _logoCompleto = new Bitmap(original, ancho, alto);
             }
 
-            // Emblema sin letras (barra contraída)
+            // Emblema "S" sin letras (barra contraída); ya tiene fondo transparente
             using (Bitmap original = Resource.Resources.EnglishCenter_Emblema)
             {
                 int alto = 120;
                 int ancho = original.Width * alto / original.Height;
 
-                Bitmap emblema = new Bitmap(original, ancho, alto);
-
-                QuitarCuadritosDeFondo(emblema);
-
-                _logoEmblema = emblema;
-            }
-        }
-
-        //función que quita el fondo para añadir despues un fondo blanco 
-        private static void QuitarCuadritosDeFondo(Bitmap imagen)
-        {
-            for (int y = 0; y < imagen.Height; y++)
-            {
-                for (int x = 0; x < imagen.Width; x++)
-                {
-                    Color c = imagen.GetPixel(x, y);
-
-                    int mayor = Math.Max(c.R, Math.Max(c.G, c.B));
-                    int menor = Math.Min(c.R, Math.Min(c.G, c.B));
-
-                    // Gris claro: los tres canales parecidos y altos
-                    if (mayor - menor < 24 && menor > 170)
-                    {
-                        imagen.SetPixel(x, y, Color.White);
-                    }
-                }
+                _logoEmblema = new Bitmap(original, ancho, alto);
             }
         }
 
@@ -140,9 +118,20 @@ namespace CISOFTNEW
                 "Grupos",
                 "E7BE");
 
+            btnGroups.Click += (sender, e) =>
+                AbrirGrupos();
+
+            BotonRedondeado btnPeriodos = CrearBotonMenu(
+                "Periodos escolares",
+                "E787");
+
+            btnPeriodos.Click += (sender, e) =>
+                AbrirPeriodosEscolares();
+
             flpMenu.Controls.Add(btnStudents);
             flpMenu.Controls.Add(btnTeachers);
             flpMenu.Controls.Add(btnGroups);
+            flpMenu.Controls.Add(btnPeriodos);
 
             // Catálogos (desplegable)
             ConfigurarCatalogos();
@@ -157,6 +146,9 @@ namespace CISOFTNEW
             BotonRedondeado btnReports = CrearBotonMenu(
                 "Reportes",
                 "E9F9");
+
+            btnReports.Click += (sender, e) =>
+                AbrirReportes();
 
             flpMenu.Controls.Add(btnPayments);
             flpMenu.Controls.Add(btnReports);
@@ -379,6 +371,13 @@ namespace CISOFTNEW
                 new PantallaBlazor("/tipos-estudiante"));
         }
 
+        private void AbrirGrupos()
+        {
+            // Pantalla en Blazor (Pantallas/Grupos.razor)
+            MostrarControl(
+                new PantallaBlazor("/grupos"));
+        }
+
         private void AbrirTeachers()
         {
             var teachersControl = new Tch_TeachersDirectory();
@@ -412,6 +411,20 @@ namespace CISOFTNEW
             // Catálogo en Blazor (Pantallas/TiposSangre.razor)
             MostrarControl(
                 new PantallaBlazor("/tipos-sangre"));
+        }
+
+        private void AbrirPeriodosEscolares()
+        {
+            // Pantalla en Blazor (Pantallas/PeriodosEscolares.razor)
+            MostrarControl(
+                new PantallaBlazor("/periodos-escolares"));
+        }
+
+        private void AbrirReportes()
+        {
+            // Pantalla en Blazor (Pantallas/Reportes.razor)
+            MostrarControl(
+                new PantallaBlazor("/reportes"));
         }
 
         private void AbrirAlergias()

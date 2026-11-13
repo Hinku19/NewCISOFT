@@ -85,6 +85,10 @@
                                         aria-label="@($"Editar {l.Descripcion}")" @onclick="() => AbrirEditar(l)">
                                     <span class="ico" aria-hidden="true">&#xE70F;</span>
                                 </button>
+                                <button type="button" class="btn btn-icono" title="Eliminar"
+                                        aria-label="@($"Eliminar {l.Descripcion}")" @onclick="() => AbrirEliminar(l)">
+                                    <span class="ico" aria-hidden="true">&#xE74D;</span>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -109,7 +113,7 @@
     </div>
 </section>
 
-@* ============ Ventana modal: ver / nuevo / editar ============ *@
+@* ============ Ventana modal: ver / nuevo / editar / eliminar ============ *@
 @if (modo != Modo.Cerrado)
 {
     <div class="modal-fondo" @onclick="Cerrar">
@@ -118,7 +122,47 @@
 
             <h2 id="modal-titulo">@TituloModal</h2>
 
-            @if (modo == Modo.Ver)
+            @if (modo == Modo.Eliminar)
+            {
+                @if (libro.Niveles.Length > 0)
+                {
+                    @* Si lo usan niveles activos, ni siquiera se ofrece borrar *@
+                    <p style="margin: 0">
+                        No se puede eliminar <strong>@libro.Descripcion</strong> porque lo usan los niveles
+                        <strong>@libro.Niveles</strong>.
+                    </p>
+                    <p class="ayuda" style="margin: 0">
+                        Asígnales otro libro en el catálogo de niveles, o desactiva este libro desde Editar.
+                    </p>
+
+                    <div class="modal-pie">
+                        <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cerrar</button>
+                    </div>
+                }
+                else
+                {
+                    <p style="margin: 0">
+                        Se eliminará <strong>@libro.Descripcion</strong> (@(libro.Codigo ?? "sin código")) del catálogo.
+                        Esta acción no se puede deshacer.
+                    </p>
+                    <p class="ayuda" style="margin: 0">
+                        Si el libro ya no se usa pero quieres conservar su historial, mejor desactívalo desde Editar.
+                    </p>
+
+                    @if (errorGuardar is not null)
+                    {
+                        <div class="validation-message" role="alert">@errorGuardar</div>
+                    }
+
+                    <div class="modal-pie">
+                        <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
+                        <button type="button" class="btn btn-peligro" @onclick="Eliminar">
+                            <span class="ico" aria-hidden="true">&#xE74D;</span> Eliminar
+                        </button>
+                    </div>
+                }
+            }
+            else if (modo == Modo.Ver)
             {
                 <dl class="detalle">
                     <dt>Código</dt>
@@ -201,10 +245,10 @@
 @code {
     private const int TamanoPagina = 7;
 
-    private enum Modo { Cerrado, Ver, Nuevo, Editar }
+    private enum Modo { Cerrado, Ver, Nuevo, Editar, Eliminar }
 
     private string busqueda = "";
-    private string estado = "";
+    private string estado = "Activo";
     private int pagina = 1;
     private List<Libro> filtrados = new();
     private string? errorCarga;
@@ -227,11 +271,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Al abrir la ventana: Ver -> botón Cerrar, Nuevo -> código, Editar -> nombre
+        // Al abrir la ventana: Ver/Eliminar -> botón Cerrar/Cancelar, Nuevo -> código, Editar -> nombre
         if (!enfocar) return;
         enfocar = false;
 
-        if (modo == Modo.Ver)
+        if (modo is Modo.Ver or Modo.Eliminar)
             await botonCerrar.FocusAsync();
         else if (modo == Modo.Nuevo && campoCodigo?.Element is ElementReference codigo)
             await codigo.FocusAsync();
@@ -264,7 +308,8 @@
 
     private void Limpiar()
     {
-        busqueda = estado = "";
+        busqueda = "";
+        estado = "Activo";
         Actualizar();
     }
 
@@ -273,6 +318,8 @@
     private void AbrirEditar(Libro l) => Abrir(Modo.Editar, l.Clonar());
 
     private void AbrirVer(Libro l) => Abrir(Modo.Ver, l.Clonar());
+
+    private void AbrirEliminar(Libro l) => Abrir(Modo.Eliminar, l.Clonar());
 
     private void Abrir(Modo nuevoModo, Libro l)
     {
@@ -298,10 +345,20 @@
         Actualizar();
     }
 
+    private void Eliminar()
+    {
+        errorGuardar = Servicio.Eliminar(libro);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        Cerrar();
+        Actualizar();
+    }
+
     private string TituloModal => modo switch
     {
         Modo.Nuevo => "Nuevo libro",
         Modo.Editar => "Editar libro",
+        Modo.Eliminar => "Eliminar libro",
         _ => libro.Descripcion ?? ""
     };
 

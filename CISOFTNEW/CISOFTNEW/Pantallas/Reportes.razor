@@ -1,0 +1,141 @@
+@page "/reportes"
+@inject ServicioReportes Servicio
+@inject NavigationManager Nav
+
+<header class="encabezado">
+    <div>
+        <div class="migas">Administración / Reportes</div>
+        <h1>Reportes</h1>
+        <p class="subtitulo">Elige un reporte para consultarlo. Se irán agregando más poco a poco.</p>
+    </div>
+</header>
+
+<section class="tarjeta filtros" aria-label="Buscar y filtrar">
+    <div class="campo" style="flex: 1">
+        <label for="buscar">Buscar reporte</label>
+        <input id="buscar" type="search" class="control"
+               placeholder="Nombre o descripción"
+               @bind="busqueda" @bind:event="oninput" @bind:after="Actualizar" />
+    </div>
+
+    <div class="campo" style="width: 200px">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" class="control" @bind="categoria" @bind:after="Actualizar">
+            <option value="">Todas</option>
+            @foreach (var c in Servicio.Categorias)
+            {
+                <option value="@c">@c</option>
+            }
+        </select>
+    </div>
+
+    <button type="button" class="btn btn-secundario" @onclick="Limpiar">Limpiar filtros</button>
+</section>
+
+<section class="tarjeta tabla-contenedor" aria-label="Lista de reportes">
+    @if (filtrados.Count == 0)
+    {
+        <div class="vacio">No se encontraron reportes con esos filtros.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Reporte</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" style="text-align: right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in PaginaActual)
+                {
+                    <tr>
+                        <td>
+                            <div class="alumno">
+                                <div class="avatar" aria-hidden="true"><span class="ico">@Icono(r)</span></div>
+                                <div>
+                                    <div class="alumno-nombre">@r.Nombre</div>
+                                    <div class="alumno-email">@r.Descripcion</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="texto-sec">@r.Categoria</td>
+                        <td>
+                            <span class="insignia @(r.Disponible ? "activo" : "alerta")">
+                                @(r.Disponible ? "Disponible" : "En construcción")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="acciones">
+                                <button type="button" class="btn btn-icono"
+                                        title="@(r.Disponible ? "Abrir reporte" : "Este reporte todavía no está disponible")"
+                                        aria-label="@($"Abrir {r.Nombre}")"
+                                        disabled="@(!r.Disponible)" @onclick="() => Abrir(r)">
+                                    <span class="ico" aria-hidden="true">&#xE8A7;</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@Resumen</span>
+        <nav class="paginacion" aria-label="Paginación">
+            <button type="button" class="btn btn-icono" aria-label="Página anterior"
+                    disabled="@(pagina <= 1)" @onclick="() => pagina--">
+                <span class="ico" aria-hidden="true">&#xE76B;</span>
+            </button>
+            <span>Página @pagina de @TotalPaginas</span>
+            <button type="button" class="btn btn-icono" aria-label="Página siguiente"
+                    disabled="@(pagina >= TotalPaginas)" @onclick="() => pagina++">
+                <span class="ico" aria-hidden="true">&#xE76C;</span>
+            </button>
+        </nav>
+    </div>
+</section>
+
+@code {
+    private const int TamanoPagina = 7;
+
+    private string busqueda = "";
+    private string categoria = "";
+    private int pagina = 1;
+    private List<Reporte> filtrados = new();
+
+    protected override void OnInitialized() => Actualizar();
+
+    private void Actualizar()
+    {
+        filtrados = Servicio.Buscar(busqueda, categoria);
+        pagina = 1;
+    }
+
+    private void Limpiar()
+    {
+        busqueda = categoria = "";
+        Actualizar();
+    }
+
+    private void Abrir(Reporte r)
+    {
+        if (r.Ruta is not null)
+            Nav.NavigateTo(r.Ruta);
+    }
+
+    /// <summary>Carácter de Segoe MDL2 Assets a partir de su código ("E716").</summary>
+    private static string Icono(Reporte r) => char.ConvertFromUtf32(Convert.ToInt32(r.Icono, 16));
+
+    private int TotalPaginas => Math.Max(1, (int)Math.Ceiling(filtrados.Count / (double)TamanoPagina));
+
+    private IEnumerable<Reporte> PaginaActual =>
+        filtrados.Skip((pagina - 1) * TamanoPagina).Take(TamanoPagina);
+
+    private string Resumen => filtrados.Count == 0
+        ? "Sin resultados"
+        : $"Mostrando {(pagina - 1) * TamanoPagina + 1}–{Math.Min(pagina * TamanoPagina, filtrados.Count)} de {filtrados.Count} reportes";
+}

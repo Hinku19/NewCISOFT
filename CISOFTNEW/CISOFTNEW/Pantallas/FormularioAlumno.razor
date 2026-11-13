@@ -28,7 +28,8 @@
             </div>
             <div class="campo">
                 <label for="stg">No. cliente STG</label>
-                <InputText id="stg" class="control" @bind-Value="alumno.NoClienteStg" />
+                <input id="stg" class="control" readonly value="@SoloLectura(alumno.NoClienteStg, "Se asigna en la inscripción")" />
+                <span class="ayuda">Viene del módulo de Inscripciones</span>
             </div>
             <div></div>
 
@@ -163,10 +164,15 @@
                 </InputSelect>
             </div>
             <div class="campo span-2">
-                <label for="alergias">Alergias</label>
-                <InputTextArea id="alergias" class="control area" rows="3" maxlength="500"
-                               placeholder="Ej. penicilina, cacahuate. Déjalo vacío si no tiene." @bind-Value="alumno.Alergias" />
-                <ValidationMessage For="() => alumno.Alergias" />
+                <label for="alergias">Alergia</label>
+                <InputSelect id="alergias" class="control" @bind-Value="alumno.AllergiesId">
+                    <option value="">Ninguna</option>
+                    @foreach (var a in Disponibles(alergias, alumno.AllergiesId))
+                    {
+                        <option value="@a.Id">@a.Texto</option>
+                    }
+                </InputSelect>
+                <span class="ayuda">Del catálogo de alergias</span>
             </div>
         </div>
     </section>
@@ -176,27 +182,27 @@
         <div>
             <h2 id="h-tipo">Tipo y grupo</h2>
         </div>
+        @* Tipo, nivel y grupo son de consulta: el tipo vendrá de Inscripciones, y el nivel y el
+           grupo cambian con el cierre de periodo o moviendo al alumno en la pantalla de Grupos *@
         <div class="rejilla">
             <div class="campo">
-                <label for="tipo">Tipo de inscripción <span class="req">*</span></label>
-                <InputSelect id="tipo" class="control" @bind-Value="alumno.Tipo">
-                    <option value="">Selecciona una opción</option>
-                    @foreach (var c in Servicio.Tipos)
-                    {
-                        <option value="@c">@c</option>
-                    }
-                </InputSelect>
-                <ValidationMessage For="() => alumno.Tipo" />
+                <label for="tipo">Tipo de inscripción</label>
+                <input id="tipo" class="control" readonly value="@SoloLectura(alumno.Tipo, "Se asigna en la inscripción")" />
+                <span class="ayuda">Viene del módulo de Inscripciones</span>
+            </div>
+            <div class="campo">
+                <label for="nivel">Nivel</label>
+                <input id="nivel" class="control" readonly value="@SoloLectura(alumno.Nivel, "Sin nivel")" />
+                <span class="ayuda">
+                    @(alumno.FechaGraduacion is DateTime graduacion
+                        ? $"Terminó 5C el {graduacion:dd/MM/yyyy}"
+                        : "Sube al cerrar el periodo escolar")
+                </span>
             </div>
             <div class="campo">
                 <label for="grupo">Grupo asignado</label>
-                <InputSelect id="grupo" class="control" @bind-Value="alumno.Grupo">
-                    <option value="">Sin grupo</option>
-                    @foreach (var g in Servicio.Grupos)
-                    {
-                        <option value="@g">@g</option>
-                    }
-                </InputSelect>
+                <input id="grupo" class="control" readonly value="@SoloLectura(alumno.Grupo, "Sin grupo")" />
+                <span class="ayuda">Se cambia desde el módulo de Grupos</span>
             </div>
             <fieldset class="campo">
                 <legend>Estado</legend>
@@ -216,6 +222,10 @@
                 @if (errorGuardar is not null)
         {
             <div class="validation-message">@errorGuardar</div>
+        }
+        @if (errorCatalogos is not null)
+        {
+            <div class="validation-message">No se pudieron cargar las alergias. @errorCatalogos</div>
         }
         <button type="button" class="btn btn-secundario" @onclick='() => Nav.NavigateTo("alumnos")'>Cancelar</button>
         <button type="submit" class="btn btn-primario">
@@ -237,7 +247,33 @@
         esNuevo = existente is null;
         // Trabajamos sobre una copia para que "Cancelar" no deje cambios a medias
         alumno = existente?.Clonar() ?? new Alumno();
+
+        try
+        {
+            // Los niveles ya no se eligen aquí (el nivel es de solo lectura)
+            alergias = Servicio.Catalogos().Alergias;
+            errorCatalogos = null;
+        }
+        catch (Exception ex)
+        {
+            alergias = new();
+            errorCatalogos = ex.Message;
+        }
     }
+
+    private List<OpcionConEstado> alergias = new();
+    private string? errorCatalogos;
+
+    /// <summary>Texto de un recuadro de solo lectura: el valor, o la leyenda si está vacío.</summary>
+    private static string SoloLectura(string? valor, string siVacio) =>
+        string.IsNullOrWhiteSpace(valor) ? siVacio : valor;
+
+    /// <summary>Opciones activas. Si el alumno ya tenía una que después se desactivó,
+    /// se conserva en la lista para no perderla al editar.</summary>
+    private static IEnumerable<OpcionConEstado> Disponibles(List<OpcionConEstado> opciones, int? actual) =>
+        opciones
+            .Where(o => o.Activo || o.Id == actual)
+            .Select(o => o.Activo ? o : o with { Texto = $"{o.Texto} (inactivo)" });
 
     private string Titulo => esNuevo ? "Nuevo alumno" : "Editar alumno";
 
