@@ -530,6 +530,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(238, 244, 237);
             Controls.Add(tlpPaginacion);
             Name = "Cat_LevelsDirectory";
             Size = new Size(1461, 863);

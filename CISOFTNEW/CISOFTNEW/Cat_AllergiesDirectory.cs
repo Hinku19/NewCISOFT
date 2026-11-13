@@ -308,75 +308,94 @@ namespace CISOFTNEW
             dgvAlergias.AllowUserToResizeRows = false;
             dgvAlergias.RowHeadersVisible = false;
             dgvAlergias.MultiSelect = false;
-            dgvAlergias.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-            dgvAlergias.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
+            dgvAlergias.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgvAlergias.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvAlergias.EnableHeadersVisualStyles = false;
             dgvAlergias.BackgroundColor = Color.White;
             dgvAlergias.BorderStyle = BorderStyle.None;
-            dgvAlergias.CellBorderStyle = DataGridViewCellBorderStyle.None;
-            dgvAlergias.GridColor = dgvAlergias.BackgroundColor;
-            dgvAlergias.AdvancedCellBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None;
-            dgvAlergias.ColumnHeadersHeight = 46;
-            dgvAlergias.RowTemplate.Height = 76;
+
+            // Igual que el grid de salones: separadores horizontales claros.
+            dgvAlergias.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvAlergias.GridColor = Color.FromArgb(219, 229, 236);
+            dgvAlergias.ThemeStyle.RowsStyle.BorderStyle =
+                DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvAlergias.ThemeStyle.GridColor = Color.FromArgb(219, 229, 236);
+
+            // Encabezado.
+            dgvAlergias.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvAlergias.ColumnHeadersHeight = 38;
             dgvAlergias.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dgvAlergias.ColumnHeadersDefaultCellStyle.BackColor =
-                Color.FromArgb(19, 49, 84);
+                Color.FromArgb(14, 41, 72);
             dgvAlergias.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             dgvAlergias.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Segoe UI", 10, FontStyle.Bold);
+                new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvAlergias.ColumnHeadersDefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleCenter;
 
-            dgvAlergias.DefaultCellStyle.Font =
-                new Font("Segoe UI", 10);
+            // Texto y selección.
+            dgvAlergias.DefaultCellStyle.BackColor = Color.White;
             dgvAlergias.DefaultCellStyle.ForeColor =
-                Color.FromArgb(25, 48, 74);
+                Color.FromArgb(19, 64, 116);
+            dgvAlergias.DefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvAlergias.DefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleCenter;
             dgvAlergias.DefaultCellStyle.SelectionBackColor =
-                Color.FromArgb(225, 237, 247);
+                Color.FromArgb(225, 238, 249);
             dgvAlergias.DefaultCellStyle.SelectionForeColor =
-                Color.FromArgb(25, 48, 74);
-            dgvAlergias.DefaultCellStyle.Padding =
-                new Padding(10, 6, 10, 6);
+                Color.FromArgb(19, 64, 116);
 
+            dgvAlergias.AlternatingRowsDefaultCellStyle.BackColor =
+                Color.FromArgb(250, 252, 253);
+
+            // Mantiene el icono angosto y centrado.
             if (dgvAlergias.Columns.Contains("Icono"))
             {
                 DataGridViewColumn icono = dgvAlergias.Columns["Icono"];
                 icono.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-                icono.Width = 54;
+                icono.Width = 48;
+                icono.MinimumWidth = 48;
                 icono.DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            // Reparte el resto del ancho según el contenido de cada columna.
+            if (dgvAlergias.Columns.Contains("Alergia"))
+            {
+                dgvAlergias.Columns["Alergia"].FillWeight = 24;
+                dgvAlergias.Columns["Alergia"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            if (dgvAlergias.Columns.Contains("Descripcion"))
+            {
+                dgvAlergias.Columns["Descripcion"].FillWeight = 42;
+                dgvAlergias.Columns["Descripcion"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            if (dgvAlergias.Columns.Contains("AlumnosAsociados"))
+            {
+                dgvAlergias.Columns["AlumnosAsociados"].FillWeight = 14;
+                dgvAlergias.Columns["AlumnosAsociados"].DefaultCellStyle.Alignment =
                     DataGridViewContentAlignment.MiddleCenter;
             }
 
             if (dgvAlergias.Columns.Contains("EstadoBoton"))
             {
-                DataGridViewColumn estado =
-                    dgvAlergias.Columns["EstadoBoton"];
-                estado.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-                estado.Width = 110;
-                estado.DefaultCellStyle.Alignment =
+                dgvAlergias.Columns["EstadoBoton"].FillWeight = 20;
+                dgvAlergias.Columns["EstadoBoton"].DefaultCellStyle.Alignment =
                     DataGridViewContentAlignment.MiddleCenter;
             }
 
-            if (dgvAlergias.Columns.Contains("Alergia"))
-                dgvAlergias.Columns["Alergia"].FillWeight = 25;
+            // La altura coincide con las filas del grid de salones.
+            dgvAlergias.RowTemplate.Height = 76;
 
-            if (dgvAlergias.Columns.Contains("Descripcion"))
-                dgvAlergias.Columns["Descripcion"].FillWeight = 45;
-
-            if (dgvAlergias.Columns.Contains("AlumnosAsociados"))
-                dgvAlergias.Columns["AlumnosAsociados"].FillWeight = 25;
-
-            dgvAlergias.CellBorderStyle = DataGridViewCellBorderStyle.None;
-            dgvAlergias.ThemeStyle.RowsStyle.BorderStyle = DataGridViewCellBorderStyle.None;
-            dgvAlergias.GridColor = Color.White;
-            dgvAlergias.ThemeStyle.GridColor = Color.White;
-
-            foreach (DataGridViewColumn columna in dgvAlergias.Columns)
-                columna.DividerWidth = 0;
-
-
-
-            dgvAlergias.Refresh();
+            foreach (DataGridViewRow fila in dgvAlergias.Rows)
+                fila.Height = 76;
         }
 
         private void CargarIconosPagina()
@@ -500,33 +519,20 @@ namespace CISOFTNEW
             }
         }
 
-        private void dgvAlergias_CellPainting(
-            object sender,
-            DataGridViewCellPaintingEventArgs e)
+        private void dgvAlergias_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
-            bool esEstado =
-                dgvAlergias.Columns.Contains("EstadoBoton") &&
-                e.ColumnIndex == dgvAlergias.Columns["EstadoBoton"].Index;
-
-            if (!esEstado)
+            if (!dgvAlergias.Columns.Contains("EstadoBoton") ||
+                e.ColumnIndex != dgvAlergias.Columns["EstadoBoton"].Index)
             {
-                // Pinta contenido y fondo, omitiendo los bordes de la celda.
-                e.Paint(
-                    e.CellBounds,
-                    DataGridViewPaintParts.All &
-                    ~DataGridViewPaintParts.Border);
-
-                e.Handled = true;
+                // Las demás celdas usan el estilo y los bordes del grid.
                 return;
             }
 
-            // En la celda de estado pinta el fondo sin borde.
-            e.Paint(
-                e.CellBounds,
-                DataGridViewPaintParts.Background);
+            e.PaintBackground(e.CellBounds, true);
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
 
             object valor = dgvAlergias.Rows[e.RowIndex]
                 .Cells["IsActive"].Value;
@@ -536,37 +542,65 @@ namespace CISOFTNEW
                           Convert.ToBoolean(valor);
 
             string texto = activo ? "Activo" : "Inactivo";
+
             Color color = activo
-                ? Color.FromArgb(22, 101, 52)
-                : Color.FromArgb(185, 28, 28);
+                ? Color.FromArgb(22, 125, 57)
+                : Color.FromArgb(194, 37, 37);
+
             Color fondo = activo
-                ? Color.FromArgb(225, 245, 234)
-                : Color.FromArgb(254, 226, 226);
+                ? Color.FromArgb(230, 248, 235)
+                : Color.FromArgb(255, 237, 237);
+
+            Color borde = activo
+                ? Color.FromArgb(190, 232, 201)
+                : Color.FromArgb(255, 190, 190);
 
             Rectangle pastilla = new Rectangle(
-                e.CellBounds.X + (e.CellBounds.Width - 82) / 2,
-                e.CellBounds.Y + (e.CellBounds.Height - 28) / 2,
-                82,
-                28);
+                e.CellBounds.X + (e.CellBounds.Width - 90) / 2,
+                e.CellBounds.Y + (e.CellBounds.Height - 23) / 2,
+                90,
+                23);
 
-            using (GraphicsPath ruta = CrearPastilla(pastilla, 14))
+            using (GraphicsPath ruta = CrearPastilla(pastilla, 12))
             using (SolidBrush pincelFondo = new SolidBrush(fondo))
-            using (Pen borde = new Pen(color))
+            using (Pen plumaBorde = new Pen(borde))
             using (SolidBrush pincelTexto = new SolidBrush(color))
+            using (Font fuente = new Font("Segoe UI", 8F, FontStyle.Regular))
             using (StringFormat formato = new StringFormat())
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.FillPath(pincelFondo, ruta);
-                e.Graphics.DrawPath(borde, ruta);
+                e.Graphics.DrawPath(plumaBorde, ruta);
 
                 formato.Alignment = StringAlignment.Center;
                 formato.LineAlignment = StringAlignment.Center;
 
+                Color colorPunto = activo
+                ? Color.FromArgb(25, 164, 73)
+                : Color.FromArgb(220, 38, 38);
+
+                Rectangle punto = new Rectangle(
+                    pastilla.X + 10,
+                    pastilla.Y + (pastilla.Height - 9) / 2,
+                    9,
+                    9);
+
+                using (SolidBrush pincelPunto = new SolidBrush(colorPunto))
+                {
+                    e.Graphics.FillEllipse(pincelPunto, punto);
+                }
+
+                Rectangle areaTexto = new Rectangle(
+                    punto.Right + 4,
+                    pastilla.Y,
+                    pastilla.Right - punto.Right - 8,
+                    pastilla.Height);
+
                 e.Graphics.DrawString(
                     texto,
-                    dgvAlergias.Font,
+                    fuente,
                     pincelTexto,
-                    pastilla,
+                    areaTexto,
                     formato);
             }
 

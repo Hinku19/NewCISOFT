@@ -173,7 +173,8 @@ namespace CISOFTNEW
                 ("Libros", "E8F1", AbrirBooks),
                 ("Tipos de estudiante", "E8EC", AbrirTiposEstudiante),
                 ("Tipos de sangre", "E95E", AbrirTiposSangre),
-                ("Alergias", "E8E8", AbrirAlergias)
+                ("Alergias", "E8E8", AbrirAlergias),
+                ("Salones", "E8FD", AbrirSalones)
             };
 
             btnCatalogos = CrearBotonMenu(
@@ -422,6 +423,16 @@ namespace CISOFTNEW
                 MostrarDashboard();
 
             MostrarControl(allergiesControl);
+        }
+
+        private void AbrirSalones()
+        {
+            var roomsControl = new Cat_ClassroomsDirectory();
+
+            roomsControl.BackRequested += (s, args) =>
+                MostrarDashboard();
+
+            MostrarControl(roomsControl);
         }
 
         private void ConfigurarPantallaCompleta()

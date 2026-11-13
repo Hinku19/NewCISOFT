@@ -288,73 +288,68 @@ namespace CISOFTNEW
             dgvNiveles.AllowUserToResizeRows = false;
             dgvNiveles.RowHeadersVisible = false;
             dgvNiveles.MultiSelect = false;
-            dgvNiveles.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-            dgvNiveles.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
+            dgvNiveles.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            dgvNiveles.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvNiveles.EnableHeadersVisualStyles = false;
             dgvNiveles.BackgroundColor = Color.White;
             dgvNiveles.BorderStyle = BorderStyle.None;
-            dgvNiveles.CellBorderStyle = DataGridViewCellBorderStyle.None;
-            dgvNiveles.GridColor = dgvNiveles.BackgroundColor;
-            dgvNiveles.AdvancedCellBorderStyle.All = DataGridViewAdvancedCellBorderStyle.None;
-            dgvNiveles.ColumnHeadersHeight = 46;
-            dgvNiveles.RowTemplate.Height = 76;
+
+            // Mismo separador horizontal sutil que en dgvSalones.
+            dgvNiveles.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvNiveles.GridColor = Color.FromArgb(219, 229, 236);
+            dgvNiveles.ThemeStyle.RowsStyle.BorderStyle =
+                DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvNiveles.ThemeStyle.GridColor = Color.FromArgb(219, 229, 236);
+
+            dgvNiveles.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvNiveles.ColumnHeadersHeight = 38;
             dgvNiveles.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dgvNiveles.ColumnHeadersDefaultCellStyle.BackColor =
-                Color.FromArgb(19, 49, 84);
+                Color.FromArgb(14, 41, 72);
             dgvNiveles.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             dgvNiveles.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Segoe UI", 10, FontStyle.Bold);
+                new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvNiveles.ColumnHeadersDefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleCenter;
 
-            dgvNiveles.DefaultCellStyle.Font =
-                new Font("Segoe UI", 10);
+            dgvNiveles.DefaultCellStyle.BackColor = Color.White;
             dgvNiveles.DefaultCellStyle.ForeColor =
-                Color.FromArgb(25, 48, 74);
+                Color.FromArgb(19, 64, 116);
+            dgvNiveles.DefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvNiveles.DefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleCenter;
             dgvNiveles.DefaultCellStyle.SelectionBackColor =
-                Color.FromArgb(225, 237, 247);
+                Color.FromArgb(225, 238, 249);
             dgvNiveles.DefaultCellStyle.SelectionForeColor =
-                Color.FromArgb(25, 48, 74);
-            dgvNiveles.DefaultCellStyle.Padding =
-                new Padding(10, 6, 10, 6);
+                Color.FromArgb(19, 64, 116);
 
-            if (dgvNiveles.Columns.Contains("Icono"))
-            {
-                DataGridViewColumn icono = dgvNiveles.Columns["Icono"];
-                icono.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-                icono.Width = 54;
-                icono.DefaultCellStyle.Alignment =
-                    DataGridViewContentAlignment.MiddleCenter;
-            }
+            dgvNiveles.AlternatingRowsDefaultCellStyle.BackColor =
+                Color.FromArgb(250, 252, 253);
 
-            if (dgvNiveles.Columns.Contains("EstadoBoton"))
-            {
-                DataGridViewColumn estado =
-                    dgvNiveles.Columns["EstadoBoton"];
-                estado.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-                estado.Width = 110;
-                estado.DefaultCellStyle.Alignment =
-                    DataGridViewContentAlignment.MiddleCenter;
-            }
-
+            // Proporción de ancho para las columnas actuales de niveles.
             if (dgvNiveles.Columns.Contains("Nivel"))
                 dgvNiveles.Columns["Nivel"].FillWeight = 25;
 
             if (dgvNiveles.Columns.Contains("Descripcion"))
-                dgvNiveles.Columns["Descripcion"].FillWeight = 45;
+                dgvNiveles.Columns["Descripcion"].FillWeight = 40;
 
             if (dgvNiveles.Columns.Contains("GruposAsociados"))
-                dgvNiveles.Columns["GruposAsociados"].FillWeight = 25;
+                dgvNiveles.Columns["GruposAsociados"].FillWeight = 20;
 
-            dgvNiveles.CellBorderStyle = DataGridViewCellBorderStyle.None;
-            dgvNiveles.ThemeStyle.RowsStyle.BorderStyle = DataGridViewCellBorderStyle.None;
-            dgvNiveles.GridColor = Color.White;
-            dgvNiveles.ThemeStyle.GridColor = Color.White;
+            if (dgvNiveles.Columns.Contains("EstadoBoton"))
+            {
+                dgvNiveles.Columns["EstadoBoton"].FillWeight = 15;
+                dgvNiveles.Columns["EstadoBoton"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
 
-            foreach (DataGridViewColumn columna in dgvNiveles.Columns)
-                columna.DividerWidth = 0;
+            dgvNiveles.RowTemplate.Height = 76;
 
-
+            foreach (DataGridViewRow fila in dgvNiveles.Rows)
+                fila.Height = 76;
 
             dgvNiveles.Refresh();
         }
@@ -404,68 +399,80 @@ namespace CISOFTNEW
 
         private void dgvNiveles_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
-            bool esEstado =
-                dgvNiveles.Columns.Contains("EstadoBoton") &&
-                e.ColumnIndex == dgvNiveles.Columns["EstadoBoton"].Index;
-
-            if (!esEstado)
+            if (!dgvNiveles.Columns.Contains("EstadoBoton") ||
+                e.ColumnIndex != dgvNiveles.Columns["EstadoBoton"].Index)
             {
-                // Pinta contenido y fondo, omitiendo los bordes de la celda.
-                e.Paint(
-                    e.CellBounds,
-                    DataGridViewPaintParts.All &
-                    ~DataGridViewPaintParts.Border);
-
-                e.Handled = true;
+                // Las otras celdas usan el estilo normal y los separadores del grid.
                 return;
             }
 
-            // En la celda de estado pinta el fondo sin borde.
-            e.Paint(
-                e.CellBounds,
-                DataGridViewPaintParts.Background);
+            e.PaintBackground(e.CellBounds, true);
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
 
-            object valor = dgvNiveles.Rows[e.RowIndex].Cells["IsActive"].Value;
+            object valor = dgvNiveles.Rows[e.RowIndex]
+                .Cells["IsActive"].Value;
 
             bool activo = valor != null &&
                           valor != DBNull.Value &&
                           Convert.ToBoolean(valor);
 
             string texto = activo ? "Activo" : "Inactivo";
+
             Color color = activo
-                ? Color.FromArgb(22, 101, 52)
-                : Color.FromArgb(185, 28, 28);
+                ? Color.FromArgb(22, 125, 57)
+                : Color.FromArgb(194, 37, 37);
+
             Color fondo = activo
-                ? Color.FromArgb(225, 245, 234)
-                : Color.FromArgb(254, 226, 226);
+                ? Color.FromArgb(230, 248, 235)
+                : Color.FromArgb(255, 237, 237);
+
+            Color borde = activo
+                ? Color.FromArgb(190, 232, 201)
+                : Color.FromArgb(255, 190, 190);
 
             Rectangle pastilla = new Rectangle(
-                e.CellBounds.X + (e.CellBounds.Width - 82) / 2,
-                e.CellBounds.Y + (e.CellBounds.Height - 28) / 2,
-                82,
-                28);
+                e.CellBounds.X + (e.CellBounds.Width - 90) / 2,
+                e.CellBounds.Y + (e.CellBounds.Height - 23) / 2,
+                90,
+                23);
 
-            using (GraphicsPath ruta = CrearPastilla(pastilla, 14))
+            using (GraphicsPath ruta = CrearPastilla(pastilla, 12))
             using (SolidBrush pincelFondo = new SolidBrush(fondo))
-            using (Pen borde = new Pen(color))
+            using (Pen plumaBorde = new Pen(borde))
             using (SolidBrush pincelTexto = new SolidBrush(color))
+            using (SolidBrush pincelPunto = new SolidBrush(color))
+            using (Font fuente = new Font("Segoe UI", 8F, FontStyle.Regular))
             using (StringFormat formato = new StringFormat())
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.FillPath(pincelFondo, ruta);
-                e.Graphics.DrawPath(borde, ruta);
+                e.Graphics.DrawPath(plumaBorde, ruta);
+
+                Rectangle punto = new Rectangle(
+                    pastilla.X + 10,
+                    pastilla.Y + (pastilla.Height - 9) / 2,
+                    9,
+                    9);
+
+                e.Graphics.FillEllipse(pincelPunto, punto);
 
                 formato.Alignment = StringAlignment.Center;
                 formato.LineAlignment = StringAlignment.Center;
 
+                Rectangle areaTexto = new Rectangle(
+                    punto.Right + 3,
+                    pastilla.Y,
+                    pastilla.Right - punto.Right - 7,
+                    pastilla.Height);
+
                 e.Graphics.DrawString(
                     texto,
-                    dgvNiveles.Font,
+                    fuente,
                     pincelTexto,
-                    pastilla,
+                    areaTexto,
                     formato);
             }
 

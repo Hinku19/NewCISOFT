@@ -223,6 +223,9 @@
   <data name="EnglishCenter_PrinWhiteLogo" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\BDAD.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="IconoSalonClases" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\IconoSalonClases.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="Levels" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Levels.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
