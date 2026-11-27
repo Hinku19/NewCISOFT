@@ -128,9 +128,17 @@ namespace CISOFTNEW
             btnPeriodos.Click += (sender, e) =>
                 AbrirPeriodosEscolares();
 
+            BotonRedondeado btnEnrollments = CrearBotonMenu(
+                "Inscripciones",
+                "E7C1");
+
+            btnEnrollments.Click += (sender, e) =>
+                AbrirInscripciones();
+
             flpMenu.Controls.Add(btnStudents);
             flpMenu.Controls.Add(btnTeachers);
             flpMenu.Controls.Add(btnGroups);
+            flpMenu.Controls.Add(btnEnrollments);
             flpMenu.Controls.Add(btnPeriodos);
 
             // Catálogos (desplegable)
@@ -419,6 +427,16 @@ namespace CISOFTNEW
             // Pantalla en Blazor (Pantallas/PeriodosEscolares.razor)
             MostrarControl(
                 new PantallaBlazor("/periodos-escolares"));
+        }
+
+        private void AbrirInscripciones()
+        {
+            var levelsControl = new Op_EnrollmentsDirectory();
+
+            levelsControl.BackRequested += (s, args) =>
+                MostrarDashboard();
+
+            MostrarControl(levelsControl);
         }
 
         private void AbrirReportes()
