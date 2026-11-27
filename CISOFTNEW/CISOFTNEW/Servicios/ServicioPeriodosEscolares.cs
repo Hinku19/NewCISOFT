@@ -35,6 +35,10 @@ namespace CISOFTNEW.Servicios
         /// inactivos y bloqueados. Las evaluaciones se pueden seguir capturando.</summary>
         public DateTime? FechaCierre { get; set; }
 
+        /// <summary>Es el último periodo cerrado y se cerró hoy: todavía se puede deshacer el cierre
+        /// (hasta las 11:59 p. m.). Lo calcula el SP con la hora del servidor.</summary>
+        public bool PuedeDeshacer { get; set; }
+
         // ---- Propiedades calculadas (no se guardan) ----
         public string Vigencia => $"{FechaInicio:dd/MM/yyyy} – {FechaFin:dd/MM/yyyy}";
 
@@ -45,13 +49,13 @@ namespace CISOFTNEW.Servicios
         public PeriodoEscolar Clonar() => (PeriodoEscolar)MemberwiseClone();
     }
 
-    /// <summary>Qué le pasa a un alumno al cerrar el periodo.</summary>
+    /// <summary>Qué le pasa a un alumno con el cierre del periodo.</summary>
     public enum AccionCierre
     {
-        /// <summary>Sube al siguiente nivel de su ruta (1A → 1B, 2AKIDS → 2BKIDS).</summary>
+        /// <summary>Sube al siguiente nivel de su ruta (1A → 1B, 2AKIDS → 2BKIDS) al iniciar el siguiente periodo.</summary>
         Sube,
 
-        /// <summary>Estaba en el último nivel (5C): se gradúa, queda inactivo y su nivel aparece como "GRADUADO".</summary>
+        /// <summary>Estaba en el último nivel (5C): al cerrar se gradúa, queda inactivo y su nivel aparece como "GRADUADO".</summary>
         Graduado,
 
         /// <summary>Es KIDS y no hay un nivel KIDS siguiente en el catálogo: se queda igual.</summary>
@@ -65,17 +69,18 @@ namespace CISOFTNEW.Servicios
     public record CambioNivel(int AlumnoId, string Alumno, int Inscripciones, string? NivelActual, string? NivelNuevo, AccionCierre Accion);
 
     /// <summary>
-    /// Grupos que creará "Iniciar periodo" a partir del último periodo cerrado (inactivos, con sus
-    /// alumnos ya inscritos). null = el periodo nuevo empieza sin grupos.
+    /// Lo que hará "Iniciar periodo" a partir del último periodo cerrado: grupos que se crean
+    /// (activos, con sus alumnos inscritos y ya en el nivel siguiente) y cuántos alumnos se
+    /// graduaron al cerrarlo. null = no hay nada que mostrar.
     /// </summary>
-    public record GruposSiguientes(string PeriodoOrigen, string DescripcionOrigen, int Grupos, int Alumnos);
+    public record GruposSiguientes(string PeriodoOrigen, string DescripcionOrigen, int Grupos, int Alumnos, int? Graduados);
 
     /// <summary>Lo que hará "Cerrar periodo", calculado sin cambiar nada.</summary>
     public class VistaPreviaCierre
     {
         public int GruposADesactivar { get; init; }
 
-        /// <summary>Grupos con alumnos que suben: se crearán al iniciar el siguiente periodo.</summary>
+        /// <summary>Grupos con alumnos que suben: se crearán (y los alumnos subirán) al iniciar el siguiente periodo.</summary>
         public int GruposACrear { get; init; }
 
         public List<CambioNivel> Alumnos { get; init; } = new();
@@ -83,9 +88,6 @@ namespace CISOFTNEW.Servicios
         public int Cuantos(AccionCierre accion) => Alumnos.Count(a => a.Accion == accion);
 
         public IEnumerable<CambioNivel> De(params AccionCierre[] acciones) => Alumnos.Where(a => acciones.Contains(a.Accion));
-
-        /// <summary>Alumnos con más de una inscripción en el periodo: se tomó la más reciente.</summary>
-        public IEnumerable<CambioNivel> Duplicados => Alumnos.Where(a => a.Inscripciones > 1);
     }
 
     /// <summary>
@@ -128,10 +130,33 @@ namespace CISOFTNEW.Servicios
         /// <summary>Obliga a volver a leer de la base en la siguiente búsqueda.</summary>
         public void Recargar() => _periodos = null;
 
+        /// <summary>Días desde la fecha de inicio del periodo en que se pueden registrar alumnos nuevos.</summary>
+        public const int DiasInscripcion = 14;
+
+        /// <summary>Último día en que se pueden registrar alumnos nuevos en el periodo (inicio + 13 días).</summary>
+        public static DateTime? UltimoDiaInscripcion(PeriodoEscolar periodo) =>
+            periodo.FechaInicio?.Date.AddDays(DiasInscripcion - 1);
+
+        /// <summary>
+        /// Por qué hoy no se pueden registrar alumnos nuevos, o null si sí se puede: hace falta un
+        /// periodo activo y estar dentro de sus primeras 2 semanas. El SP aplica la misma regla.
+        /// </summary>
+        public string? MotivoSinInscripcion()
+        {
+            if (ObtenerPeriodoActivo() is not PeriodoEscolar activo)
+                return "No hay un periodo escolar activo; no se pueden registrar alumnos nuevos.";
+
+            if (UltimoDiaInscripcion(activo) is DateTime ultimo && DateTime.Today > ultimo)
+                return $"Ya pasaron las 2 semanas de inscripción del periodo {activo.Codigo} (último día: {ultimo:dd/MM/yyyy}).";
+
+            return null;
+        }
+
         /// <summary>
         /// Guarda un periodo. Si es nuevo, lo inicia y queda activo; si ya hay uno activo, el SP lo
-        /// rechaza (primero hay que cerrarlo). Al iniciarlo se crean, inactivos, los grupos siguientes
-        /// del último periodo cerrado con sus alumnos inscritos (ver <see cref="VistaPreviaGruposSiguientes"/>).
+        /// rechaza (primero hay que cerrarlo). Al iniciarlo se crean, activos, los grupos siguientes
+        /// del último periodo cerrado con sus alumnos inscritos, y esos alumnos suben de nivel
+        /// (ver <see cref="VistaPreviaGruposSiguientes"/>).
         /// Regresa un mensaje de error, o null si se guardó.
         /// </summary>
         public string? Guardar(PeriodoEscolar periodo)
@@ -220,8 +245,8 @@ namespace CISOFTNEW.Servicios
         }
 
         /// <summary>
-        /// Grupos que se crearán al iniciar un periodo nuevo, calculados sin cambiar nada;
-        /// null si el periodo nuevo empezará sin grupos.
+        /// Grupos que se crearán al iniciar un periodo nuevo, calculados sin cambiar nada, y
+        /// graduados del último cierre; null si no hay grupos ni graduados.
         /// </summary>
         public GruposSiguientes? VistaPreviaGruposSiguientes()
         {
@@ -236,16 +261,20 @@ namespace CISOFTNEW.Servicios
                 Convert.ToString(r["PeriodCode"]) ?? "",
                 Convert.ToString(r["PeriodDescription"])?.Trim() ?? "",
                 Convert.ToInt32(r["Groups"]),
-                Convert.ToInt32(r["Students"]));
+                Convert.ToInt32(r["Students"]),
+                // null = el SP de la base es anterior y no regresa este dato
+                r.Table.Columns.Contains("Graduated") ? Convert.ToInt32(r["Graduated"]) : null);
 
-            return grupos.Grupos == 0 ? null : grupos;
+            return grupos.Grupos == 0 && (grupos.Graduados ?? 0) == 0 ? null : grupos;
         }
 
         /// <summary>
-        /// Cierra el periodo activo: sube de nivel a sus alumnos, gradúa a los de 5C y desactiva sus
-        /// grupos. Desde ese momento ya no se inscriben alumnos ni se cambian o eliminan sus grupos
-        /// (las evaluaciones sí se siguen capturando). Los grupos siguientes se crean al iniciar el
-        /// próximo periodo. No se puede deshacer. Regresa un mensaje de error, o null si se cerró.
+        /// Cierra el periodo activo: desactiva sus grupos y gradúa a los de 5C; los demás alumnos
+        /// conservan su nivel. Desde ese momento ya no se inscriben alumnos ni se cambian o eliminan
+        /// sus grupos (las evaluaciones sí se siguen capturando). Los grupos siguientes se crean, y
+        /// los alumnos suben de nivel, al iniciar el próximo periodo. Se puede deshacer el mismo día
+        /// con <see cref="Deshacer"/>.
+        /// Regresa un mensaje de error, o null si se cerró.
         /// </summary>
         public string? Cerrar(PeriodoEscolar periodo)
         {
@@ -268,6 +297,50 @@ namespace CISOFTNEW.Servicios
             return null;
         }
 
+        /// <summary>
+        /// Deshace el cierre del periodo (solo el último cerrado, solo el mismo día y solo si todavía
+        /// no se inicia otro periodo): los graduados de ese cierre dejan de estarlo, sus grupos se
+        /// reactivan y el periodo queda activo otra vez.
+        /// Regresa un mensaje de error, o null si se deshizo; en <paramref name="resumen"/>, lo que se hizo.
+        /// </summary>
+        public string? Deshacer(PeriodoEscolar periodo, out string resumen)
+        {
+            resumen = "";
+
+            if (SesionActual.Usuario is null)
+                return "No se encontró el usuario de la sesión. Vuelve a iniciar sesión.";
+
+            DataSet ds;
+
+            try
+            {
+                ds = EjecutarSP(
+                    new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "UNDO" },
+                    new SqlParameter("@PeriodId", SqlDbType.Int) { Value = periodo.Id },
+                    new SqlParameter("@UserId", SqlDbType.Int) { Value = SesionActual.Usuario.UserId });
+            }
+            catch (SqlException ex)
+            {
+                // Por ejemplo "Ya se inició el periodo 202602; el cierre ya no se puede deshacer."
+                return ex.Message;
+            }
+
+            Recargar();
+
+            if (ds is { Tables.Count: > 0 } && ds.Tables[0].Rows.Count > 0)
+            {
+                DataRow r = ds.Tables[0].Rows[0];
+                int alumnos = Convert.ToInt32(r["StudentsRestored"]);
+                int grupos = Convert.ToInt32(r["GroupsReactivated"]);
+
+                // resumen = $"Se deshizo el cierre de {periodo.Codigo}: " +
+                //           $"{grupos} {(grupos == 1 ? "grupo se reactivó" : "grupos se reactivaron")} y " +
+                //           $"{alumnos} {(alumnos == 1 ? "alumno dejó" : "alumnos dejaron")} de estar graduados.";
+            }
+
+            return null;
+        }
+
         private static List<PeriodoEscolar> CargarDeBase()
         {
             DataSet ds = EjecutarSP(
@@ -277,6 +350,9 @@ namespace CISOFTNEW.Servicios
 
             if (ds == null || ds.Tables.Count == 0)
                 return lista;
+
+            // La columna llega cuando ya se ejecutó la versión de Sql/NewCisoft_AcademicPeriods.sql con UNDO
+            bool conDeshacer = ds.Tables[0].Columns.Contains("CanUndo");
 
             foreach (DataRow r in ds.Tables[0].Rows)
             {
@@ -288,7 +364,8 @@ namespace CISOFTNEW.Servicios
                     FechaInicio = Convert.ToDateTime(r["StartDate"]),
                     FechaFin = Convert.ToDateTime(r["EndDate"]),
                     Activo = Convert.ToBoolean(r["IsActive"]),
-                    FechaCierre = r["ClosedDate"] is DBNull ? null : Convert.ToDateTime(r["ClosedDate"])
+                    FechaCierre = r["ClosedDate"] is DBNull ? null : Convert.ToDateTime(r["ClosedDate"]),
+                    PuedeDeshacer = conDeshacer && Convert.ToBoolean(r["CanUndo"])
                 });
             }
 

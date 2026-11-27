@@ -1,14 +1,23 @@
 @page "/alumnos"
 @inject ServicioAlumnos Servicio
+@inject ServicioPeriodosEscolares Periodos
 @inject NavigationManager Nav
 
 <header class="encabezado">
     <div>
         <div class="migas">Catálogos / Alumnos</div>
         <h1>Alumnos</h1>
-        <p class="subtitulo">Consulta, registra y actualiza la información de los alumnos.</p>
+        <p class="subtitulo">
+            Consulta, registra y actualiza la información de los alumnos.
+            @if (sinInscripcion is not null)
+            {
+                <span class="insignia alerta" title="@sinInscripcion">Inscripciones cerradas</span>
+            }
+        </p>
     </div>
-    <button type="button" class="btn btn-primario" @onclick='() => Nav.NavigateTo("alumnos/nuevo")'>
+    @* Solo se registran alumnos nuevos en las primeras 2 semanas del periodo activo (el SP lo valida también) *@
+    <button type="button" class="btn btn-primario" disabled="@(sinInscripcion is not null)" title="@sinInscripcion"
+            @onclick='() => Nav.NavigateTo("alumnos/nuevo")'>
         <span class="ico" aria-hidden="true">&#xE710;</span> Nuevo alumno
     </button>
 </header>
@@ -17,7 +26,7 @@
     <div class="campo" style="flex: 1">
         <label for="buscar">Buscar alumno</label>
         <input id="buscar" type="search" class="control"
-               placeholder="Nombre, matrícula, CURP o correo"
+               placeholder="Nombre, apodo, matrícula, CURP o correo"
                @bind="busqueda" @bind:event="oninput" @bind:after="Actualizar" />
     </div>
 
@@ -82,7 +91,15 @@
                             <div class="alumno">
                                 <div class="avatar" aria-hidden="true">@a.Iniciales</div>
                                 <div>
-                                    <div class="alumno-nombre">@a.NombreCompleto</div>
+                                    <div class="alumno-nombre">@a.NombreCompleto
+                                        @if (!string.IsNullOrWhiteSpace(a.Apodo))//aqui le decimos al código que si NO 
+                                                                                //viene en blanco, que muestre el apodo
+                                        {
+                                            <span class="alumno-email">"@a.Apodo"</span>
+                                        }
+                                        
+                                    </div>
+
                                     <div class="alumno-email">@a.Email</div>
                                 </div>
                             </div>
@@ -138,10 +155,24 @@
     private int pagina = 1;
     private List<Alumno> filtrados = new();
 
+    // Por qué no se pueden registrar alumnos nuevos hoy; null = sí se puede
+    private string? sinInscripcion;
+
     protected override void OnInitialized()
     {
         Servicio.CargarAlumnos();
         Actualizar();
+
+        try
+        {
+            // Periodo activo fresco: pudo cerrarse o iniciarse desde otra pantalla
+            Periodos.Recargar();
+            sinInscripcion = Periodos.MotivoSinInscripcion();
+        }
+        catch (Exception ex)
+        {
+            sinInscripcion = "No se pudo revisar el periodo escolar activo. " + ex.Message;
+        }
     }
 
     private void Actualizar()

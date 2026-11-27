@@ -27,7 +27,16 @@ namespace CISOFTNEW.Servicios
                 "Cuántos y cuáles alumnos están activos actualmente en la escuela.",
                 "Alumnos",
                 "E716",
-                null),   // Pendiente: pantalla del reporte
+                "/reportes/alumnos-activos"), 
+
+            new Reporte(
+                "alumnos-por-grupo",
+                "Alumnos por grupo",
+                "Lista de alumnos inscritos en cada grupo del periodo.",
+                "Grupos",
+                "E902",
+                "/reportes/alumnos-por-grupo"),
+            
         };
 
         public IReadOnlyList<string> Categorias =>

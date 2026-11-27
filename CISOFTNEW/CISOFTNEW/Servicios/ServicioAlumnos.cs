@@ -23,6 +23,10 @@ namespace CISOFTNEW.Servicios
 
         public string? ApellidoMaterno { get; set; }
 
+        //NO ES REQUIERED PORQUE NO ES OBLIGATORIO
+        [StringLength(30, ErrorMessage = "Máximo 30 caracteres. ")]
+        public string? Apodo{get;set;}
+
         [Required(ErrorMessage = "Selecciona una opción.")]
         public string? Sexo { get; set; }
 
@@ -78,7 +82,7 @@ namespace CISOFTNEW.Servicios
         /// <summary>Alergia del catálogo de alergias; null = ninguna.</summary>
         public int? AllergiesId {get;set;}
 
-        /// <summary>Nivel que le toca (Students.LevelId). Solo lo cambian el cierre de periodo
+        /// <summary>Nivel que le toca (Students.LevelId). Solo lo cambian "Iniciar periodo"
         /// y el "Mover" de la pantalla de Grupos.</summary>
         public int? LevelId { get; set; }
 
@@ -114,7 +118,7 @@ namespace CISOFTNEW.Servicios
     {
         private const string SP_ALUMNOS = "NewCisoft_StudentData";
 
-        private List<Alumno> _alumnos = new();
+        private List<Alumno> _alumnos = new(); //Aqui guardamos la variable dentro del objeto lista de alumnos
 
         // TODO: después se llenan desde los catálogos
 
@@ -186,9 +190,9 @@ namespace CISOFTNEW.Servicios
         /// <param name="estado">"" = todos, "Activo" o "Inactivo".</param>
         public List<Alumno> Buscar(string texto, string tipo, string grupo, string estado = "")
         {
-            var q = Normalizar(texto.Trim());
+            var q = Normalizar(texto.Trim()); //NORMALIZA EL TEXTO PARA EVITAR ERRORES CON .TRIM()
             return _alumnos
-                .Where(a => q.Length == 0 || new[] { a.NombreCompleto, a.Matricula, a.Curp, a.Email }
+                .Where(a => q.Length == 0 || new[] { a.NombreCompleto, a.Matricula, a.Curp, a.Email, a.Apodo }
                                              .Any(c => Normalizar(c).Contains(q)))
                 .Where(a => tipo.Length == 0 || a.Tipo == tipo)
                 .Where(a => grupo.Length == 0 || a.Grupo == grupo)

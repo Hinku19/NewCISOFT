@@ -44,6 +44,7 @@ namespace CISOFTNEW
             servicios.AddSingleton<ServicioTiposSangre>();
             servicios.AddSingleton<ServicioPeriodosEscolares>();
             servicios.AddSingleton<ServicioGrupos>();
+            servicios.AddSingleton<ServicioEvaluaciones>();
             servicios.AddSingleton<ServicioReportes>();
 
             return servicios.BuildServiceProvider();

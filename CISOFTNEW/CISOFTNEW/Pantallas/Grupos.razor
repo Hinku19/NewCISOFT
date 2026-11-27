@@ -1,5 +1,6 @@
 @page "/grupos"
 @inject ServicioGrupos Servicio
+@inject NavigationManager Nav
 
 <header class="encabezado">
     <div>
@@ -123,6 +124,7 @@
                     <th scope="col">Horario</th>
                     <th scope="col">Alumnos</th>
                     <th scope="col">Estado</th>
+                    <th scope="col">Evaluación</th>
                     <th scope="col" style="text-align: right">Acciones</th>
                 </tr>
             </thead>
@@ -145,10 +147,29 @@
                         <td>@g.Alumnos</td>
                         <td><span class="insignia @(g.Activo ? "activo" : "inactivo")">@(g.Activo ? "Activo" : "Inactivo")</span></td>
                         <td>
+                            @switch (g.Evaluacion)
+                            {
+                                case EstadoEvaluacion.Evaluado:
+                                    <span class="insignia activo">Evaluado</span>
+                                    break;
+                                case EstadoEvaluacion.EnProceso:
+                                    <span class="insignia alerta">En proceso</span>
+                                    break;
+                                default:
+                                    <span class="insignia inactivo">Sin evaluar</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
                             <div class="acciones">
                                 <button type="button" class="btn btn-icono" title="Ver"
                                         aria-label="@($"Ver {g.Nombre}")" @onclick="() => AbrirVer(g)">
                                     <span class="ico" aria-hidden="true">&#xE890;</span>
+                                </button>
+                                @* Las evaluaciones se capturan siempre, aunque el periodo esté cerrado *@
+                                <button type="button" class="btn btn-icono" title="Evaluar"
+                                        aria-label="@($"Evaluar {g.Nombre}")" @onclick="() => AbrirEvaluacion(g)">
+                                    <span class="ico" aria-hidden="true">&#xE9D5;</span>
                                 </button>
                                 @if (!esActivo)
                                 {
@@ -515,12 +536,22 @@
     private InputSelect<int?>? campoMaestro;
     private ElementReference botonCerrar;
 
+    /// <summary>Periodo que se estaba viendo al ir a Evaluar (?periodo=Id), para regresar a él.</summary>
+    [SupplyParameterFromQuery(Name = "periodo")] public int? PeriodoInicial { get; set; }
+
     protected override void OnInitialized()
     {
         // Periodo activo y número de alumnos frescos cada vez que se abre la pantalla
         Servicio.Recargar();
+
+        if (PeriodoInicial is int id)
+            Servicio.VerPeriodo(id);
+
         Actualizar();
     }
+
+    private void AbrirEvaluacion(Grupo g) =>
+        Nav.NavigateTo($"grupos/{g.Id}/evaluacion?periodo={periodo?.Id}");
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -547,7 +578,7 @@
             filtroPeriodo = periodo?.Id.ToString() ?? "";
             filtrados = Servicio.Buscar(busqueda, esActivo ? filtroEstado == "Activo" : null,
                                         ComoId(filtroMaestro), ComoId(filtroSalon), filtroHora);
-            // Los grupos que crea "Iniciar periodo" nacen inactivos: se avisa para activarlos
+            // Grupos desactivados a mano en el periodo activo: se avisa por si falta reactivarlos
             porActivar = esActivo ? Servicio.Buscar("", false, null, null, null).Count : 0;
             maestrosFiltro = Servicio.MaestrosConGrupo();
             salonesFiltro = Servicio.SalonesConGrupo();

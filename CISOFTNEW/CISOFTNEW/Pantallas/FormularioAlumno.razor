@@ -2,6 +2,7 @@
 @page "/alumnos/editar/{Matricula}"
 @inject ServicioAlumnos Servicio
 @inject ServicioTiposSangre ServicioSangre
+@inject ServicioPeriodosEscolares Periodos
 @inject NavigationManager Nav
 
 <EditForm Model="alumno" OnValidSubmit="Guardar" class="pila">
@@ -12,6 +13,10 @@
             <div class="migas"><a href="alumnos">Alumnos</a> / @Titulo</div>
             <h1>@Titulo</h1>
             <p class="subtitulo">Los campos marcados con <span class="req">*</span> son obligatorios.</p>
+            @if (esNuevo && sinInscripcion is not null)
+            {
+                <p style="margin: 8px 0 0"><span class="insignia alerta" role="alert">@sinInscripcion</span></p>
+            }
         </div>
     </header>
 
@@ -26,12 +31,19 @@
                 <label for="matricula">Matrícula</label>
                 <input id="matricula" class="control" readonly value="@(alumno.Matricula ?? "Se asigna al guardar")" />
             </div>
+
             <div class="campo">
                 <label for="stg">No. cliente STG</label>
                 <input id="stg" class="control" readonly value="@SoloLectura(alumno.NoClienteStg, "Se asigna en la inscripción")" />
                 <span class="ayuda">Viene del módulo de Inscripciones</span>
             </div>
-            <div></div>
+            <div class="campo" >
+                <label for="apodo">Apodo</label>
+                <InputText id="apodo" class="control" maxlength="30" @bind-Value="alumno.Apodo"/> 
+                @* @bind.Value es el conecte de la pantalla con la propiedad, lo que se escribe dentro de dicho Input
+                se guarda en alumno.Apodo y al editar, el valor se queda ya cargado en la caja  *@
+                <ValidationMessage For="() => alumno.Apodo" />
+            </div>
 
             <div class="campo">
                 <label for="primer-nombre">Primer nombre <span class="req">*</span></label>
@@ -196,7 +208,7 @@
                 <span class="ayuda">
                     @(alumno.FechaGraduacion is DateTime graduacion
                         ? $"Terminó 5C el {graduacion:dd/MM/yyyy}"
-                        : "Sube al cerrar el periodo escolar")
+                        : "Sube al iniciar el siguiente periodo escolar")
                 </span>
             </div>
             <div class="campo">
@@ -228,7 +240,7 @@
             <div class="validation-message">No se pudieron cargar las alergias. @errorCatalogos</div>
         }
         <button type="button" class="btn btn-secundario" @onclick='() => Nav.NavigateTo("alumnos")'>Cancelar</button>
-        <button type="submit" class="btn btn-primario">
+        <button type="submit" class="btn btn-primario" disabled="@(esNuevo && sinInscripcion is not null)">
             <span class="ico" aria-hidden="true">&#xE73E;</span> Guardar alumno
         </button>
     </div>
@@ -248,6 +260,21 @@
         // Trabajamos sobre una copia para que "Cancelar" no deje cambios a medias
         alumno = existente?.Clonar() ?? new Alumno();
 
+        // Alta solo en las primeras 2 semanas del periodo activo (la edición no se restringe)
+        sinInscripcion = null;
+        if (esNuevo)
+        {
+            try
+            {
+                Periodos.Recargar();
+                sinInscripcion = Periodos.MotivoSinInscripcion();
+            }
+            catch (Exception ex)
+            {
+                sinInscripcion = "No se pudo revisar el periodo escolar activo. " + ex.Message;
+            }
+        }
+
         try
         {
             // Los niveles ya no se eligen aquí (el nivel es de solo lectura)
@@ -263,6 +290,9 @@
 
     private List<OpcionConEstado> alergias = new();
     private string? errorCatalogos;
+
+    // Por qué no se puede dar de alta hoy; null = sí se puede
+    private string? sinInscripcion;
 
     /// <summary>Texto de un recuadro de solo lectura: el valor, o la leyenda si está vacío.</summary>
     private static string SoloLectura(string? valor, string siVacio) =>

@@ -39,12 +39,28 @@ namespace CISOFTNEW.Servicios
         /// <summary>Un grupo inactivo no se edita ni recibe alumnos; los que tenga siguen inscritos.</summary>
         public bool Activo { get; set; } = true;
 
+        /// <summary>Estado de la evaluación del bimestre (cada periodo es un bimestre).</summary>
+        public EstadoEvaluacion Evaluacion { get; set; } = EstadoEvaluacion.SinEvaluar;
+
         // ---- Propiedades calculadas (no se guardan) ----
         public string Horario => HoraInicio is null
             ? "—"
             : HoraFin is null
                 ? $"{HoraInicio:HH:mm}"
                 : $"{HoraInicio:HH:mm} – {HoraFin:HH:mm}";
+    }
+
+    /// <summary>Estado de la evaluación de un grupo (columna "Evaluación" de la pantalla de Grupos).</summary>
+    public enum EstadoEvaluacion
+    {
+        /// <summary>No tiene ninguna calificación capturada.</summary>
+        SinEvaluar,
+
+        /// <summary>Tiene alguna calificación, pero el maestro no lo ha marcado como evaluado.</summary>
+        EnProceso,
+
+        /// <summary>El maestro lo marcó como evaluado: la hoja queda de solo lectura.</summary>
+        Evaluado
     }
 
     /// <summary>Datos que se capturan al crear o editar un grupo. El resto lo calcula el SP.</summary>
@@ -395,6 +411,9 @@ namespace CISOFTNEW.Servicios
             if (ds == null || ds.Tables.Count == 0)
                 return lista;
 
+            // La columna llega cuando ya se ejecutó la versión de Sql/NewCisoft_Groups.sql con evaluaciones
+            bool conEvaluacion = ds.Tables[0].Columns.Contains("EvaluationStatus");
+
             foreach (DataRow r in ds.Tables[0].Rows)
             {
                 lista.Add(new Grupo
@@ -411,7 +430,13 @@ namespace CISOFTNEW.Servicios
                     HoraInicio = r["StarTime"] is DBNull ? null : Convert.ToDateTime(r["StarTime"]),
                     HoraFin = r["EndTime"] is DBNull ? null : Convert.ToDateTime(r["EndTime"]),
                     Alumnos = Convert.ToInt32(r["StudentCount"]),
-                    Activo = Convert.ToBoolean(r["IsActive"])
+                    Activo = Convert.ToBoolean(r["IsActive"]),
+                    Evaluacion = !conEvaluacion ? EstadoEvaluacion.SinEvaluar : Convert.ToString(r["EvaluationStatus"]) switch
+                    {
+                        "EVALUADO" => EstadoEvaluacion.Evaluado,
+                        "EN_PROCESO" => EstadoEvaluacion.EnProceso,
+                        _ => EstadoEvaluacion.SinEvaluar
+                    }
                 });
             }
 

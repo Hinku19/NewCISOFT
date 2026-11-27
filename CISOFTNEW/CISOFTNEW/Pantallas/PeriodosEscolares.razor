@@ -7,7 +7,8 @@
         <h1>Periodos escolares</h1>
         <p class="subtitulo">
             Con un periodo activo se pueden crear grupos, inscribir alumnos y moverlos de grupo.
-            Al cerrarlo, todo queda bloqueado menos las evaluaciones.
+            Al cerrarlo, todo queda bloqueado menos las evaluaciones. La fecha de fin es informativa:
+            el periodo solo se cierra con "Cerrar periodo".
             @if (activo is not null)
             {
                 <span class="insignia activo">Activo: @activo.Codigo</span>
@@ -17,8 +18,12 @@
                 <span class="insignia alerta">Sin periodo activo</span>
             }
         </p>
+        @if (mensajeExito is not null)
+        {
+            <p style="margin: 8px 0 0"><span class="insignia activo" role="status">@mensajeExito</span></p>
+        }
     </div>
-    @* Un periodo nuevo solo se inicia cuando el anterior ya se cerró (los alumnos suben de nivel al cerrar) *@
+    @* Un periodo nuevo solo se inicia cuando el anterior ya se cerró (al iniciarlo los alumnos suben de nivel) *@
     <button type="button" class="btn btn-primario" disabled="@(activo is not null)"
             title="@(activo is not null ? $"Primero cierra el periodo {activo.Codigo}" : null)"
             @onclick="AbrirNuevo">
@@ -100,6 +105,14 @@
                                         <span class="ico" aria-hidden="true">&#xE72E;</span>
                                     </button>
                                 }
+                                @if (p.PuedeDeshacer)
+                                {
+                                    @* Solo el último periodo cerrado, el mismo día del cierre *@
+                                    <button type="button" class="btn btn-icono" title="Deshacer cierre (solo hoy)"
+                                            aria-label="@($"Deshacer cierre de {p.Codigo}")" @onclick="() => AbrirDeshacer(p)">
+                                        <span class="ico" aria-hidden="true">&#xE7A7;</span>
+                                    </button>
+                                }
                                 <button type="button" class="btn btn-icono" title="Eliminar"
                                         aria-label="@($"Eliminar {p.Codigo}")" @onclick="() => AbrirEliminar(p)">
                                     <span class="ico" aria-hidden="true">&#xE74D;</span>
@@ -141,18 +154,18 @@
             {
                 <p style="margin: 0">
                     Se cerrará el periodo <strong>@periodo.Descripcion</strong> (@periodo.Codigo).
-                    <strong>No se puede deshacer.</strong>
+                    Si te equivocas, puedes <strong>deshacerlo hoy, hasta las 11:59 p. m.</strong>
                 </p>
 
                 @if (vistaPrevia is not null)
                 {
                     <dl class="detalle">
-                        <dt>Alumnos que suben de nivel</dt>
-                        <dd>@vistaPrevia.Cuantos(AccionCierre.Sube)</dd>
-                        <dt>Terminan 5C y se gradúan</dt>
-                        <dd>@vistaPrevia.Cuantos(AccionCierre.Graduado)</dd>
                         <dt>Grupos que pasan a inactivos</dt>
                         <dd>@vistaPrevia.GruposADesactivar</dd>
+                        <dt>Terminan 5C y se gradúan</dt>
+                        <dd>@vistaPrevia.Cuantos(AccionCierre.Graduado)</dd>
+                        <dt>Alumnos que subirán de nivel</dt>
+                        <dd>@vistaPrevia.Cuantos(AccionCierre.Sube) <span class="texto-sec">(al iniciar el próximo periodo)</span></dd>
                         <dt>Grupos siguientes</dt>
                         <dd>@vistaPrevia.GruposACrear <span class="texto-sec">(se crean al iniciar el próximo periodo)</span></dd>
                         @if (vistaPrevia.Cuantos(AccionCierre.SinSiguiente) > 0)
@@ -168,23 +181,22 @@
                     </dl>
 
                     <p class="ayuda" style="margin: 0">
-                        Después de cerrar ya no se podrán inscribir alumnos ni modificar o eliminar los grupos de
-                        este periodo. Las evaluaciones se podrán seguir capturando.
+                        Al cerrar, los grupos solo pasan a inactivos y los alumnos conservan su nivel (excepto los
+                        de 5C, que se gradúan). Ya no se podrán inscribir alumnos ni modificar o eliminar los grupos
+                        de este periodo. Las evaluaciones se podrán seguir capturando.
                     </p>
 
                     @* Detalle para revisar antes de confirmar *@
                     <div style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
-                        @ListaCierre("Se gradúan (terminaron 5C)", vistaPrevia.De(AccionCierre.Graduado), a => $"{a.Alumno} ({a.NivelActual})")
+                        @ListaCierre("Se gradúan al cerrar (terminaron 5C)", vistaPrevia.De(AccionCierre.Graduado), a => $"{a.Alumno} ({a.NivelActual})", abierta: true)
                         @ListaCierre("No hay nivel KIDS siguiente (se quedan igual)", vistaPrevia.De(AccionCierre.SinSiguiente), a => $"{a.Alumno} ({a.NivelActual})")
-                        @ListaCierre("Con varias inscripciones en el periodo (se tomó la más reciente)", vistaPrevia.Duplicados,
-                                     a => $"{a.Alumno}: {a.Inscripciones} inscripciones, nivel {a.NivelActual}")
                         @ListaCierre("Nivel no reconocido (se quedan igual)", vistaPrevia.De(AccionCierre.SinNivel), a => $"{a.Alumno} ({a.NivelActual ?? "sin nivel"})")
-                        @ListaCierre("Todos los alumnos", vistaPrevia.Alumnos,
+                        @ListaCierre("Nivel de cada alumno al iniciar el próximo periodo", vistaPrevia.Alumnos,
                                      a => a.NivelNuevo is null ? $"{a.Alumno}: {a.NivelActual}" : $"{a.Alumno}: {a.NivelActual} → {a.NivelNuevo}")
                     </div>
 
-                    <label style="display: flex; gap: 8px; align-items: center">
-                        <input type="checkbox" @bind="confirmaCierre" />
+                    <label style="display: flex; gap: 10px; align-items: center; font-size: 16px; font-weight: 600; cursor: pointer">
+                        <input type="checkbox" style="width: 20px; height: 20px; margin: 0; cursor: pointer" @bind="confirmaCierre" />
                         <span>Revisé el resumen y quiero cerrar el periodo</span>
                     </label>
                 }
@@ -198,6 +210,30 @@
                     <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
                     <button type="button" class="btn btn-peligro" disabled="@(vistaPrevia is null || !confirmaCierre)" @onclick="CerrarPeriodo">
                         <span class="ico" aria-hidden="true">&#xE72E;</span> Cerrar periodo
+                    </button>
+                </div>
+            }
+            else if (modo == Modo.Deshacer)
+            {
+                <p style="margin: 0">
+                    Se deshará el cierre del periodo <strong>@periodo.Descripcion</strong> (@periodo.Codigo)
+                    y volverá a quedar <strong>activo</strong>.
+                </p>
+
+                <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px">
+                    <li>Los grupos que el cierre desactivó se reactivan.</li>
+                    <li>Los alumnos que se graduaron en ese cierre dejan de estar graduados y vuelven a quedar activos.</li>
+                </ul>
+
+                @if (errorGuardar is not null)
+                {
+                    <div class="validation-message" role="alert">@errorGuardar</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-peligro" @onclick="DeshacerCierre">
+                        <span class="ico" aria-hidden="true">&#xE7A7;</span> Deshacer cierre
                     </button>
                 </div>
             }
@@ -299,17 +335,24 @@
 
                         @if (gruposSiguientes is not null)
                         {
-                            <p style="margin: 0">
-                                <span class="insignia alerta">
-                                    Se crearán @gruposSiguientes.Grupos grupos con @gruposSiguientes.Alumnos alumnos
-                                </span>
-                            </p>
-                            <p class="ayuda" style="margin: 0">
-                                Salen de los grupos del periodo @gruposSiguientes.PeriodoOrigen (@gruposSiguientes.DescripcionOrigen),
-                                con el nivel siguiente y el mismo maestro, salón y horario. Los alumnos quedan
-                                inscritos sin montos de pago. Los grupos nacen <strong>inactivos</strong>:
-                                actívalos en la pantalla de Grupos.
-                            </p>
+                            <dl class="detalle">
+                                <dt>Periodo anterior</dt>
+                                <dd>@gruposSiguientes.PeriodoOrigen (@gruposSiguientes.DescripcionOrigen)</dd>
+                                <dt>Grupos que se crean</dt>
+                                <dd>@gruposSiguientes.Grupos</dd>
+                                <dt>Alumnos que suben de nivel</dt>
+                                <dd>@gruposSiguientes.Alumnos</dd>
+                                <dt>Se graduaron al cerrar (5C)</dt>
+                                <dd>@(gruposSiguientes.Graduados?.ToString() ?? "No disponible: falta actualizar el SP NewCisoft_AcademicPeriods")</dd>
+                            </dl>
+                            @if (gruposSiguientes.Grupos > 0)
+                            {
+                                <p class="ayuda" style="margin: 0">
+                                    Cada grupo nuevo sale de uno del periodo anterior, con el nivel siguiente y el mismo
+                                    maestro, salón y horario. Los alumnos pasan a ese nivel y quedan inscritos sin montos
+                                    de pago. Los grupos nacen <strong>activos</strong>.
+                                </p>
+                            }
                         }
                     }
 
@@ -333,7 +376,7 @@
 @code {
     private const int TamanoPagina = 7;
 
-    private enum Modo { Cerrado, Ver, Nuevo, Editar, Eliminar, Cierre }
+    private enum Modo { Cerrado, Ver, Nuevo, Editar, Eliminar, Cierre, Deshacer }
 
     private string busqueda = "";
     private string estado = "";
@@ -341,6 +384,7 @@
     private List<PeriodoEscolar> filtrados = new();
     private PeriodoEscolar? activo;
     private string? errorCarga;
+    private string? mensajeExito;                 // resultado de "Deshacer cierre"
 
     // Ventana modal. Se trabaja sobre una copia para que "Cancelar" no deje cambios a medias.
     private Modo modo = Modo.Cerrado;
@@ -366,7 +410,7 @@
         if (!enfocar) return;
         enfocar = false;
 
-        if (modo is Modo.Ver or Modo.Eliminar or Modo.Cierre)
+        if (modo is Modo.Ver or Modo.Eliminar or Modo.Cierre or Modo.Deshacer)
             await botonCerrar.FocusAsync();
         else if (campoCodigo?.Element is ElementReference codigo)
             await codigo.FocusAsync();
@@ -448,13 +492,30 @@
         Actualizar();
     }
 
+    private void AbrirDeshacer(PeriodoEscolar p)
+    {
+        mensajeExito = null;
+        Abrir(Modo.Deshacer, p.Clonar());
+    }
+
+    private void DeshacerCierre()
+    {
+        errorGuardar = Servicio.Deshacer(periodo, out string resumen);
+        if (errorGuardar is not null) return;   // la ventana se queda abierta con el motivo
+
+        Cerrar();
+        Actualizar();
+        mensajeExito = resumen;
+    }
+
     /// <summary>Lista plegable de alumnos para la vista previa del cierre; no se muestra si está vacía.</summary>
-    private static RenderFragment ListaCierre(string titulo, IEnumerable<CambioNivel> alumnos, Func<CambioNivel, string> texto) => __builder =>
+    private static RenderFragment ListaCierre(string titulo, IEnumerable<CambioNivel> alumnos, Func<CambioNivel, string> texto,
+                                              bool abierta = false) => __builder =>
     {
         var lista = alumnos.ToList();
         if (lista.Count == 0) return;
 
-        <details>
+        <details open="@abierta">
             <summary>@titulo (@lista.Count)</summary>
             <ul style="margin: 4px 0 0; padding-left: 20px">
                 @foreach (var a in lista)
@@ -504,6 +565,7 @@
         Modo.Editar => "Editar periodo escolar",
         Modo.Eliminar => "Eliminar periodo escolar",
         Modo.Cierre => "Cerrar periodo escolar",
+        Modo.Deshacer => "Deshacer cierre de periodo",
         _ => periodo.Descripcion ?? ""
     };
 

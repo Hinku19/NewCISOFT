@@ -1,0 +1,646 @@
+@page "/grupos/{GrupoId:int}/evaluacion"
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject ServicioEvaluaciones Servicio
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="@RutaGrupos">Grupos</a> / Evaluación</div>
+        <h1>Evaluación @hoja?.Grupo</h1>
+        @if (hoja is not null)
+        {
+            <p class="subtitulo">
+                Bimestre del periodo @hoja.Periodo (@hoja.DescripcionPeriodo)@(hoja.Maestro.Length > 0 ? $" · {hoja.Maestro}" : "")
+                @if (hoja.Evaluado)
+                {
+                    <span class="insignia activo" title="@($"Marcado el {hoja.FechaEvaluado:dd/MM/yyyy HH:mm}")">Evaluado</span>
+                }
+                else if (hoja.Calificaciones.Count > 0)
+                {
+                    <span class="insignia alerta">En proceso</span>
+                }
+                else
+                {
+                    <span class="insignia inactivo">Sin evaluar</span>
+                }
+                @if (hoja.Plantilla == "C")
+                {
+                    <span class="insignia inactivo" title="Los grupos C llevan examen oral antes de subir al siguiente nivel">Con examen oral</span>
+                }
+                @if (!hoja.PeriodoActivo)
+                {
+                    <span class="insignia inactivo" title="Las evaluaciones se pueden seguir capturando">Periodo cerrado</span>
+                }
+            </p>
+        }
+    </div>
+
+    <div class="acciones-encabezado">
+        <button type="button" class="btn btn-secundario" @onclick="Regresar">
+            <span class="ico" aria-hidden="true">&#xE72B;</span> Regresar
+        </button>
+        @if (hoja is not null)
+        {
+            @if (hoja.Evaluado)
+            {
+                <button type="button" class="btn btn-secundario" @onclick="Reabrir">
+                    <span class="ico" aria-hidden="true">&#xE70F;</span> Reabrir para editar
+                </button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primario" disabled="@(hoja.MotivoNoFinalizable() is not null)"
+                        title="@hoja.MotivoNoFinalizable()" @onclick="AbrirFinalizar">
+                    <span class="ico" aria-hidden="true">&#xE73E;</span> Marcar como evaluado
+                </button>
+            }
+        }
+    </div>
+</header>
+
+@if (errorCarga is not null)
+{
+    <section class="tarjeta">
+        <div class="vacio" role="alert">No se pudo abrir la evaluación. @errorCarga</div>
+    </section>
+}
+
+@if (hoja is not null)
+{
+    @* Barra: ponderaciones, mínima aprobatoria, estado de guardado y "+ Columna" *@
+    <section class="tarjeta barra-hoja" aria-label="Resumen de la evaluación">
+        <div class="medidor-pesos" title="Las ponderaciones de las columnas deben sumar 100 %">
+            <div class="medidor-texto">
+                Ponderación <strong>@hoja.SumaPonderaciones.ToString("0.##") %</strong> de 100 %
+            </div>
+            <div class="medidor">
+                <div class="medidor-relleno @ClasePesos" style="width: @Math.Min(hoja.SumaPonderaciones, 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+            </div>
+        </div>
+
+        <span class="texto-sec">Escala 0 a 100 · aprueba con <strong>@ServicioEvaluaciones.Minima.ToString("0")</strong></span>
+
+        <span class="estado-guardado @(errorCelda is not null ? "con-error" : "")" role="status">
+            @if (errorCelda is not null)
+            {
+                <span class="ico" aria-hidden="true">&#xE783;</span> @errorCelda
+            }
+            else if (ultimoGuardado is DateTime hora)
+            {
+                <span class="ico" aria-hidden="true">&#xE73E;</span> @($"Guardado {hora:HH:mm}")
+            }
+            else if (hoja.Evaluado)
+            {
+                <span>Solo lectura: usa "Reabrir para editar" para hacer cambios</span>
+            }
+            else
+            {
+                <span>Cada calificación se guarda sola al salir de la celda</span>
+            }
+        </span>
+
+        <button type="button" class="btn btn-secundario" disabled="@hoja.Evaluado" @onclick="AbrirNuevaColumna">
+            <span class="ico" aria-hidden="true">&#xE710;</span> Columna
+        </button>
+    </section>
+}
+
+@* Siempre presente para que el teclado y el pegado (wwwroot/js/evaluacion.js) se conecten una sola vez *@
+<div @ref="contenedor">
+    @if (hoja is not null)
+    {
+        <section class="tarjeta hoja-contenedor" aria-label="Calificaciones">
+            @if (hoja.Alumnos.Count == 0)
+            {
+                <div class="vacio">El grupo no tiene alumnos inscritos.</div>
+            }
+            else
+            {
+                <div class="hoja-desplazable">
+                    <table class="hoja">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="col-alumno">Alumno</th>
+                                @foreach (var c in hoja.Columnas)
+                                {
+                                    var columna = c;
+                                    <th scope="col" class="col-calif">
+                                        <button type="button" class="encabezado-col" disabled="@hoja.Evaluado"
+                                                title="@(hoja.Evaluado ? null : "Cambiar nombre o ponderación")"
+                                                @onclick="() => AbrirEditarColumna(columna)">
+                                            <span class="nombre-col">@columna.Nombre</span>
+                                            <span class="peso">@columna.Ponderacion.ToString("0.##") %</span>
+                                        </button>
+                                    </th>
+                                }
+                                <th scope="col" class="col-promedio">
+                                    Promedio final
+                                    <span class="peso">del bimestre</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < hoja.Alumnos.Count; i++)
+                            {
+                                var fila = i;
+                                var alumno = hoja.Alumnos[fila];
+                                var (promedio, completo) = hoja.Promedio(alumno.Id);
+                                <tr>
+                                    <th scope="row" class="col-alumno">
+                                        <span class="numero">@(fila + 1)</span>
+                                        <span>@alumno.Nombre</span>
+                                    </th>
+                                    @for (int j = 0; j < hoja.Columnas.Count; j++)
+                                    {
+                                        var col = j;
+                                        var columna = hoja.Columnas[col];
+                                        <td class="col-calif">
+                                            <input class="celda @ClaseCelda(columna, alumno)" inputmode="decimal" maxlength="6"
+                                                   autocomplete="off"
+                                                   aria-label="@($"{columna.Nombre} de {alumno.Nombre}")"
+                                                   title="@ErrorDe(columna, alumno)"
+                                                   data-fila="@fila" data-col="@col"
+                                                   readonly="@hoja.Evaluado"
+                                                   value="@TextoCelda(columna, alumno)"
+                                                   @onchange="e => Cambiar(columna, alumno, e.Value as string)" />
+                                        </td>
+                                    }
+                                    <td class="col-promedio">
+                                        @if (promedio is decimal p)
+                                        {
+                                            <span class="promedio @(p >= ServicioEvaluaciones.Minima ? "aprobado" : "reprobado") @(completo ? "" : "parcial")"
+                                                  title="@(completo ? null : "Promedio parcial: faltan calificaciones")">
+                                                @p.ToString("0.0")@(completo ? "" : "*")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="texto-sec">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" class="col-alumno">Promedio del grupo</th>
+                                @foreach (var c in hoja.Columnas)
+                                {
+                                    <td class="col-calif">@(PromedioColumna(c)?.ToString("0.0") ?? "—")</td>
+                                }
+                                <td class="col-promedio">@(hoja.PromedioGrupo?.ToString("0.0") ?? "—")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="pie-tabla">
+                    <span>
+                        @hoja.Alumnos.Count @(hoja.Alumnos.Count == 1 ? "alumno" : "alumnos")
+                        @if (hoja.Columnas.Count > 0 && hoja.Faltantes > 0)
+                        {
+                            <text> · faltan @hoja.Faltantes @(hoja.Faltantes == 1 ? "calificación" : "calificaciones")</text>
+                        }
+                    </span>
+                    <span class="texto-sec">
+                        Enter baja · Tab avanza · flechas para moverte · puedes pegar desde Excel · * = promedio parcial
+                    </span>
+                </div>
+            }
+
+            @if (hoja.Columnas.Count == 0 && hoja.Alumnos.Count > 0)
+            {
+                <div class="vacio">Agrega una columna con el botón "+ Columna" para empezar a calificar.</div>
+            }
+        </section>
+    }
+</div>
+
+@* ============ Ventana modal: columna nueva / editar / eliminar, marcar como evaluado ============ *@
+@if (modo != Modo.Cerrado && hoja is not null)
+{
+    <div class="modal-fondo" @onclick="Cerrar">
+        <div class="tarjeta modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"
+             @onclick:stopPropagation @onkeydown="TeclaEnModal">
+
+            <h2 id="modal-titulo">@TituloModal</h2>
+
+            @if (modo is Modo.NuevaColumna or Modo.EditarColumna)
+            {
+                <div class="rejilla rejilla-2">
+                    <div class="campo">
+                        <label for="nombre-col">Nombre <span class="req">*</span></label>
+                        <input id="nombre-col" class="control" maxlength="40" placeholder="Ej. Proyecto"
+                               @ref="campoNombre" @bind="nombreColumna" @bind:event="oninput" />
+                    </div>
+
+                    <div class="campo">
+                        <label for="peso-col">Ponderación <span class="req">*</span></label>
+                        <div class="con-sufijo">
+                            <input id="peso-col" class="control" inputmode="decimal" maxlength="6" placeholder="Ej. 20"
+                                   @bind="pesoColumna" @bind:event="oninput" />
+                            <span class="sufijo">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="ayuda" style="margin: 0">
+                    @if (SumaConCambio is decimal suma)
+                    {
+                        <span>Con este cambio las ponderaciones sumarían <strong>@suma.ToString("0.##") %</strong>.</span>
+                        @if (suma != 100)
+                        {
+                            <span> Deben sumar 100 % para poder marcar el grupo como evaluado.</span>
+                        }
+                    }
+                    else
+                    {
+                        <span>Cuánto cuenta esta columna en el promedio final (0 a 100).</span>
+                    }
+                </p>
+
+                @if (errorModal is not null)
+                {
+                    <div class="validation-message" role="alert">@errorModal</div>
+                }
+
+                <div class="modal-pie">
+                    @if (modo == Modo.EditarColumna)
+                    {
+                        <button type="button" class="btn btn-secundario" style="margin-right: auto" @onclick="PedirEliminarColumna">
+                            <span class="ico" aria-hidden="true">&#xE74D;</span> Eliminar columna
+                        </button>
+                    }
+                    <button type="button" class="btn btn-secundario" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-primario" @onclick="GuardarColumna">
+                        <span class="ico" aria-hidden="true">&#xE74E;</span> @(modo == Modo.NuevaColumna ? "Agregar" : "Guardar")
+                    </button>
+                </div>
+            }
+            else if (modo == Modo.EliminarColumna && columnaEditada is not null)
+            {
+                <p style="margin: 0">
+                    Se eliminará la columna <strong>@columnaEditada.Nombre</strong> (@columnaEditada.Ponderacion.ToString("0.##") %).
+                </p>
+                @if (CalificacionesDe(columnaEditada) is int capturadas and > 0)
+                {
+                    <p style="margin: 0">
+                        <span class="insignia alerta">
+                            Se borrarán @capturadas @(capturadas == 1 ? "calificación capturada" : "calificaciones capturadas")
+                        </span>
+                    </p>
+                }
+
+                @if (errorModal is not null)
+                {
+                    <div class="validation-message" role="alert">@errorModal</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCancelar" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-peligro" @onclick="EliminarColumna">
+                        <span class="ico" aria-hidden="true">&#xE74D;</span> Eliminar
+                    </button>
+                </div>
+            }
+            else if (modo == Modo.Finalizar)
+            {
+                <dl class="detalle">
+                    <dt>Alumnos</dt>
+                    <dd>@hoja.Alumnos.Count</dd>
+                    <dt>Aprobados</dt>
+                    <dd>@Aprobados de @hoja.Alumnos.Count (mínima @ServicioEvaluaciones.Minima.ToString("0"))</dd>
+                    <dt>Promedio</dt>
+                    <dd>@(hoja.PromedioGrupo?.ToString("0.0") ?? "—")</dd>
+                </dl>
+
+                <p class="ayuda" style="margin: 0">
+                    La evaluación del grupo quedará como <strong>Evaluado</strong> y de solo lectura.
+                    Si hay que corregir algo, se puede reabrir.
+                </p>
+
+                @if (errorModal is not null)
+                {
+                    <div class="validation-message" role="alert">@errorModal</div>
+                }
+
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-secundario" @ref="botonCancelar" @onclick="Cerrar">Cancelar</button>
+                    <button type="button" class="btn btn-primario" @onclick="Finalizar">
+                        <span class="ico" aria-hidden="true">&#xE73E;</span> Marcar como evaluado
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int GrupoId { get; set; }
+
+    /// <summary>Periodo que se estaba viendo en Grupos, para regresar a él.</summary>
+    [SupplyParameterFromQuery(Name = "periodo")] public int? PeriodoOrigen { get; set; }
+
+    private enum Modo { Cerrado, NuevaColumna, EditarColumna, EliminarColumna, Finalizar }
+
+    private HojaEvaluacion? hoja;
+    private string? errorCarga;
+
+    // Celdas con un valor que no se pudo guardar: se deja lo escrito, en rojo, hasta corregirlo
+    private readonly Dictionary<(int Columna, int Alumno), string> borradores = new();
+    private readonly Dictionary<(int Columna, int Alumno), string> erroresCeldas = new();
+    private string? errorCelda;           // último error, para la barra de arriba
+    private DateTime? ultimoGuardado;
+
+    // Ventana modal
+    private Modo modo = Modo.Cerrado;
+    private ColumnaEvaluacion? columnaEditada;
+    private string nombreColumna = "";
+    private string pesoColumna = "";
+    private string? errorModal;
+    private bool enfocar;
+    private ElementReference campoNombre;
+    private ElementReference botonCancelar;
+
+    // Teclado y pegado
+    private ElementReference contenedor;
+    private DotNetObjectReference<Evaluacion>? referencia;
+    private bool jsListo;
+
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            hoja = Servicio.Cargar(GrupoId);
+            errorCarga = null;
+        }
+        catch (Exception ex)
+        {
+            // Por ejemplo, si todavía no se crea el SP NewCisoft_Evaluations
+            hoja = null;
+            errorCarga = ex.Message;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!jsListo)
+        {
+            jsListo = true;
+            referencia = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("evaluacion.iniciar", contenedor, referencia);
+        }
+
+        if (!enfocar) return;
+        enfocar = false;
+
+        if (modo is Modo.NuevaColumna or Modo.EditarColumna)
+            await campoNombre.FocusAsync();
+        else if (modo is Modo.EliminarColumna or Modo.Finalizar)
+            await botonCancelar.FocusAsync();
+    }
+
+    public void Dispose() => referencia?.Dispose();
+
+    private string RutaGrupos => PeriodoOrigen is int id ? $"grupos?periodo={id}" : "grupos";
+
+    private void Regresar() => Nav.NavigateTo(RutaGrupos);
+
+    // ---------- Celdas ----------
+
+    private string TextoCelda(ColumnaEvaluacion c, AlumnoInscrito a)
+    {
+        if (borradores.TryGetValue((c.Id, a.Id), out string? texto))
+            return texto;
+
+        return hoja!.Calificacion(c.Id, a.Id)?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    }
+
+    private string? ErrorDe(ColumnaEvaluacion c, AlumnoInscrito a) =>
+        erroresCeldas.TryGetValue((c.Id, a.Id), out string? error) ? error : null;
+
+    private string ClaseCelda(ColumnaEvaluacion c, AlumnoInscrito a)
+    {
+        if (erroresCeldas.ContainsKey((c.Id, a.Id)))
+            return "invalida";
+
+        return hoja!.Calificacion(c.Id, a.Id) is decimal v && v < ServicioEvaluaciones.Minima
+            ? "reprobado"
+            : "";
+    }
+
+    private void Cambiar(ColumnaEvaluacion c, AlumnoInscrito a, string? texto)
+    {
+        Guardar(c, a, texto);
+    }
+
+    /// <summary>Valida y guarda una celda. Regresa true si quedó guardada (o no cambió).</summary>
+    private bool Guardar(ColumnaEvaluacion c, AlumnoInscrito a, string? texto)
+    {
+        var clave = (c.Id, a.Id);
+
+        string? error = ServicioEvaluaciones.Leer(texto, out decimal? valor);
+
+        if (error is null && valor != hoja!.Calificacion(c.Id, a.Id))
+            error = Servicio.GuardarCalificacion(hoja, c.Id, a.Id, valor);
+
+        if (error is not null)
+        {
+            borradores[clave] = texto ?? "";
+            erroresCeldas[clave] = error;
+            errorCelda = $"{a.Nombre}, {c.Nombre}: {error}";
+            return false;
+        }
+
+        borradores.Remove(clave);
+        erroresCeldas.Remove(clave);
+        errorCelda = erroresCeldas.Count == 0 ? null : errorCelda;
+        ultimoGuardado = DateTime.Now;
+        return true;
+    }
+
+    /// <summary>
+    /// Lo pegado desde Excel (varias filas y columnas) empezando en la celda (fila, col).
+    /// Lo que no cabe en la hoja se ignora. Lo llama wwwroot/js/evaluacion.js.
+    /// </summary>
+    [JSInvokable]
+    public async Task Pegar(int fila, int col, string[][] valores)
+    {
+        if (hoja is null || hoja.Evaluado) return;
+
+        int pegadas = 0, conError = 0;
+
+        for (int i = 0; i < valores.Length && fila + i < hoja.Alumnos.Count; i++)
+        {
+            for (int j = 0; j < valores[i].Length && col + j < hoja.Columnas.Count; j++)
+            {
+                if (Guardar(hoja.Columnas[col + j], hoja.Alumnos[fila + i], valores[i][j]))
+                    pegadas++;
+                else
+                    conError++;
+            }
+        }
+
+        if (conError > 0)
+            errorCelda = $"Se pegaron {pegadas}; {conError} {(conError == 1 ? "valor no es válido" : "valores no son válidos")} (en rojo).";
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private decimal? PromedioColumna(ColumnaEvaluacion c)
+    {
+        var valores = hoja!.Alumnos
+            .Select(a => hoja.Calificacion(c.Id, a.Id))
+            .OfType<decimal>()
+            .ToList();
+
+        return valores.Count == 0 ? null : Math.Round(valores.Average(), 1, MidpointRounding.AwayFromZero);
+    }
+
+    private int CalificacionesDe(ColumnaEvaluacion c) =>
+        hoja!.Calificaciones.Keys.Count(k => k.Columna == c.Id);
+
+    private int Aprobados =>
+        hoja!.Alumnos.Count(a => hoja.Promedio(a.Id).Promedio is decimal p && p >= ServicioEvaluaciones.Minima);
+
+    private string ClasePesos => hoja!.SumaPonderaciones switch
+    {
+        100 => "completo",
+        > 100 => "excedido",
+        _ => ""
+    };
+
+    // ---------- Columnas ----------
+
+    private void AbrirNuevaColumna()
+    {
+        columnaEditada = null;
+        nombreColumna = "";
+        // Sugiere lo que falta para llegar a 100 %
+        decimal resto = 100 - hoja!.SumaPonderaciones;
+        pesoColumna = resto > 0 ? resto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "";
+        Abrir(Modo.NuevaColumna);
+    }
+
+    private void AbrirEditarColumna(ColumnaEvaluacion c)
+    {
+        if (hoja!.Evaluado) return;
+
+        columnaEditada = c;
+        nombreColumna = c.Nombre;
+        pesoColumna = c.Ponderacion.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        Abrir(Modo.EditarColumna);
+    }
+
+    private decimal? PesoCapturado =>
+        decimal.TryParse(pesoColumna.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Number,
+                         System.Globalization.CultureInfo.InvariantCulture, out decimal peso)
+            ? peso
+            : null;
+
+    /// <summary>Suma de ponderaciones si se guarda lo que está en la ventana.</summary>
+    private decimal? SumaConCambio =>
+        PesoCapturado is decimal peso
+            ? hoja!.SumaPonderaciones - (columnaEditada?.Ponderacion ?? 0) + peso
+            : null;
+
+    private void GuardarColumna()
+    {
+        if (nombreColumna.Trim().Length == 0)
+        {
+            errorModal = "Escribe el nombre de la columna.";
+            return;
+        }
+
+        if (PesoCapturado is not decimal peso || peso < 0 || peso > 100)
+        {
+            errorModal = "La ponderación debe ser un número entre 0 y 100.";
+            return;
+        }
+
+        errorModal = columnaEditada is null
+            ? Servicio.AgregarColumna(hoja!, nombreColumna, peso)
+            : Servicio.EditarColumna(columnaEditada, nombreColumna, peso);
+
+        if (errorModal is not null) return;   // la ventana se queda abierta con el motivo
+
+        ultimoGuardado = DateTime.Now;
+        Cerrar();
+    }
+
+    private void PedirEliminarColumna()
+    {
+        errorModal = null;
+        modo = Modo.EliminarColumna;
+        enfocar = true;
+    }
+
+    private void EliminarColumna()
+    {
+        if (columnaEditada is null) return;
+
+        errorModal = Servicio.EliminarColumna(hoja!, columnaEditada);
+        if (errorModal is not null) return;
+
+        // Se quitan los errores pendientes de las celdas de esa columna
+        foreach (var clave in erroresCeldas.Keys.Where(k => k.Columna == columnaEditada.Id).ToList())
+        {
+            erroresCeldas.Remove(clave);
+            borradores.Remove(clave);
+        }
+
+        errorCelda = erroresCeldas.Count == 0 ? null : errorCelda;
+        ultimoGuardado = DateTime.Now;
+        Cerrar();
+    }
+
+    // ---------- Marcar como evaluado / reabrir ----------
+
+    private void AbrirFinalizar() => Abrir(Modo.Finalizar);
+
+    private void Finalizar()
+    {
+        errorModal = Servicio.MarcarEvaluado(hoja!);
+        if (errorModal is not null) return;
+
+        borradores.Clear();
+        erroresCeldas.Clear();
+        errorCelda = null;
+        Cerrar();
+    }
+
+    private void Reabrir()
+    {
+        errorCelda = Servicio.Reabrir(hoja!);
+    }
+
+    // ---------- Ventana ----------
+
+    private void Abrir(Modo nuevoModo)
+    {
+        modo = nuevoModo;
+        errorModal = null;
+        enfocar = true;
+    }
+
+    private void Cerrar() => modo = Modo.Cerrado;
+
+    private void TeclaEnModal(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            Cerrar();
+        else if (e.Key == "Enter" && modo is Modo.NuevaColumna or Modo.EditarColumna)
+            GuardarColumna();
+    }
+
+    private string TituloModal => modo switch
+    {
+        Modo.NuevaColumna => "Nueva columna",
+        Modo.EditarColumna => $"Editar columna {columnaEditada?.Nombre}",
+        Modo.EliminarColumna => "Eliminar columna",
+        Modo.Finalizar => $"Marcar {hoja?.Grupo} como evaluado",
+        _ => ""
+    };
+}
