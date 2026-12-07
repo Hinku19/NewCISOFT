@@ -28,8 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges63 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges64 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges71 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges72 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -48,16 +48,12 @@
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges18 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges15 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges16 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges61 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges62 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges45 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges46 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges43 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges44 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges19 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges20 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges21 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges22 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges69 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges70 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges49 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges50 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges47 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges48 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges23 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges24 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges25 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -78,20 +74,32 @@
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges40 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges41 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges42 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges43 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges44 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges45 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges46 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges67 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges68 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges65 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges66 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges59 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges60 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges61 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges62 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges63 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges64 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges21 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges22 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges19 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges20 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges57 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges58 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges47 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges48 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges49 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges50 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges51 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges52 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges53 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges54 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges55 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges56 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges53 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges54 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges51 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges52 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             pnlMain = new Guna.UI2.WinForms.Guna2Panel();
             tlpPage = new TableLayoutPanel();
             pnlBottomAction = new Guna.UI2.WinForms.Guna2Panel();
@@ -159,17 +167,25 @@
             pnlDatosPago1 = new Guna.UI2.WinForms.Guna2Panel();
             lblFacturaPagoLeyenda = new Label();
             txtFacturaSTGPlus = new Guna.UI2.WinForms.Guna2TextBox();
-            txtDatoLeyendaPago = new Guna.UI2.WinForms.Guna2TextBox();
             lblFacturaPago = new Label();
             txtPagoCurso = new Guna.UI2.WinForms.Guna2TextBox();
             lblSubPagoInscripcion = new Label();
             lblPagoInscripcion = new Label();
             txtBalanceCurso = new Guna.UI2.WinForms.Guna2TextBox();
-            lblSubSaldoPendiente = new Label();
             lblSaldoPendiente = new Label();
-            txtCostoCurso = new Guna.UI2.WinForms.Guna2TextBox();
             lblSubCostoInscripcion = new Label();
             lblCostoInscripcion = new Label();
+            txtClientId = new Guna.UI2.WinForms.Guna2TextBox();
+            lblClientId = new Label();
+            guna2TextBox1 = new Guna.UI2.WinForms.Guna2TextBox();
+            label1 = new Label();
+            this.txtMontoOriginal = new Guna.UI2.WinForms.Guna2TextBox();
+            label3 = new Label();
+            txtMontoUtilizado = new Guna.UI2.WinForms.Guna2TextBox();
+            label4 = new Label();
+            this.txtMontoDisponible = new Guna.UI2.WinForms.Guna2TextBox();
+            label6 = new Label();
+            txtCostoCurso = new Guna.UI2.WinForms.Guna2TextBox();
             pnlMain.SuspendLayout();
             tlpPage.SuspendLayout();
             pnlBottomAction.SuspendLayout();
@@ -194,12 +210,12 @@
             // pnlMain
             // 
             pnlMain.Controls.Add(tlpPage);
-            pnlMain.CustomizableEdges = customizableEdges63;
+            pnlMain.CustomizableEdges = customizableEdges71;
             pnlMain.Dock = DockStyle.Fill;
             pnlMain.Location = new Point(0, 0);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(30);
-            pnlMain.ShadowDecoration.CustomizableEdges = customizableEdges64;
+            pnlMain.ShadowDecoration.CustomizableEdges = customizableEdges72;
             pnlMain.Size = new Size(1462, 870);
             pnlMain.TabIndex = 0;
             // 
@@ -631,12 +647,12 @@
             pnlDatosGenerales.BackColor = Color.White;
             pnlDatosGenerales.BorderRadius = 16;
             pnlDatosGenerales.Controls.Add(tlpDatosInscripcion);
-            pnlDatosGenerales.CustomizableEdges = customizableEdges61;
+            pnlDatosGenerales.CustomizableEdges = customizableEdges69;
             pnlDatosGenerales.Dock = DockStyle.Fill;
             pnlDatosGenerales.Location = new Point(3, 201);
             pnlDatosGenerales.Name = "pnlDatosGenerales";
             pnlDatosGenerales.Padding = new Padding(10);
-            pnlDatosGenerales.ShadowDecoration.CustomizableEdges = customizableEdges62;
+            pnlDatosGenerales.ShadowDecoration.CustomizableEdges = customizableEdges70;
             pnlDatosGenerales.Size = new Size(1396, 496);
             pnlDatosGenerales.TabIndex = 2;
             // 
@@ -662,12 +678,12 @@
             pnlDatosInscripcion.BackColor = Color.White;
             pnlDatosInscripcion.BorderRadius = 16;
             pnlDatosInscripcion.Controls.Add(tlpInscripcionAlumno);
-            pnlDatosInscripcion.CustomizableEdges = customizableEdges45;
+            pnlDatosInscripcion.CustomizableEdges = customizableEdges49;
             pnlDatosInscripcion.Dock = DockStyle.Fill;
             pnlDatosInscripcion.Location = new Point(11, 11);
             pnlDatosInscripcion.Name = "pnlDatosInscripcion";
             pnlDatosInscripcion.Padding = new Padding(10);
-            pnlDatosInscripcion.ShadowDecoration.CustomizableEdges = customizableEdges46;
+            pnlDatosInscripcion.ShadowDecoration.CustomizableEdges = customizableEdges50;
             pnlDatosInscripcion.Size = new Size(887, 454);
             pnlDatosInscripcion.TabIndex = 0;
             // 
@@ -713,6 +729,10 @@
             // 
             // pnlDatosInscripcionInterno
             // 
+            pnlDatosInscripcionInterno.Controls.Add(label1);
+            pnlDatosInscripcionInterno.Controls.Add(guna2TextBox1);
+            pnlDatosInscripcionInterno.Controls.Add(lblClientId);
+            pnlDatosInscripcionInterno.Controls.Add(txtClientId);
             pnlDatosInscripcionInterno.Controls.Add(dtpFecInscripcion);
             pnlDatosInscripcionInterno.Controls.Add(dtpInicioCurso);
             pnlDatosInscripcionInterno.Controls.Add(txtHorarioCurso);
@@ -736,11 +756,11 @@
             pnlDatosInscripcionInterno.Controls.Add(txtNoInscripcion);
             pnlDatosInscripcionInterno.Controls.Add(lblDatoTipoAlumno);
             pnlDatosInscripcionInterno.Controls.Add(lblDatoNoInscripcion);
-            pnlDatosInscripcionInterno.CustomizableEdges = customizableEdges43;
+            pnlDatosInscripcionInterno.CustomizableEdges = customizableEdges47;
             pnlDatosInscripcionInterno.Dock = DockStyle.Fill;
             pnlDatosInscripcionInterno.Location = new Point(3, 75);
             pnlDatosInscripcionInterno.Name = "pnlDatosInscripcionInterno";
-            pnlDatosInscripcionInterno.ShadowDecoration.CustomizableEdges = customizableEdges44;
+            pnlDatosInscripcionInterno.ShadowDecoration.CustomizableEdges = customizableEdges48;
             pnlDatosInscripcionInterno.Size = new Size(861, 356);
             pnlDatosInscripcionInterno.TabIndex = 4;
             // 
@@ -748,7 +768,7 @@
             // 
             dtpFecInscripcion.BorderRadius = 8;
             dtpFecInscripcion.Checked = true;
-            dtpFecInscripcion.CustomizableEdges = customizableEdges19;
+            dtpFecInscripcion.CustomizableEdges = customizableEdges23;
             dtpFecInscripcion.FillColor = Color.FromArgb(238, 244, 237);
             dtpFecInscripcion.Font = new Font("Segoe UI", 9.75F);
             dtpFecInscripcion.Format = DateTimePickerFormat.Long;
@@ -756,7 +776,7 @@
             dtpFecInscripcion.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
             dtpFecInscripcion.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
             dtpFecInscripcion.Name = "dtpFecInscripcion";
-            dtpFecInscripcion.ShadowDecoration.CustomizableEdges = customizableEdges20;
+            dtpFecInscripcion.ShadowDecoration.CustomizableEdges = customizableEdges24;
             dtpFecInscripcion.Size = new Size(272, 36);
             dtpFecInscripcion.TabIndex = 25;
             dtpFecInscripcion.Value = new DateTime(2026, 11, 18, 12, 26, 17, 102);
@@ -765,7 +785,7 @@
             // 
             dtpInicioCurso.BorderRadius = 8;
             dtpInicioCurso.Checked = true;
-            dtpInicioCurso.CustomizableEdges = customizableEdges21;
+            dtpInicioCurso.CustomizableEdges = customizableEdges25;
             dtpInicioCurso.FillColor = Color.FromArgb(238, 244, 237);
             dtpInicioCurso.Font = new Font("Segoe UI", 9.75F);
             dtpInicioCurso.Format = DateTimePickerFormat.Long;
@@ -773,7 +793,7 @@
             dtpInicioCurso.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
             dtpInicioCurso.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
             dtpInicioCurso.Name = "dtpInicioCurso";
-            dtpInicioCurso.ShadowDecoration.CustomizableEdges = customizableEdges22;
+            dtpInicioCurso.ShadowDecoration.CustomizableEdges = customizableEdges26;
             dtpInicioCurso.Size = new Size(272, 36);
             dtpInicioCurso.TabIndex = 24;
             dtpInicioCurso.Value = new DateTime(2026, 11, 18, 12, 26, 17, 102);
@@ -782,7 +802,7 @@
             // 
             txtHorarioCurso.BorderColor = Color.FromArgb(141, 169, 196);
             txtHorarioCurso.BorderRadius = 12;
-            txtHorarioCurso.CustomizableEdges = customizableEdges23;
+            txtHorarioCurso.CustomizableEdges = customizableEdges27;
             txtHorarioCurso.DefaultText = "";
             txtHorarioCurso.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtHorarioCurso.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -798,7 +818,7 @@
             txtHorarioCurso.PlaceholderText = "Se asigna con el grupo";
             txtHorarioCurso.ReadOnly = true;
             txtHorarioCurso.SelectedText = "";
-            txtHorarioCurso.ShadowDecoration.CustomizableEdges = customizableEdges24;
+            txtHorarioCurso.ShadowDecoration.CustomizableEdges = customizableEdges28;
             txtHorarioCurso.Size = new Size(263, 36);
             txtHorarioCurso.TabIndex = 23;
             // 
@@ -840,7 +860,7 @@
             cmbSalon.BackColor = Color.Transparent;
             cmbSalon.BorderColor = Color.FromArgb(141, 169, 196);
             cmbSalon.BorderRadius = 12;
-            cmbSalon.CustomizableEdges = customizableEdges25;
+            cmbSalon.CustomizableEdges = customizableEdges29;
             cmbSalon.DrawMode = DrawMode.OwnerDrawFixed;
             cmbSalon.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbSalon.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -850,7 +870,7 @@
             cmbSalon.ItemHeight = 30;
             cmbSalon.Location = new Point(590, 230);
             cmbSalon.Name = "cmbSalon";
-            cmbSalon.ShadowDecoration.CustomizableEdges = customizableEdges26;
+            cmbSalon.ShadowDecoration.CustomizableEdges = customizableEdges30;
             cmbSalon.Size = new Size(266, 36);
             cmbSalon.TabIndex = 19;
             // 
@@ -870,7 +890,7 @@
             cmbNivel.BackColor = Color.Transparent;
             cmbNivel.BorderColor = Color.FromArgb(141, 169, 196);
             cmbNivel.BorderRadius = 12;
-            cmbNivel.CustomizableEdges = customizableEdges27;
+            cmbNivel.CustomizableEdges = customizableEdges31;
             cmbNivel.DrawMode = DrawMode.OwnerDrawFixed;
             cmbNivel.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbNivel.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -880,7 +900,7 @@
             cmbNivel.ItemHeight = 30;
             cmbNivel.Location = new Point(295, 230);
             cmbNivel.Name = "cmbNivel";
-            cmbNivel.ShadowDecoration.CustomizableEdges = customizableEdges28;
+            cmbNivel.ShadowDecoration.CustomizableEdges = customizableEdges32;
             cmbNivel.Size = new Size(276, 36);
             cmbNivel.TabIndex = 17;
             // 
@@ -900,7 +920,7 @@
             cmbEtapa.BackColor = Color.Transparent;
             cmbEtapa.BorderColor = Color.FromArgb(141, 169, 196);
             cmbEtapa.BorderRadius = 12;
-            cmbEtapa.CustomizableEdges = customizableEdges29;
+            cmbEtapa.CustomizableEdges = customizableEdges33;
             cmbEtapa.DrawMode = DrawMode.OwnerDrawFixed;
             cmbEtapa.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbEtapa.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -910,7 +930,7 @@
             cmbEtapa.ItemHeight = 30;
             cmbEtapa.Location = new Point(5, 230);
             cmbEtapa.Name = "cmbEtapa";
-            cmbEtapa.ShadowDecoration.CustomizableEdges = customizableEdges30;
+            cmbEtapa.ShadowDecoration.CustomizableEdges = customizableEdges34;
             cmbEtapa.Size = new Size(273, 36);
             cmbEtapa.TabIndex = 15;
             cmbEtapa.SelectedIndexChanged += cmbEtapa_SelectedIndexChanged;
@@ -930,7 +950,7 @@
             // 
             txtTeacherName.BorderColor = Color.FromArgb(141, 169, 196);
             txtTeacherName.BorderRadius = 12;
-            txtTeacherName.CustomizableEdges = customizableEdges31;
+            txtTeacherName.CustomizableEdges = customizableEdges35;
             txtTeacherName.DefaultText = "";
             txtTeacherName.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtTeacherName.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -946,7 +966,7 @@
             txtTeacherName.PlaceholderText = "Se asigna con el curso";
             txtTeacherName.ReadOnly = true;
             txtTeacherName.SelectedText = "";
-            txtTeacherName.ShadowDecoration.CustomizableEdges = customizableEdges32;
+            txtTeacherName.ShadowDecoration.CustomizableEdges = customizableEdges36;
             txtTeacherName.Size = new Size(419, 36);
             txtTeacherName.TabIndex = 13;
             // 
@@ -966,7 +986,7 @@
             cmbCurso.BackColor = Color.Transparent;
             cmbCurso.BorderColor = Color.FromArgb(141, 169, 196);
             cmbCurso.BorderRadius = 12;
-            cmbCurso.CustomizableEdges = customizableEdges33;
+            cmbCurso.CustomizableEdges = customizableEdges37;
             cmbCurso.DrawMode = DrawMode.OwnerDrawFixed;
             cmbCurso.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCurso.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -976,7 +996,7 @@
             cmbCurso.ItemHeight = 30;
             cmbCurso.Location = new Point(5, 168);
             cmbCurso.Name = "cmbCurso";
-            cmbCurso.ShadowDecoration.CustomizableEdges = customizableEdges34;
+            cmbCurso.ShadowDecoration.CustomizableEdges = customizableEdges38;
             cmbCurso.Size = new Size(419, 36);
             cmbCurso.TabIndex = 11;
             // 
@@ -995,7 +1015,7 @@
             // 
             btnBuscarAlumno.BorderColor = Color.FromArgb(11, 37, 69);
             btnBuscarAlumno.BorderRadius = 12;
-            btnBuscarAlumno.CustomizableEdges = customizableEdges35;
+            btnBuscarAlumno.CustomizableEdges = customizableEdges39;
             btnBuscarAlumno.DisabledState.BorderColor = Color.DarkGray;
             btnBuscarAlumno.DisabledState.CustomBorderColor = Color.DarkGray;
             btnBuscarAlumno.DisabledState.FillColor = Color.FromArgb(169, 169, 169);
@@ -1004,19 +1024,19 @@
             btnBuscarAlumno.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnBuscarAlumno.ForeColor = Color.FromArgb(19, 49, 92);
             btnBuscarAlumno.HoverState.FillColor = Color.FromArgb(141, 169, 196);
-            btnBuscarAlumno.Location = new Point(690, 105);
+            btnBuscarAlumno.Location = new Point(620, 105);
             btnBuscarAlumno.Name = "btnBuscarAlumno";
-            btnBuscarAlumno.ShadowDecoration.CustomizableEdges = customizableEdges36;
-            btnBuscarAlumno.Size = new Size(166, 36);
+            btnBuscarAlumno.ShadowDecoration.CustomizableEdges = customizableEdges40;
+            btnBuscarAlumno.Size = new Size(236, 36);
             btnBuscarAlumno.TabIndex = 9;
-            btnBuscarAlumno.Text = "Buscar";
+            btnBuscarAlumno.Text = "Buscar última inscripción";
             btnBuscarAlumno.Click += btnBuscarAlumno_Click;
             // 
             // txtNombreAlumno
             // 
             txtNombreAlumno.BorderColor = Color.FromArgb(141, 169, 196);
             txtNombreAlumno.BorderRadius = 12;
-            txtNombreAlumno.CustomizableEdges = customizableEdges37;
+            txtNombreAlumno.CustomizableEdges = customizableEdges41;
             txtNombreAlumno.DefaultText = "";
             txtNombreAlumno.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtNombreAlumno.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -1026,32 +1046,33 @@
             txtNombreAlumno.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtNombreAlumno.ForeColor = Color.FromArgb(19, 49, 62);
             txtNombreAlumno.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtNombreAlumno.Location = new Point(5, 105);
+            txtNombreAlumno.Location = new Point(233, 105);
             txtNombreAlumno.Name = "txtNombreAlumno";
             txtNombreAlumno.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
-            txtNombreAlumno.PlaceholderText = "Buscar por matrícula o por nombre...";
+            txtNombreAlumno.PlaceholderText = "Buscar por nombre...";
             txtNombreAlumno.SelectedText = "";
-            txtNombreAlumno.ShadowDecoration.CustomizableEdges = customizableEdges38;
-            txtNombreAlumno.Size = new Size(677, 36);
+            txtNombreAlumno.ShadowDecoration.CustomizableEdges = customizableEdges42;
+            txtNombreAlumno.Size = new Size(383, 36);
             txtNombreAlumno.TabIndex = 8;
+            txtNombreAlumno.KeyPress += txtNombreAlumno_KeyPress;
             // 
             // lblNombreAlumno
             // 
             lblNombreAlumno.AutoSize = true;
             lblNombreAlumno.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblNombreAlumno.ForeColor = Color.FromArgb(19, 49, 84);
-            lblNombreAlumno.Location = new Point(5, 81);
+            lblNombreAlumno.Location = new Point(233, 81);
             lblNombreAlumno.Name = "lblNombreAlumno";
-            lblNombreAlumno.Size = new Size(71, 21);
+            lblNombreAlumno.Size = new Size(138, 21);
             lblNombreAlumno.TabIndex = 7;
-            lblNombreAlumno.Text = "Alumno";
+            lblNombreAlumno.Text = "Nombre Alumno";
             // 
             // cmbTipoAlumno
             // 
             cmbTipoAlumno.BackColor = Color.Transparent;
             cmbTipoAlumno.BorderColor = Color.FromArgb(141, 169, 196);
             cmbTipoAlumno.BorderRadius = 12;
-            cmbTipoAlumno.CustomizableEdges = customizableEdges39;
+            cmbTipoAlumno.CustomizableEdges = customizableEdges43;
             cmbTipoAlumno.DrawMode = DrawMode.OwnerDrawFixed;
             cmbTipoAlumno.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTipoAlumno.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -1061,7 +1082,7 @@
             cmbTipoAlumno.ItemHeight = 30;
             cmbTipoAlumno.Location = new Point(262, 42);
             cmbTipoAlumno.Name = "cmbTipoAlumno";
-            cmbTipoAlumno.ShadowDecoration.CustomizableEdges = customizableEdges40;
+            cmbTipoAlumno.ShadowDecoration.CustomizableEdges = customizableEdges44;
             cmbTipoAlumno.Size = new Size(230, 36);
             cmbTipoAlumno.TabIndex = 6;
             // 
@@ -1069,7 +1090,7 @@
             // 
             txtNoInscripcion.BorderColor = Color.FromArgb(141, 169, 196);
             txtNoInscripcion.BorderRadius = 12;
-            txtNoInscripcion.CustomizableEdges = customizableEdges41;
+            txtNoInscripcion.CustomizableEdges = customizableEdges45;
             txtNoInscripcion.DefaultText = "";
             txtNoInscripcion.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtNoInscripcion.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -1085,7 +1106,7 @@
             txtNoInscripcion.PlaceholderText = "Se asigna al guardar";
             txtNoInscripcion.ReadOnly = true;
             txtNoInscripcion.SelectedText = "";
-            txtNoInscripcion.ShadowDecoration.CustomizableEdges = customizableEdges42;
+            txtNoInscripcion.ShadowDecoration.CustomizableEdges = customizableEdges46;
             txtNoInscripcion.Size = new Size(230, 36);
             txtNoInscripcion.TabIndex = 5;
             // 
@@ -1116,12 +1137,12 @@
             pnlDatosPago.BackColor = Color.White;
             pnlDatosPago.BorderRadius = 16;
             pnlDatosPago.Controls.Add(tableLayoutPanel1);
-            pnlDatosPago.CustomizableEdges = customizableEdges59;
+            pnlDatosPago.CustomizableEdges = customizableEdges67;
             pnlDatosPago.Dock = DockStyle.Fill;
             pnlDatosPago.Location = new Point(904, 11);
             pnlDatosPago.Name = "pnlDatosPago";
             pnlDatosPago.Padding = new Padding(10);
-            pnlDatosPago.ShadowDecoration.CustomizableEdges = customizableEdges60;
+            pnlDatosPago.ShadowDecoration.CustomizableEdges = customizableEdges68;
             pnlDatosPago.Size = new Size(461, 454);
             pnlDatosPago.TabIndex = 1;
             // 
@@ -1166,24 +1187,28 @@
             // 
             // pnlDatosPago1
             // 
+            pnlDatosPago1.Controls.Add(txtCostoCurso);
+            pnlDatosPago1.Controls.Add(this.txtMontoDisponible);
+            pnlDatosPago1.Controls.Add(label6);
+            pnlDatosPago1.Controls.Add(txtMontoUtilizado);
+            pnlDatosPago1.Controls.Add(label4);
+            pnlDatosPago1.Controls.Add(this.txtMontoOriginal);
+            pnlDatosPago1.Controls.Add(label3);
             pnlDatosPago1.Controls.Add(lblFacturaPagoLeyenda);
             pnlDatosPago1.Controls.Add(txtFacturaSTGPlus);
-            pnlDatosPago1.Controls.Add(txtDatoLeyendaPago);
             pnlDatosPago1.Controls.Add(lblFacturaPago);
             pnlDatosPago1.Controls.Add(txtPagoCurso);
             pnlDatosPago1.Controls.Add(lblSubPagoInscripcion);
             pnlDatosPago1.Controls.Add(lblPagoInscripcion);
             pnlDatosPago1.Controls.Add(txtBalanceCurso);
-            pnlDatosPago1.Controls.Add(lblSubSaldoPendiente);
             pnlDatosPago1.Controls.Add(lblSaldoPendiente);
-            pnlDatosPago1.Controls.Add(txtCostoCurso);
             pnlDatosPago1.Controls.Add(lblSubCostoInscripcion);
             pnlDatosPago1.Controls.Add(lblCostoInscripcion);
-            pnlDatosPago1.CustomizableEdges = customizableEdges57;
+            pnlDatosPago1.CustomizableEdges = customizableEdges65;
             pnlDatosPago1.Dock = DockStyle.Fill;
             pnlDatosPago1.Location = new Point(3, 75);
             pnlDatosPago1.Name = "pnlDatosPago1";
-            pnlDatosPago1.ShadowDecoration.CustomizableEdges = customizableEdges58;
+            pnlDatosPago1.ShadowDecoration.CustomizableEdges = customizableEdges66;
             pnlDatosPago1.Size = new Size(435, 356);
             pnlDatosPago1.TabIndex = 0;
             // 
@@ -1192,7 +1217,7 @@
             lblFacturaPagoLeyenda.AutoSize = true;
             lblFacturaPagoLeyenda.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblFacturaPagoLeyenda.ForeColor = Color.FromArgb(141, 169, 196);
-            lblFacturaPagoLeyenda.Location = new Point(16, 226);
+            lblFacturaPagoLeyenda.Location = new Point(13, 44);
             lblFacturaPagoLeyenda.Name = "lblFacturaPagoLeyenda";
             lblFacturaPagoLeyenda.Size = new Size(157, 17);
             lblFacturaPagoLeyenda.TabIndex = 31;
@@ -1202,7 +1227,7 @@
             // 
             txtFacturaSTGPlus.BorderColor = Color.FromArgb(141, 169, 196);
             txtFacturaSTGPlus.BorderRadius = 12;
-            txtFacturaSTGPlus.CustomizableEdges = customizableEdges47;
+            txtFacturaSTGPlus.CustomizableEdges = customizableEdges59;
             txtFacturaSTGPlus.DefaultText = "";
             txtFacturaSTGPlus.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtFacturaSTGPlus.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -1211,47 +1236,22 @@
             txtFacturaSTGPlus.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
             txtFacturaSTGPlus.Font = new Font("Segoe UI", 9F);
             txtFacturaSTGPlus.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtFacturaSTGPlus.Location = new Point(228, 205);
+            txtFacturaSTGPlus.Location = new Point(225, 23);
             txtFacturaSTGPlus.Name = "txtFacturaSTGPlus";
             txtFacturaSTGPlus.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
             txtFacturaSTGPlus.PlaceholderText = "";
             txtFacturaSTGPlus.SelectedText = "";
-            txtFacturaSTGPlus.ShadowDecoration.CustomizableEdges = customizableEdges48;
-            txtFacturaSTGPlus.Size = new Size(190, 36);
+            txtFacturaSTGPlus.ShadowDecoration.CustomizableEdges = customizableEdges60;
+            txtFacturaSTGPlus.Size = new Size(190, 29);
             txtFacturaSTGPlus.TabIndex = 30;
             txtFacturaSTGPlus.KeyPress += txtFacturaSTGPlus_KeyPress;
-            // 
-            // txtDatoLeyendaPago
-            // 
-            txtDatoLeyendaPago.BorderColor = Color.FromArgb(141, 169, 196);
-            txtDatoLeyendaPago.BorderRadius = 12;
-            txtDatoLeyendaPago.CustomizableEdges = customizableEdges49;
-            txtDatoLeyendaPago.DefaultText = "";
-            txtDatoLeyendaPago.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
-            txtDatoLeyendaPago.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
-            txtDatoLeyendaPago.DisabledState.ForeColor = Color.FromArgb(138, 138, 138);
-            txtDatoLeyendaPago.DisabledState.PlaceholderForeColor = Color.FromArgb(138, 138, 138);
-            txtDatoLeyendaPago.Enabled = false;
-            txtDatoLeyendaPago.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtDatoLeyendaPago.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtDatoLeyendaPago.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtDatoLeyendaPago.Location = new Point(13, 303);
-            txtDatoLeyendaPago.Name = "txtDatoLeyendaPago";
-            txtDatoLeyendaPago.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
-            txtDatoLeyendaPago.PlaceholderText = "El saldo se actualiza al registrar el pago.";
-            txtDatoLeyendaPago.ReadOnly = true;
-            txtDatoLeyendaPago.SelectedText = "";
-            txtDatoLeyendaPago.ShadowDecoration.CustomizableEdges = customizableEdges50;
-            txtDatoLeyendaPago.Size = new Size(405, 36);
-            txtDatoLeyendaPago.TabIndex = 29;
-            txtDatoLeyendaPago.TextAlign = HorizontalAlignment.Center;
             // 
             // lblFacturaPago
             // 
             lblFacturaPago.AutoSize = true;
             lblFacturaPago.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblFacturaPago.ForeColor = Color.FromArgb(19, 49, 84);
-            lblFacturaPago.Location = new Point(16, 205);
+            lblFacturaPago.Location = new Point(13, 23);
             lblFacturaPago.Name = "lblFacturaPago";
             lblFacturaPago.Size = new Size(132, 21);
             lblFacturaPago.TabIndex = 27;
@@ -1261,7 +1261,7 @@
             // 
             txtPagoCurso.BorderColor = Color.FromArgb(141, 169, 196);
             txtPagoCurso.BorderRadius = 12;
-            txtPagoCurso.CustomizableEdges = customizableEdges51;
+            txtPagoCurso.CustomizableEdges = customizableEdges61;
             txtPagoCurso.DefaultText = "";
             txtPagoCurso.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtPagoCurso.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -1270,14 +1270,14 @@
             txtPagoCurso.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
             txtPagoCurso.Font = new Font("Segoe UI", 9F);
             txtPagoCurso.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtPagoCurso.Location = new Point(228, 140);
+            txtPagoCurso.Location = new Point(225, 159);
             txtPagoCurso.Name = "txtPagoCurso";
             txtPagoCurso.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
             txtPagoCurso.PlaceholderText = "";
             txtPagoCurso.ReadOnly = true;
             txtPagoCurso.SelectedText = "";
-            txtPagoCurso.ShadowDecoration.CustomizableEdges = customizableEdges52;
-            txtPagoCurso.Size = new Size(190, 36);
+            txtPagoCurso.ShadowDecoration.CustomizableEdges = customizableEdges62;
+            txtPagoCurso.Size = new Size(190, 24);
             txtPagoCurso.TabIndex = 13;
             // 
             // lblSubPagoInscripcion
@@ -1285,7 +1285,7 @@
             lblSubPagoInscripcion.AutoSize = true;
             lblSubPagoInscripcion.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSubPagoInscripcion.ForeColor = Color.FromArgb(141, 169, 196);
-            lblSubPagoInscripcion.Location = new Point(13, 163);
+            lblSubPagoInscripcion.Location = new Point(13, 179);
             lblSubPagoInscripcion.Name = "lblSubPagoInscripcion";
             lblSubPagoInscripcion.Size = new Size(164, 17);
             lblSubPagoInscripcion.TabIndex = 12;
@@ -1296,7 +1296,7 @@
             lblPagoInscripcion.AutoSize = true;
             lblPagoInscripcion.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPagoInscripcion.ForeColor = Color.FromArgb(19, 49, 84);
-            lblPagoInscripcion.Location = new Point(13, 143);
+            lblPagoInscripcion.Location = new Point(13, 159);
             lblPagoInscripcion.Name = "lblPagoInscripcion";
             lblPagoInscripcion.Size = new Size(160, 21);
             lblPagoInscripcion.TabIndex = 11;
@@ -1306,7 +1306,7 @@
             // 
             txtBalanceCurso.BorderColor = Color.FromArgb(141, 169, 196);
             txtBalanceCurso.BorderRadius = 12;
-            txtBalanceCurso.CustomizableEdges = customizableEdges53;
+            txtBalanceCurso.CustomizableEdges = customizableEdges63;
             txtBalanceCurso.DefaultText = "";
             txtBalanceCurso.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtBalanceCurso.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -1316,43 +1316,228 @@
             txtBalanceCurso.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
             txtBalanceCurso.Font = new Font("Segoe UI", 9F);
             txtBalanceCurso.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtBalanceCurso.Location = new Point(228, 74);
+            txtBalanceCurso.Location = new Point(225, 198);
             txtBalanceCurso.Name = "txtBalanceCurso";
             txtBalanceCurso.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
             txtBalanceCurso.PlaceholderText = "";
             txtBalanceCurso.ReadOnly = true;
             txtBalanceCurso.SelectedText = "";
-            txtBalanceCurso.ShadowDecoration.CustomizableEdges = customizableEdges54;
-            txtBalanceCurso.Size = new Size(190, 36);
+            txtBalanceCurso.ShadowDecoration.CustomizableEdges = customizableEdges64;
+            txtBalanceCurso.Size = new Size(193, 24);
             txtBalanceCurso.TabIndex = 10;
-            // 
-            // lblSubSaldoPendiente
-            // 
-            lblSubSaldoPendiente.AutoSize = true;
-            lblSubSaldoPendiente.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSubSaldoPendiente.ForeColor = Color.FromArgb(141, 169, 196);
-            lblSubSaldoPendiente.Location = new Point(13, 97);
-            lblSubSaldoPendiente.Name = "lblSubSaldoPendiente";
-            lblSubSaldoPendiente.Size = new Size(175, 17);
-            lblSubSaldoPendiente.TabIndex = 9;
-            lblSubSaldoPendiente.Text = "Se calcula después del pago";
             // 
             // lblSaldoPendiente
             // 
             lblSaldoPendiente.AutoSize = true;
             lblSaldoPendiente.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblSaldoPendiente.ForeColor = Color.FromArgb(19, 49, 84);
-            lblSaldoPendiente.Location = new Point(13, 77);
+            lblSaldoPendiente.Location = new Point(13, 198);
             lblSaldoPendiente.Name = "lblSaldoPendiente";
             lblSaldoPendiente.Size = new Size(135, 21);
             lblSaldoPendiente.TabIndex = 8;
             lblSaldoPendiente.Text = "Saldo pendiente";
             // 
+            // lblSubCostoInscripcion
+            // 
+            lblSubCostoInscripcion.AutoSize = true;
+            lblSubCostoInscripcion.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblSubCostoInscripcion.ForeColor = Color.FromArgb(141, 169, 196);
+            lblSubCostoInscripcion.Location = new Point(13, 137);
+            lblSubCostoInscripcion.Name = "lblSubCostoInscripcion";
+            lblSubCostoInscripcion.Size = new Size(159, 17);
+            lblSubCostoInscripcion.TabIndex = 6;
+            lblSubCostoInscripcion.Text = "Definidio por tipo alumno";
+            // 
+            // lblCostoInscripcion
+            // 
+            lblCostoInscripcion.AutoSize = true;
+            lblCostoInscripcion.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblCostoInscripcion.ForeColor = Color.FromArgb(19, 49, 84);
+            lblCostoInscripcion.Location = new Point(13, 116);
+            lblCostoInscripcion.Name = "lblCostoInscripcion";
+            lblCostoInscripcion.Size = new Size(155, 21);
+            lblCostoInscripcion.TabIndex = 5;
+            lblCostoInscripcion.Text = "Inscripción a pagar";
+            // 
+            // txtClientId
+            // 
+            txtClientId.BorderColor = Color.FromArgb(141, 169, 196);
+            txtClientId.BorderRadius = 12;
+            txtClientId.CustomizableEdges = customizableEdges21;
+            txtClientId.DefaultText = "";
+            txtClientId.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
+            txtClientId.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
+            txtClientId.DisabledState.ForeColor = Color.FromArgb(138, 138, 138);
+            txtClientId.DisabledState.PlaceholderForeColor = Color.FromArgb(138, 138, 138);
+            txtClientId.Enabled = false;
+            txtClientId.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
+            txtClientId.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtClientId.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
+            txtClientId.Location = new Point(513, 42);
+            txtClientId.Name = "txtClientId";
+            txtClientId.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
+            txtClientId.PlaceholderText = "...";
+            txtClientId.ReadOnly = true;
+            txtClientId.SelectedText = "";
+            txtClientId.ShadowDecoration.CustomizableEdges = customizableEdges22;
+            txtClientId.Size = new Size(230, 36);
+            txtClientId.TabIndex = 26;
+            // 
+            // lblClientId
+            // 
+            lblClientId.AutoSize = true;
+            lblClientId.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblClientId.ForeColor = Color.FromArgb(19, 49, 84);
+            lblClientId.Location = new Point(515, 17);
+            lblClientId.Name = "lblClientId";
+            lblClientId.Size = new Size(159, 21);
+            lblClientId.TabIndex = 27;
+            lblClientId.Text = "No. Cliente STGPlus";
+            // 
+            // guna2TextBox1
+            // 
+            guna2TextBox1.BorderColor = Color.FromArgb(141, 169, 196);
+            guna2TextBox1.BorderRadius = 12;
+            guna2TextBox1.CustomizableEdges = customizableEdges19;
+            guna2TextBox1.DefaultText = "";
+            guna2TextBox1.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
+            guna2TextBox1.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
+            guna2TextBox1.DisabledState.ForeColor = Color.FromArgb(138, 138, 138);
+            guna2TextBox1.DisabledState.PlaceholderForeColor = Color.FromArgb(138, 138, 138);
+            guna2TextBox1.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
+            guna2TextBox1.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            guna2TextBox1.ForeColor = Color.FromArgb(19, 49, 62);
+            guna2TextBox1.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
+            guna2TextBox1.Location = new Point(5, 105);
+            guna2TextBox1.Name = "guna2TextBox1";
+            guna2TextBox1.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
+            guna2TextBox1.PlaceholderText = "Buscar por matrícula...";
+            guna2TextBox1.SelectedText = "";
+            guna2TextBox1.ShadowDecoration.CustomizableEdges = customizableEdges20;
+            guna2TextBox1.Size = new Size(218, 36);
+            guna2TextBox1.TabIndex = 28;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.ForeColor = Color.FromArgb(19, 49, 84);
+            label1.Location = new Point(6, 81);
+            label1.Name = "label1";
+            label1.Size = new Size(90, 21);
+            label1.TabIndex = 29;
+            label1.Text = "Id Alumno";
+            // 
+            // txtMontoOriginal
+            // 
+            this.txtMontoOriginal.BorderColor = Color.FromArgb(141, 169, 196);
+            this.txtMontoOriginal.BorderRadius = 12;
+            this.txtMontoOriginal.CustomizableEdges = customizableEdges57;
+            this.txtMontoOriginal.DefaultText = "";
+            this.txtMontoOriginal.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
+            this.txtMontoOriginal.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
+            this.txtMontoOriginal.DisabledState.ForeColor = Color.FromArgb(138, 138, 138);
+            this.txtMontoOriginal.DisabledState.PlaceholderForeColor = Color.FromArgb(138, 138, 138);
+            this.txtMontoOriginal.Enabled = false;
+            this.txtMontoOriginal.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
+            this.txtMontoOriginal.Font = new Font("Segoe UI", 9F);
+            this.txtMontoOriginal.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
+            this.txtMontoOriginal.Location = new Point(225, 72);
+            this.txtMontoOriginal.Name = "txtMontoOriginal";
+            this.txtMontoOriginal.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
+            this.txtMontoOriginal.PlaceholderText = "";
+            this.txtMontoOriginal.ReadOnly = true;
+            this.txtMontoOriginal.SelectedText = "";
+            this.txtMontoOriginal.ShadowDecoration.CustomizableEdges = customizableEdges58;
+            this.txtMontoOriginal.Size = new Size(190, 24);
+            this.txtMontoOriginal.TabIndex = 34;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label3.ForeColor = Color.FromArgb(19, 49, 84);
+            label3.Location = new Point(13, 72);
+            label3.Name = "label3";
+            label3.Size = new Size(175, 21);
+            label3.TabIndex = 32;
+            label3.Text = "Saldo original factura";
+            // 
+            // txtMontoUtilizado
+            // 
+            txtMontoUtilizado.BorderColor = Color.FromArgb(141, 169, 196);
+            txtMontoUtilizado.BorderRadius = 12;
+            txtMontoUtilizado.CustomizableEdges = customizableEdges55;
+            txtMontoUtilizado.DefaultText = "";
+            txtMontoUtilizado.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
+            txtMontoUtilizado.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
+            txtMontoUtilizado.DisabledState.ForeColor = Color.FromArgb(138, 138, 138);
+            txtMontoUtilizado.DisabledState.PlaceholderForeColor = Color.FromArgb(138, 138, 138);
+            txtMontoUtilizado.Enabled = false;
+            txtMontoUtilizado.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
+            txtMontoUtilizado.Font = new Font("Segoe UI", 9F);
+            txtMontoUtilizado.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
+            txtMontoUtilizado.Location = new Point(225, 239);
+            txtMontoUtilizado.Name = "txtMontoUtilizado";
+            txtMontoUtilizado.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
+            txtMontoUtilizado.PlaceholderText = "";
+            txtMontoUtilizado.ReadOnly = true;
+            txtMontoUtilizado.SelectedText = "";
+            txtMontoUtilizado.ShadowDecoration.CustomizableEdges = customizableEdges56;
+            txtMontoUtilizado.Size = new Size(193, 24);
+            txtMontoUtilizado.TabIndex = 37;
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label4.ForeColor = Color.FromArgb(19, 49, 84);
+            label4.Location = new Point(13, 239);
+            label4.Name = "label4";
+            label4.Size = new Size(183, 21);
+            label4.TabIndex = 35;
+            label4.Text = "Saldo factura utilizado";
+            // 
+            // txtMontoDisponible
+            // 
+            this.txtMontoDisponible.BorderColor = Color.FromArgb(141, 169, 196);
+            this.txtMontoDisponible.BorderRadius = 12;
+            this.txtMontoDisponible.CustomizableEdges = customizableEdges53;
+            this.txtMontoDisponible.DefaultText = "";
+            this.txtMontoDisponible.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
+            this.txtMontoDisponible.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
+            this.txtMontoDisponible.DisabledState.ForeColor = Color.FromArgb(138, 138, 138);
+            this.txtMontoDisponible.DisabledState.PlaceholderForeColor = Color.FromArgb(138, 138, 138);
+            this.txtMontoDisponible.Enabled = false;
+            this.txtMontoDisponible.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
+            this.txtMontoDisponible.Font = new Font("Segoe UI", 9F);
+            this.txtMontoDisponible.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
+            this.txtMontoDisponible.Location = new Point(225, 280);
+            this.txtMontoDisponible.Name = "txtMontoDisponible";
+            this.txtMontoDisponible.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
+            this.txtMontoDisponible.PlaceholderText = "";
+            this.txtMontoDisponible.ReadOnly = true;
+            this.txtMontoDisponible.SelectedText = "";
+            this.txtMontoDisponible.ShadowDecoration.CustomizableEdges = customizableEdges54;
+            this.txtMontoDisponible.Size = new Size(193, 24);
+            this.txtMontoDisponible.TabIndex = 40;
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label6.ForeColor = Color.FromArgb(19, 49, 84);
+            label6.Location = new Point(13, 280);
+            label6.Name = "label6";
+            label6.Size = new Size(196, 21);
+            label6.TabIndex = 38;
+            label6.Text = "Saldo factura disponible";
+            // 
             // txtCostoCurso
             // 
             txtCostoCurso.BorderColor = Color.FromArgb(141, 169, 196);
             txtCostoCurso.BorderRadius = 12;
-            txtCostoCurso.CustomizableEdges = customizableEdges55;
+            txtCostoCurso.CustomizableEdges = customizableEdges51;
             txtCostoCurso.DefaultText = "";
             txtCostoCurso.DisabledState.BorderColor = Color.FromArgb(208, 208, 208);
             txtCostoCurso.DisabledState.FillColor = Color.FromArgb(226, 226, 226);
@@ -1362,37 +1547,15 @@
             txtCostoCurso.FocusedState.BorderColor = Color.FromArgb(94, 148, 255);
             txtCostoCurso.Font = new Font("Segoe UI", 9F);
             txtCostoCurso.HoverState.BorderColor = Color.FromArgb(94, 148, 255);
-            txtCostoCurso.Location = new Point(228, 10);
+            txtCostoCurso.Location = new Point(225, 116);
             txtCostoCurso.Name = "txtCostoCurso";
             txtCostoCurso.PlaceholderForeColor = Color.FromArgb(141, 169, 196);
             txtCostoCurso.PlaceholderText = "";
             txtCostoCurso.ReadOnly = true;
             txtCostoCurso.SelectedText = "";
-            txtCostoCurso.ShadowDecoration.CustomizableEdges = customizableEdges56;
-            txtCostoCurso.Size = new Size(190, 36);
-            txtCostoCurso.TabIndex = 7;
-            // 
-            // lblSubCostoInscripcion
-            // 
-            lblSubCostoInscripcion.AutoSize = true;
-            lblSubCostoInscripcion.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSubCostoInscripcion.ForeColor = Color.FromArgb(141, 169, 196);
-            lblSubCostoInscripcion.Location = new Point(13, 33);
-            lblSubCostoInscripcion.Name = "lblSubCostoInscripcion";
-            lblSubCostoInscripcion.Size = new Size(187, 17);
-            lblSubCostoInscripcion.TabIndex = 6;
-            lblSubCostoInscripcion.Text = "Importe definido para el curso";
-            // 
-            // lblCostoInscripcion
-            // 
-            lblCostoInscripcion.AutoSize = true;
-            lblCostoInscripcion.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblCostoInscripcion.ForeColor = Color.FromArgb(19, 49, 84);
-            lblCostoInscripcion.Location = new Point(13, 13);
-            lblCostoInscripcion.Name = "lblCostoInscripcion";
-            lblCostoInscripcion.Size = new Size(130, 21);
-            lblCostoInscripcion.TabIndex = 5;
-            lblCostoInscripcion.Text = "Tipo de alumno";
+            txtCostoCurso.ShadowDecoration.CustomizableEdges = customizableEdges52;
+            txtCostoCurso.Size = new Size(190, 24);
+            txtCostoCurso.TabIndex = 41;
             // 
             // Op_EnrollmentsDirectory
             // 
@@ -1498,9 +1661,7 @@
         private Label lblSubPagoInscripcion;
         private Label lblPagoInscripcion;
         private Guna.UI2.WinForms.Guna2TextBox txtBalanceCurso;
-        private Label lblSubSaldoPendiente;
         private Label lblSaldoPendiente;
-        private Guna.UI2.WinForms.Guna2TextBox txtCostoCurso;
        // private Guna.UI2.WinForms.Guna2Panel pnlBottomAction;
         private TableLayoutPanel tableLayoutPanel2;
         private FlowLayoutPanel flowLayoutPanel1;
@@ -1518,5 +1679,18 @@
         private Guna.UI2.WinForms.Guna2Button btnAccionEliminar;
         private Guna.UI2.WinForms.Guna2TextBox txtFacturaSTGPlus;
         private Label lblFacturaPagoLeyenda;
+        private Label label1;
+        private Guna.UI2.WinForms.Guna2TextBox guna2TextBox1;
+        private Label lblClientId;
+        private Guna.UI2.WinForms.Guna2TextBox txtClientId;
+        private Guna.UI2.WinForms.Guna2TextBox guna2TextBox2;
+        private Label label3;
+        private Guna.UI2.WinForms.Guna2TextBox guna2TextBox4;
+        private Label label6;
+        private Guna.UI2.WinForms.Guna2TextBox txtMontoUtilizado;
+        private Guna.UI2.WinForms.Guna2TextBox txtMontoOriginal;
+        private Guna.UI2.WinForms.Guna2TextBox txtMontoDisponible;
+        private Label label4;
+        private Guna.UI2.WinForms.Guna2TextBox txtCostoCurso;
     }
 }

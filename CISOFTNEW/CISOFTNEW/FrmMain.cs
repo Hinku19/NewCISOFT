@@ -431,7 +431,7 @@ namespace CISOFTNEW
 
         private void AbrirInscripciones()
         {
-            var levelsControl = new Op_EnrollmentsDirectory();
+            var levelsControl = new Op_EnrollmentsDirectory(_session);
 
             levelsControl.BackRequested += (s, args) =>
                 MostrarDashboard();
