@@ -110,8 +110,9 @@ namespace CISOFTNEW.Servicios
     /// <summary>Opción de una lista desplegable (nivel, maestro o salón).</summary>
     public record OpcionCatalogo(int Id, string Texto);
 
-    /// <summary>Alumno inscrito en un grupo.</summary>
-    public record AlumnoInscrito(int Id, string Nombre);
+    /// <summary>Alumno inscrito en un grupo (solo inscripciones vigentes; ver Sql/NewCisoft_Groups.sql).</summary>
+    /// <param name="Activo">Estado del alumno (Students.IsActive). Una baja no borra sus inscripciones.</param>
+    public record AlumnoInscrito(int Id, string Nombre, bool Activo = true);
 
     /// <summary>
     /// Punto único de acceso a los grupos para todas las pantallas.
@@ -238,9 +239,15 @@ namespace CISOFTNEW.Servicios
             if (ds == null || ds.Tables.Count == 0)
                 return new();
 
+            // La columna llega cuando ya se ejecutó la versión de Sql/NewCisoft_Groups.sql con IsActive
+            bool conEstado = ds.Tables[0].Columns.Contains("IsActive");
+
             return ds.Tables[0].Rows
                 .Cast<DataRow>()
-                .Select(r => new AlumnoInscrito(Convert.ToInt32(r["StudentId"]), Convert.ToString(r["StudentName"]) ?? ""))
+                .Select(r => new AlumnoInscrito(
+                    Convert.ToInt32(r["StudentId"]),
+                    Convert.ToString(r["StudentName"]) ?? "",
+                    !conEstado || Convert.ToBoolean(r["IsActive"])))
                 .ToList();
         }
 
@@ -396,15 +403,26 @@ namespace CISOFTNEW.Servicios
             return null;
         }
 
+        /// <summary>
+        /// Grupos de cualquier periodo, leídos directo de la base, sin cambiar el periodo que se ve
+        /// en la pantalla de Grupos (para los reportes). Ordenados de 1A a 5C.
+        /// </summary>
+        public List<Grupo> GruposDelPeriodo(int periodoId) => CargarDeBase(periodoId);
+
         private List<Grupo> CargarDeBase()
         {
             // Sin periodos no hay grupos
             if (PeriodoVisto is not PeriodoEscolar periodo)
                 return new();
 
+            return CargarDeBase(periodo.Id);
+        }
+
+        private List<Grupo> CargarDeBase(int periodoId)
+        {
             DataSet ds = EjecutarSP(
                 new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "LIST" },
-                new SqlParameter("@PeriodId", SqlDbType.Int) { Value = periodo.Id });
+                new SqlParameter("@PeriodId", SqlDbType.Int) { Value = periodoId });
 
             var lista = new List<Grupo>();
 

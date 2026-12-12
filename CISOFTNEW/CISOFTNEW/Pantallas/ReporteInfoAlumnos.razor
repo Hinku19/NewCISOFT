@@ -1,0 +1,332 @@
+@page "/reportes/info-alumnos"
+@using System.Globalization
+@using System.Text
+@using CISOFTNEW.Servicios.Pdf
+@inject ServicioAlumnos Alumnos
+@inject ServicioGrupos Grupos
+@inject ServicioEvaluaciones Evaluaciones
+@inject ServicioExportar Exportar
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="/reportes">Reportes</a> / Información de alumnos</div>
+        <h1>Información de alumnos</h1>
+        <p class="subtitulo">
+            Datos de contacto, tipo de sangre y alergias de los alumnos de la etapa, de un grupo o de uno solo.
+            @if (periodo is not null && !periodo.Activo)
+            {
+                <span class="insignia inactivo">Etapa @periodo.Estado.ToLowerInvariant() · se incluyen todos sus alumnos</span>
+            }
+            else if (periodo is not null)
+            {
+                <span class="insignia activo">Etapa activa · solo alumnos activos</span>
+            }
+        </p>
+    </div>
+    <div class="acciones no-imprimir">
+        <button type="button" class="btn btn-primario"
+                disabled="@(AImprimir.Count == 0 || generando)"
+                @onclick="GenerarPdf">
+            <span class="ico" aria-hidden="true">&#xEA90;</span>
+            @(generando ? "Generando…" : elegido is null ? $"Generar PDF ({AImprimir.Count} {(AImprimir.Count == 1 ? "alumno" : "alumnos")})" : "Generar PDF del alumno")
+        </button>
+    </div>
+</header>
+
+<section class="tarjeta filtros compactos" aria-label="Elegir etapa, grupo y alumno">
+    <div class="campo" style="width: 200px">
+        <label for="etapa">Etapa (curso)</label>
+        <select id="etapa" class="control" @bind="periodoId" @bind:after="Cargar">
+            @foreach (var p in periodos)
+            {
+                <option value="@p.Id">@p.Codigo · @p.Estado</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="width: 320px">
+        <label for="grupo">Grupo</label>
+        <select id="grupo" class="control" @bind="grupoId" @bind:after="CambiarGrupo" disabled="@(elegido is not null)">
+            <option value="0">Todos los grupos</option>
+            @foreach (var g in grupos)
+            {
+                <option value="@g.Id">@TextoGrupo(g)</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="flex: 1; min-width: 200px">
+        <label for="buscar">Alumno</label>
+        @if (elegido is null)
+        {
+            <input id="buscar" type="search" class="control"
+                   placeholder="Todos · escribe matrícula o nombre para elegir uno"
+                   @bind="busqueda" @bind:event="oninput" @bind:after="Filtrar" />
+        }
+        else
+        {
+            <div class="control" style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span><strong>@elegido.Matricula</strong> · @elegido.Nombre</span>
+                <button type="button" class="btn btn-icono" title="Volver a todos los alumnos"
+                        aria-label="Quitar alumno elegido" @onclick="QuitarElegido">
+                    <span class="ico" aria-hidden="true">&#xE711;</span>
+                </button>
+            </div>
+        }
+    </div>
+</section>
+
+@if (mensaje is not null)
+{
+    <div class="vacio" role="alert">@mensaje</div>
+}
+
+<section class="tarjeta tabla-contenedor" aria-label="Vista previa">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudo cargar la información de los alumnos. @errorCarga</div>
+    }
+    else if (filtrados.Count == 0)
+    {
+        <div class="vacio">@(alumnos.Count == 0 ? "Esta etapa no tiene alumnos inscritos."
+                             : DelGrupo.Count == 0 ? "Este grupo no tiene alumnos en esta lista."
+                             : "Ningún alumno coincide con la búsqueda.")</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Matrícula</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Teléfono</th>
+                    <th scope="col">Colonia</th>
+                    <th scope="col">Correo</th>
+                    @if (elegido is null)
+                    {
+                        <th scope="col" style="text-align: right">Acciones</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in PaginaActual)
+                {
+                    <tr>
+                        <td>@a.Matricula</td>
+                        <td>@a.Nombre</td>
+                        <td class="texto-sec">@a.Telefono</td>
+                        <td class="texto-sec">@a.Colonia</td>
+                        <td class="texto-sec">@a.Correo</td>
+                        @if (elegido is null)
+                        {
+                            <td>
+                                <div class="acciones">
+                                    <button type="button" class="btn btn-icono"
+                                            title="Generar el reporte solo de este alumno"
+                                            aria-label="@($"Elegir a {a.Nombre}")"
+                                            @onclick="() => Elegir(a)">
+                                        <span class="ico" aria-hidden="true">&#xE73E;</span>
+                                    </button>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@Resumen</span>
+        <nav class="paginacion" aria-label="Paginación">
+            <button type="button" class="btn btn-icono" aria-label="Página anterior"
+                    disabled="@(pagina <= 1)" @onclick="() => pagina--">
+                <span class="ico" aria-hidden="true">&#xE76B;</span>
+            </button>
+            <span>Página @pagina de @TotalPaginas</span>
+            <button type="button" class="btn btn-icono" aria-label="Página siguiente"
+                    disabled="@(pagina >= TotalPaginas)" @onclick="() => pagina++">
+                <span class="ico" aria-hidden="true">&#xE76C;</span>
+            </button>
+        </nav>
+    </div>
+</section>
+
+@code {
+    private const int TamanoPagina = 10;
+
+    private List<PeriodoEscolar> periodos = new();
+    private int periodoId;
+    private PeriodoEscolar? periodo;
+    private List<InfoAlumno> alumnos = new();
+    private List<InfoAlumno> filtrados = new();
+    private List<Grupo> grupos = new();
+    private int grupoId;
+    private HashSet<string>? matriculasDelGrupo;   // null = todos los grupos
+    private InfoAlumno? elegido;
+    private string busqueda = "";
+    private int pagina = 1;
+    private string? errorCarga;
+    private string? mensaje;
+    private bool generando;
+
+    /// <summary>Lo que sale en el PDF: el alumno elegido, o todos los del grupo (o de la etapa).</summary>
+    private List<InfoAlumno> AImprimir => elegido is not null ? new() { elegido } : DelGrupo;
+
+    /// <summary>Alumnos de la etapa en el grupo elegido (todos si no hay grupo).</summary>
+    private List<InfoAlumno> DelGrupo => matriculasDelGrupo is null
+        ? alumnos
+        : alumnos.Where(a => matriculasDelGrupo.Contains(a.Matricula)).ToList();
+
+    private Grupo? GrupoElegido => grupos.FirstOrDefault(g => g.Id == grupoId);
+
+    private static string TextoGrupo(Grupo g) =>
+        $"{(g.Codigo > 0 ? $"{g.Codigo} · {g.Nombre}" : g.Nombre)} · {g.Maestro}";
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            periodos = Grupos.Periodos();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+            return;
+        }
+
+        // Abre en la etapa activa (o la más reciente)
+        periodoId = (Grupos.PeriodoActivo ?? periodos.FirstOrDefault())?.Id ?? 0;
+        Cargar();
+    }
+
+    private void Cargar()
+    {
+        mensaje = null;
+        errorCarga = null;
+        elegido = null;
+        alumnos = new();
+        grupos = new();
+        grupoId = 0;
+        matriculasDelGrupo = null;
+        periodo = periodos.FirstOrDefault(p => p.Id == periodoId);
+
+        if (periodo is not null)
+        {
+            try
+            {
+                alumnos = Alumnos.InformacionDelPeriodo(periodo.Id);
+                grupos = Grupos.GruposDelPeriodo(periodo.Id)
+                    .Where(g => g.Alumnos > 0)
+                    .OrderBy(g => g.Codigo)
+                    .ThenBy(g => g.Nombre)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                errorCarga = ex.Message;
+            }
+        }
+
+        Filtrar();
+    }
+
+    /// <summary>Lee los alumnos inscritos en el grupo elegido (0 = todos los grupos).</summary>
+    private void CambiarGrupo()
+    {
+        mensaje = null;
+        matriculasDelGrupo = null;
+
+        if (grupoId != 0)
+        {
+            try
+            {
+                matriculasDelGrupo = Evaluaciones.AlumnosConPromedio(grupoId)
+                    .Select(a => a.Id.ToString())
+                    .ToHashSet();
+            }
+            catch (Exception ex)
+            {
+                mensaje = $"No se pudieron cargar los alumnos del grupo. {ex.Message}";
+                grupoId = 0;
+            }
+        }
+
+        Filtrar();
+    }
+
+    private void Filtrar()
+    {
+        var q = Normalizar(busqueda.Trim());
+        filtrados = DelGrupo
+            .Where(a => q.Length == 0
+                     || a.Matricula.Contains(q)
+                     || Normalizar(a.Nombre).Contains(q))
+            .ToList();
+        pagina = 1;
+    }
+
+    private void Elegir(InfoAlumno a)
+    {
+        elegido = a;
+        filtrados = new() { a };
+        pagina = 1;
+    }
+
+    private void QuitarElegido()
+    {
+        elegido = null;
+        Filtrar();
+    }
+
+    private async Task GenerarPdf()
+    {
+        var lista = AImprimir;
+        if (periodo is null || lista.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();   // que se vea "Generando…" antes de armar el PDF
+
+        try
+        {
+            string curso = periodo.Codigo ?? "";
+            var grupo = elegido is null ? GrupoElegido : null;
+            string nombre = elegido is not null
+                ? $"Información de alumno {elegido.Matricula}"
+                : grupo is not null
+                    ? $"Información de alumnos {curso} grupo {(grupo.Codigo > 0 ? grupo.Codigo.ToString() : grupo.Nombre)}"
+                    : $"Información de alumnos {curso}";
+
+            var documento = new InfoAlumnosPdf(curso, lista, DateTime.Now, grupo is null ? null : TextoGrupo(grupo));
+            await Task.Run(() => Exportar.GuardarPDF(nombre, documento));
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el PDF. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    private int TotalPaginas => Math.Max(1, (int)Math.Ceiling(filtrados.Count / (double)TamanoPagina));
+
+    private IEnumerable<InfoAlumno> PaginaActual =>
+        filtrados.Skip((pagina - 1) * TamanoPagina).Take(TamanoPagina);
+
+    private string Resumen => filtrados.Count == 0
+        ? "Sin resultados"
+        : $"Mostrando {(pagina - 1) * TamanoPagina + 1}–{Math.Min(pagina * TamanoPagina, filtrados.Count)} de {filtrados.Count} alumnos";
+
+    private static string Normalizar(string? s)
+    {
+        var sb = new StringBuilder();
+        foreach (var c in (s ?? "").Normalize(NormalizationForm.FormD))
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
+        return sb.ToString().ToLowerInvariant();
+    }
+}

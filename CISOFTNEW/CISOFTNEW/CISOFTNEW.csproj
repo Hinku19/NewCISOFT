@@ -12,8 +12,10 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" Version="10.0.110" />
+    
     <PackageReference Include="Guna.UI2.WinForms" Version="2.0.4.8" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.0" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,6 +36,11 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+  </ItemGroup>
+
+  <!-- Logotipo de los reportes PDF (Servicios/Pdf/PlantillaPdf.cs) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\socoadalogo.png" LogicalName="CISOFTNEW.socoadalogo.png" />
   </ItemGroup>
 
   <ItemGroup>

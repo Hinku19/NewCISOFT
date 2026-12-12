@@ -5,7 +5,7 @@ namespace CISOFTNEW.Servicios
 {
     /// <summary>Un reporte que se puede elegir en la pantalla de Reportes.</summary>
     /// <param name="Icono">Código hexadecimal de Segoe MDL2 Assets, por ejemplo "E716".</param>
-    /// <param name="Ruta">Pantalla Blazor del reporte, por ejemplo "reportes/alumnos-activos";
+    /// <param name="Ruta">Pantalla Blazor del reporte, por ejemplo "/reportes/info-alumnos";
     /// null = todavía no está hecho (se muestra "En construcción").</param>
     public record Reporte(string Id, string Nombre, string Descripcion, string Categoria, string Icono, string? Ruta)
     {
@@ -22,21 +22,53 @@ namespace CISOFTNEW.Servicios
         private static readonly List<Reporte> _reportes = new()
         {
             new Reporte(
-                "alumnos-activos",
-                "Alumnos activos",
-                "Cuántos y cuáles alumnos están activos actualmente en la escuela.",
+                "info-alumnos",
+                "Información de alumnos",
+                "Datos de contacto, tipo de sangre y alergias de los alumnos de una etapa, o de uno solo. Se genera en PDF.",
                 "Alumnos",
                 "E716",
-                "/reportes/alumnos-activos"), 
+                "/reportes/info-alumnos"),
 
             new Reporte(
                 "alumnos-por-grupo",
                 "Alumnos por grupo",
-                "Lista de alumnos inscritos en cada grupo del periodo.",
+                "Alumnos de los grupos que elijas de una etapa, con teléfono, correo y promedio del bimestre. Un grupo por hoja, en PDF, o en Excel para filtrar y ordenar.",
                 "Grupos",
                 "E902",
                 "/reportes/alumnos-por-grupo"),
-            
+
+            new Reporte(
+                "inscripciones-etapa",
+                "Inscripciones por etapa",
+                "Cursos de una etapa con su nivel, horario, profesor y alumnos inscritos. Se genera en PDF.",
+                "Grupos",
+                "E8A5",
+                "/reportes/inscripciones-etapa"),
+
+            new Reporte(
+                "calificaciones",
+                "Calificaciones",
+                "Promedios de los grupos evaluados de una etapa, por alumno (con cada rubro), por grupo (aprobados y reprobados) o la boleta de un alumno. Se genera en PDF.",
+                "Grupos",
+                "E9D2",
+                "/reportes/calificaciones"),
+
+            new Reporte(
+                "lista-asistencia",
+                "Lista de asistencia",
+                "Lista para pasar asistencia de los grupos que elijas, por grupo o maestro: 4 semanas de lunes a viernes y examen. En PDF.",
+                "Grupos",
+                "E787",
+                "/reportes/lista-asistencia"),
+
+            new Reporte(
+                "asistencia-calificacion-perfecta",
+                "Asistencia y calificación perfecta",
+                "Alumnos de los grupos evaluados de una etapa con 0 faltas en el bimestre y/o con 100 en todas las columnas. Listado interno en PDF y hojas para el cuadro de honor.",
+                "Grupos",
+                "E734",
+                "/reportes/asistencia-calificacion-perfecta"),
+
         };
 
         public IReadOnlyList<string> Categorias =>

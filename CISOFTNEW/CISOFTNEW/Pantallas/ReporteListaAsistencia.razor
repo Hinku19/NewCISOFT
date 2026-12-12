@@ -1,0 +1,303 @@
+@page "/reportes/lista-asistencia"
+@using System.Globalization
+@using System.Text
+@using CISOFTNEW.Servicios.Pdf
+@inject ServicioGrupos Grupos
+@inject ServicioEvaluaciones Evaluaciones
+@inject ServicioExportar Exportar
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="/reportes">Reportes</a> / Lista de asistencia</div>
+        <h1>Lista de asistencia</h1>
+        <p class="subtitulo">
+            Lista para pasar asistencia a mano (4 semanas, lunes a viernes, y examen). Un grupo por hoja.
+            @if (periodo is not null && !periodo.Activo)
+            {
+                <span class="insignia inactivo">Etapa @periodo.Estado.ToLowerInvariant() · se incluyen todos sus alumnos</span>
+            }
+            else if (periodo is not null)
+            {
+                <span class="insignia activo">Etapa activa · solo alumnos activos</span>
+            }
+        </p>
+    </div>
+    <div class="acciones no-imprimir">
+        <button type="button" class="btn btn-primario"
+                disabled="@(elegidos.Count == 0 || generando)"
+                title="@(elegidos.Count == 0 ? "Marca al menos un grupo" : null)"
+                @onclick="GenerarPdf">
+            <span class="ico" aria-hidden="true">&#xEA90;</span>
+            @(generando ? "Generando…" : elegidos.Count == 0 ? "Generar PDF" : $"Generar PDF ({elegidos.Count} {(elegidos.Count == 1 ? "grupo" : "grupos")})")
+        </button>
+    </div>
+</header>
+
+<section class="tarjeta filtros compactos" aria-label="Elegir etapa, maestro y grupos">
+    <div class="campo" style="width: 200px">
+        <label for="etapa">Etapa</label>
+        <select id="etapa" class="control" @bind="periodoId" @bind:after="Cargar">
+            @foreach (var p in periodos)
+            {
+                <option value="@p.Id">@p.Codigo · @p.Estado</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="width: 260px">
+        <label for="maestro">Maestro</label>
+        <select id="maestro" class="control" @bind="maestroId">
+            <option value="0">Todos</option>
+            @foreach (var m in maestros)
+            {
+                <option value="@m.Id">@m.Texto</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="flex: 1; min-width: 200px">
+        <label for="buscar">Buscar grupo</label>
+        <input id="buscar" type="search" class="control" placeholder="Grupo, nivel o maestro"
+               @bind="busqueda" @bind:event="oninput" />
+    </div>
+</section>
+
+@if (mensaje is not null)
+{
+    <div class="vacio" role="alert">@mensaje</div>
+}
+
+<section class="tarjeta tabla-contenedor" aria-label="Grupos de la etapa">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudieron cargar los grupos. @errorCarga</div>
+    }
+    else if (grupos.Count == 0)
+    {
+        <div class="vacio">Esta etapa no tiene grupos con alumnos inscritos.</div>
+    }
+    else if (Visibles.Count == 0)
+    {
+        <div class="vacio">Ningún grupo coincide con los filtros.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col" style="width: 40px">
+                        <input type="checkbox" aria-label="Seleccionar todos los grupos de la lista"
+                               title="Seleccionar todos"
+                               checked="@(Visibles.All(g => elegidos.Contains(g.Id)))"
+                               @onchange="e => SeleccionarTodos((bool)e.Value!)" />
+                    </th>
+                    <th scope="col">Grupo</th>
+                    <th scope="col">Nivel</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Maestro</th>
+                    <th scope="col">Salón</th>
+                    <th scope="col" style="text-align: right">Alumnos</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Visibles)
+                {
+                    var grupo = g;
+                    <tr style="cursor: pointer" @onclick="() => Alternar(grupo.Id)">
+                        <td>
+                            <input type="checkbox" aria-label="@($"Incluir {grupo.Nombre}")"
+                                   checked="@elegidos.Contains(grupo.Id)"
+                                   @onclick:stopPropagation
+                                   @onchange="e => Seleccionar(grupo.Id, (bool)e.Value!)" />
+                        </td>
+                        <td>
+                            <strong>@(grupo.Codigo > 0 ? grupo.Codigo.ToString() : grupo.Nombre)</strong>
+                            @if (grupo.Codigo > 0)
+                            {
+                                <span class="texto-sec"> · @grupo.Nombre</span>
+                            }
+                            @if (!grupo.Activo)
+                            {
+                                <span class="insignia inactivo" style="margin-left: 6px">Inactivo</span>
+                            }
+                        </td>
+                        <td>@grupo.Nivel</td>
+                        <td class="texto-sec">@grupo.Horario</td>
+                        <td>@grupo.Maestro</td>
+                        <td class="texto-sec">@(grupo.Salon ?? "—")</td>
+                        <td style="text-align: right">@grupo.Alumnos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@elegidos.Count de @grupos.Count @(grupos.Count == 1 ? "grupo elegido" : "grupos elegidos")</span>
+        @if (elegidos.Count > 0)
+        {
+            <button type="button" class="btn btn-secundario" @onclick="() => elegidos.Clear()">Quitar selección</button>
+        }
+    </div>
+</section>
+
+@code {
+    private List<PeriodoEscolar> periodos = new();
+    private int periodoId;
+    private PeriodoEscolar? periodo;
+    private List<Grupo> grupos = new();
+    private List<OpcionCatalogo> maestros = new();
+    private readonly HashSet<int> elegidos = new();
+    private int maestroId;   // 0 = todos
+    private string busqueda = "";
+    private string? errorCarga;
+    private string? mensaje;
+    private bool generando;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            periodos = Grupos.Periodos();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+            return;
+        }
+
+        // Abre en la etapa activa (o la más reciente)
+        periodoId = (Grupos.PeriodoActivo ?? periodos.FirstOrDefault())?.Id ?? 0;
+        Cargar();
+    }
+
+    private void Cargar()
+    {
+        mensaje = null;
+        errorCarga = null;
+        elegidos.Clear();
+        grupos = new();
+        maestros = new();
+        maestroId = 0;
+        periodo = periodos.FirstOrDefault(p => p.Id == periodoId);
+
+        if (periodo is null)
+            return;
+
+        try
+        {
+            // Solo grupos con alumnos, por código, como los demás reportes de grupos
+            grupos = Grupos.GruposDelPeriodo(periodo.Id)
+                .Where(g => g.Alumnos > 0)
+                .OrderBy(g => g.Codigo)
+                .ThenBy(g => g.Nombre)
+                .ToList();
+
+            // Maestros que tienen grupos (con alumnos) en la etapa
+            maestros = grupos
+                .Where(g => g.MaestroId is not null)
+                .GroupBy(g => g.MaestroId!.Value)
+                .Select(x => new OpcionCatalogo(x.Key, x.First().Maestro))
+                .OrderBy(m => m.Texto)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+        }
+    }
+
+    /// <summary>Grupos del maestro elegido que coinciden con la búsqueda (grupo, código, nivel o maestro; sin acentos).</summary>
+    private List<Grupo> Visibles
+    {
+        get
+        {
+            var q = Normalizar(busqueda.Trim());
+            return grupos
+                .Where(g => maestroId == 0 || g.MaestroId == maestroId)
+                .Where(g => q.Length == 0
+                         || g.Codigo.ToString().Contains(q)
+                         || Normalizar(g.Nombre).Contains(q)
+                         || Normalizar(g.Nivel).Contains(q)
+                         || Normalizar(g.Maestro).Contains(q))
+                .ToList();
+        }
+    }
+
+    private void Seleccionar(int id, bool incluir)
+    {
+        if (incluir)
+            elegidos.Add(id);
+        else
+            elegidos.Remove(id);
+    }
+
+    private void Alternar(int id) => Seleccionar(id, !elegidos.Contains(id));
+
+    /// <summary>Marca o desmarca los grupos que se ven (respeta el maestro y la búsqueda).</summary>
+    private void SeleccionarTodos(bool incluir)
+    {
+        foreach (var g in Visibles)
+            Seleccionar(g.Id, incluir);
+    }
+
+    private async Task GenerarPdf()
+    {
+        if (periodo is null || elegidos.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();   // que se vea "Generando…" antes de armar el PDF
+
+        try
+        {
+            // Misma regla que Alumnos por grupo: en la etapa activa solo los alumnos activos;
+            // en una etapa cerrada, todos los vigentes (es el historial).
+            bool soloActivos = periodo.Activo;
+            var seleccion = grupos.Where(g => elegidos.Contains(g.Id)).ToList();
+
+            var lista = await Task.Run(() => seleccion
+                .Select(g => new GrupoConAlumnos(g, Evaluaciones.AlumnosConPromedio(g.Id)
+                    .Where(a => !soloActivos || a.Activo)
+                    .ToList()))
+                .ToList());
+
+            var sinAlumnos = lista.Where(x => x.Alumnos.Count == 0).Select(x => x.Curso).ToList();
+            lista = lista.Where(x => x.Alumnos.Count > 0).ToList();
+
+            if (lista.Count == 0)
+            {
+                mensaje = "Los grupos elegidos no tienen alumnos activos.";
+                return;
+            }
+
+            string nombre = lista.Count == 1
+                ? $"Lista de asistencia {lista[0].Curso}"
+                : $"Listas de asistencia {periodo.Codigo}";
+
+            var documento = new ListaAsistenciaPdf(periodo, lista, DateTime.Now);
+            await Task.Run(() => Exportar.GuardarPDF(nombre, documento));
+
+            if (sinAlumnos.Count > 0)
+                mensaje = $"No se incluyeron por no tener alumnos activos: {string.Join(", ", sinAlumnos)}.";
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el PDF. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    private static string Normalizar(string? s)
+    {
+        var sb = new StringBuilder();
+        foreach (var c in (s ?? "").Normalize(NormalizationForm.FormD))
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
+        return sb.ToString().ToLowerInvariant();
+    }
+}

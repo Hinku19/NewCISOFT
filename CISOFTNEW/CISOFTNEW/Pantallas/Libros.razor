@@ -132,7 +132,7 @@
                         <strong>@libro.Niveles</strong>.
                     </p>
                     <p class="ayuda" style="margin: 0">
-                        Asígnales otro libro en el catálogo de niveles, o desactiva este libro desde Editar.
+                        Quítale los niveles desde Editar (o asígnaselos a otro libro), o desactiva este libro.
                     </p>
 
                     <div class="modal-pie">
@@ -209,6 +209,42 @@
                         </div>
 
                         <fieldset class="campo span-2">
+                            <legend>Niveles que usan el libro</legend>
+                            @if (errorNiveles is not null)
+                            {
+                                <div class="validation-message" role="alert">No se pudieron cargar los niveles. @errorNiveles</div>
+                            }
+                            else if (niveles.Count == 0)
+                            {
+                                <span class="ayuda">No hay niveles en el catálogo.</span>
+                            }
+                            else
+                            {
+                                <div class="chips">
+                                    @foreach (var n in niveles.Where(n => n.Activo || nivelesElegidos.Contains(n.Id)))
+                                    {
+                                        bool deOtro = n.LibroId is int otro && otro != libro.Id;
+                                        <label title="@TextoNivel(n)">
+                                            <input type="checkbox" checked="@nivelesElegidos.Contains(n.Id)"
+                                                   @onchange="e => CambiarNivel(n.Id, e.Value is true)" />
+                                            <span class="@(deOtro ? "otro" : "")">@n.Codigo@(n.Activo ? "" : " (inactivo)")</span>
+                                        </label>
+                                    }
+                                </div>
+                                @if (Movidos.Count > 0)
+                                {
+                                    <span class="ayuda" style="color: #8A5300">
+                                        Se cambiarán a este libro: @string.Join(", ", Movidos.Select(n => $"{n.Codigo} (tenía {n.Libro})"))
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="ayuda">Cada nivel usa un solo libro. Los de borde punteado ya tienen otro libro: si los marcas, pasan a este.</span>
+                                }
+                            }
+                        </fieldset>
+
+                        <fieldset class="campo span-2">
                             <legend>Estado</legend>
                             <InputRadioGroup @bind-Value="libro.Activo">
                                 <div class="segmentado" style="max-width: 320px">
@@ -222,7 +258,6 @@
 
                     <p class="ayuda" style="margin: 0">
                         Las existencias se toman del inventario de SOCOADA; aquí no se capturan.
-                        El libro de cada nivel se asigna en el catálogo de niveles.
                     </p>
 
                     @if (errorGuardar is not null)
@@ -261,6 +296,11 @@
     private InputText? campoCodigo;
     private InputText? campoDescripcion;
     private ElementReference botonCerrar;
+
+    // Niveles del catálogo y los marcados para el libro de la ventana
+    private List<NivelDeLibro> niveles = new();
+    private HashSet<int> nivelesElegidos = new();
+    private string? errorNiveles;
 
     protected override void OnInitialized()
     {
@@ -327,7 +367,45 @@
         modo = nuevoModo;
         errorGuardar = null;
         enfocar = true;
+
+        if (nuevoModo is Modo.Nuevo or Modo.Editar)
+            CargarNiveles();
     }
+
+    private void CargarNiveles()
+    {
+        try
+        {
+            niveles = Servicio.Niveles();
+            nivelesElegidos = niveles.Where(n => libro.Id != 0 && n.LibroId == libro.Id).Select(n => n.Id).ToHashSet();
+            errorNiveles = null;
+        }
+        catch (Exception ex)
+        {
+            // Sin el SP dbo.NewCisoft_BookLevels se puede seguir guardando el libro, sin tocar sus niveles
+            niveles = new();
+            nivelesElegidos = new();
+            errorNiveles = ex.Message;
+        }
+    }
+
+    private void CambiarNivel(int id, bool marcado)
+    {
+        if (marcado) nivelesElegidos.Add(id);
+        else nivelesElegidos.Remove(id);
+    }
+
+    private string TextoNivel(NivelDeLibro n) => n.LibroId switch
+    {
+        null => "Sin libro",
+        int id when id == libro.Id => "Usa este libro",
+        _ => $"Ahora usa: {n.Libro}"
+    };
+
+    /// <summary>Niveles marcados que hoy tienen otro libro (se moverán a este al guardar).</summary>
+    private List<NivelDeLibro> Movidos => niveles
+        .Where(n => nivelesElegidos.Contains(n.Id) && n.LibroId is int otro && otro != libro.Id)
+        .ToList();
 
     private void Cerrar() => modo = Modo.Cerrado;
 
@@ -338,7 +416,8 @@
 
     private void Guardar()
     {
-        errorGuardar = Servicio.Guardar(libro);
+        // Si no se pudieron leer los niveles, no se tocan (null)
+        errorGuardar = Servicio.Guardar(libro, errorNiveles is null ? nivelesElegidos : null);
         if (errorGuardar is not null) return;   // la ventana se queda abierta con lo capturado
 
         Cerrar();

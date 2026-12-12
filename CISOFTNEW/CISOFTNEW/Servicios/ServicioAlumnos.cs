@@ -114,11 +114,42 @@ namespace CISOFTNEW.Servicios
     /// <summary>Un renglón del historial del alumno: en qué grupo estuvo en cada periodo.</summary>
     public record PeriodoCursado(string? Periodo, string? DescripcionPeriodo, string? Grupo, string? Nivel, string? Maestro, DateTime? Fecha);
 
+    /// <summary>Lo que dicen los catálogos SAT de un código postal: su ciudad (municipio) y sus colonias.</summary>
+    public record DireccionCodigoPostal(string? Ciudad, List<string> Colonias)
+    {
+        public bool Encontrado => Ciudad is not null || Colonias.Count > 0;
+    }
+
+    /// <summary>Un renglón del reporte "Información de alumnos" (SP: PERIODINFO).</summary>
+    public record InfoAlumno(
+        string Matricula,
+        string Nombre,
+        string? Telefono,
+        string? Direccion,
+        string? Colonia,
+        string? Ciudad,
+        string? Estado,
+        string? Correo,
+        string? TipoSangre,
+        string? Alergia);
+
       public class ServicioAlumnos
     {
         private const string SP_ALUMNOS = "NewCisoft_StudentData";
 
         private List<Alumno> _alumnos = new(); //Aqui guardamos la variable dentro del objeto lista de alumnos
+
+        /// <summary>Aviso de éxito que deja el formulario al guardar ("JUAN PÉREZ ha sido registrado…").
+        /// La lista de alumnos lo muestra una vez y lo borra (ver TomarAviso).</summary>
+        public string? AvisoPendiente { get; set; }
+
+        /// <summary>Regresa el aviso pendiente y lo borra, para que no se vuelva a mostrar.</summary>
+        public string? TomarAviso()
+        {
+            string? aviso = AvisoPendiente;
+            AvisoPendiente = null;
+            return aviso;
+        }
 
         // TODO: después se llenan desde los catálogos
 
@@ -282,6 +313,45 @@ namespace CISOFTNEW.Servicios
                 .ToList();
         }
 
+        /// <summary>Datos de contacto de los alumnos inscritos en un periodo (SP: PERIODINFO).</summary>
+        public List<InfoAlumno> InformacionDelPeriodo(int periodoId)
+        {
+            DataSet ds = CISOFTDataOperations.Database.DataOperations.ExecuteProcedure(
+                CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                SP_ALUMNOS,
+                new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "PERIODINFO" },
+                new SqlParameter("@PeriodId", SqlDbType.Int) { Value = periodoId });
+
+            if (ds == null || ds.Tables.Count == 0)
+                return new();
+
+            // El orden (apellidos, nombre) ya viene del SP
+            return ds.Tables[0].Rows
+                .Cast<DataRow>()
+                .Select(r => new InfoAlumno(
+                    Texto(r, "StudentId") ?? "",
+                    Texto(r, "StudentName") ?? "",
+                    Texto(r, "PersonalPhone"),
+                    Domicilio(Texto(r, "Address"), Texto(r, "ExtNumber"), Texto(r, "IntNumber")),
+                    Texto(r, "Neighborhood"),
+                    Texto(r, "City"),
+                    Texto(r, "StateName"),
+                    Texto(r, "Email"),
+                    Texto(r, "BloodType"),
+                    Texto(r, "Allergy")))
+                .ToList();
+        }
+
+        // "JUAREZ" + "123" + "4" -> "JUAREZ #123 INT. 4"
+        private static string? Domicilio(string? calle, string? ext, string? interior)
+        {
+            var partes = new List<string>();
+            if (!string.IsNullOrWhiteSpace(calle))    partes.Add(calle);
+            if (!string.IsNullOrWhiteSpace(ext))      partes.Add("#" + ext);
+            if (!string.IsNullOrWhiteSpace(interior)) partes.Add("INT. " + interior);
+            return partes.Count == 0 ? null : string.Join(" ", partes);
+        }
+
         /// <summary>
         /// Alergias y niveles no eliminados, activos e inactivos (SP: CATALOGS).
         /// Se lee cada vez: el catálogo de alergias se puede cambiar desde su pantalla.
@@ -323,31 +393,34 @@ namespace CISOFTNEW.Servicios
         {
             bool esNuevo = string.IsNullOrEmpty(a.Matricula);
 
-            // Tipo de inscripción, No. cliente STG, nivel y grupo no se mandan: en el formulario son
+            // Tipo de inscripción, nivel y grupo no se mandan: en el formulario son
             // de solo lectura. Al dar de alta quedan vacíos (NULL) y en la edición el SP no los toca.
             var parametros = new[]
             {
                 P("@Option",           esNuevo ? "INSERT" : "UPDATE"),
                 P("@StudentId",        esNuevo ? null : (object)int.Parse(a.Matricula!)),
-                P("@FirstName",        Limpio(a.PrimerNombre)),
-                P("@SecondName",       Limpio(a.SegundoNombre)),
-                P("@PaternalSurname",  Limpio(a.ApellidoPaterno)),
-                P("@MaternalSurname",  Limpio(a.ApellidoMaterno)),
+                // Todo el texto se guarda en MAYÚSCULAS, menos el correo
+                P("@FirstName",        Mayus(a.PrimerNombre)),
+                P("@SecondName",       Mayus(a.SegundoNombre)),
+                P("@PaternalSurname",  Mayus(a.ApellidoPaterno)),
+                P("@MaternalSurname",  Mayus(a.ApellidoMaterno)),
                 P("@BirthDate",        a.FechaNacimiento?.Date),
                 P("@Sex",              a.Sexo == "Masculino" ? "M" : a.Sexo == "Femenino" ? "F" : null),
-                P("@CURP",             Limpio(a.Curp)?.ToUpperInvariant()),
+                P("@CURP",             Mayus(a.Curp)),
                 P("@Email",            Limpio(a.Email)),
                 P("@PersonalPhone",    SoloDigitos(a.Celular)),
                 P("@EmergencyPhone",   SoloDigitos(a.Telefono)),
-                P("@Address",          Limpio(a.Calle)),
-                P("@ExtNumber",        Limpio(a.NoExterior)),
-                P("@IntNumber",        Limpio(a.NoInterior)),
-                P("@Neighborhood",     Limpio(a.Colonia)),
+                P("@Address",          Mayus(a.Calle)),
+                P("@ExtNumber",        Mayus(a.NoExterior)),
+                P("@IntNumber",        Mayus(a.NoInterior)),
+                P("@Neighborhood",     Mayus(a.Colonia)),
                 P("@SatcCodigoPostal", int.TryParse(a.CodigoPostal, out int cp) ? cp : null),
-                P("@City",             Limpio(a.Ciudad)),
+                P("@City",             Mayus(a.Ciudad)),
                 P("@AllergiesId",      a.AllergiesId),
                 P("@BloodTypeId",      a.BloodTypeId),
-                P("@IsActive",         a.Activo)
+                P("@IsActive",         a.Activo),
+                // No. cliente STG (no es la matrícula). En UPDATE, NULL conserva el que ya tenía.
+                P("@ClientId",         int.TryParse(a.NoClienteStg, out int clienteStg) ? (object)clienteStg : null)
             };
 
             try
@@ -373,6 +446,214 @@ namespace CISOFTNEW.Servicios
                 return "No se pudo guardar: " + ex.Message;
             }
         }
+        // ================= Código postal (catálogos SAT) =================
+
+        /// <summary>
+        /// Ciudad (municipio) y colonias de un código postal, de los catálogos SAT
+        /// (SAT_CodigoPostal, SAT_Municipio y SAT_Colonia). Todo en mayúsculas.
+        /// Si el código no tiene 5 dígitos o no existe, regresa un resultado vacío.
+        /// </summary>
+        public DireccionCodigoPostal BuscarCodigoPostal(string? codigoPostal)
+        {
+            var vacio = new DireccionCodigoPostal(null, new List<string>());
+
+            string cp = (codigoPostal ?? "").Trim();
+            if (cp.Length != 5 || !cp.All(char.IsDigit))
+                return vacio;
+
+            // SAT_CodigoPostal.Municipio es la clave del municipio (como c_Municipio del SAT); su nombre
+            // está en SAT_Municipio. Se busca con su estado: la clave de municipio se repite entre estados
+            const string sql = @"
+                SELECT DISTINCT LTRIM(RTRIM(SC.NombreDelAsentamiento)) AS Colonia
+                FROM dbo.SAT_Colonia SC
+                WHERE SC.SATcCodigoPostal = @CodigoPostal
+                ORDER BY Colonia;
+
+                SELECT TOP 1 LTRIM(RTRIM(SM.Descripcion)) AS Ciudad
+                FROM dbo.SAT_CodigoPostal CP
+                INNER JOIN dbo.SAT_Municipio SM
+                        ON SM.SATcMunicipio = CP.Municipio
+                       AND SM.SATcEstado = CP.SATcEstado
+                WHERE CP.SATcCodigoPostal = @CodigoPostal;";
+
+            var ds = new DataSet();
+
+            using (SqlConnection conexion = CISOFTDataOperations.Database.Connection.NewCiSoft())
+            using (var comando = new SqlCommand(sql, conexion))
+            using (var adaptador = new SqlDataAdapter(comando))
+            {
+                comando.Parameters.Add("@CodigoPostal", SqlDbType.Int).Value = int.Parse(cp);
+                adaptador.Fill(ds);
+            }
+
+            var colonias = ds.Tables[0].Rows
+                .Cast<DataRow>()
+                .Select(r => Texto(r, "Colonia")?.ToUpperInvariant())
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .ToList();
+
+            string? ciudad = ds.Tables.Count > 1 && ds.Tables[1].Rows.Count > 0
+                ? Texto(ds.Tables[1].Rows[0], "Ciudad")?.ToUpperInvariant()
+                : null;
+
+            return new DireccionCodigoPostal(ciudad, colonias!);
+        }
+
+        // ================= Avisos al guardar =================
+
+        /// <summary>
+        /// Nombres de los campos que cambiaron entre el alumno como se abrió y como se va a guardar.
+        /// Se comparan ya "limpios" (sin espacios de más, mayúsculas, solo dígitos en teléfonos),
+        /// para no avisar de un cambio que en la base queda igual.
+        /// </summary>
+        public static List<string> CamposModificados(Alumno antes, Alumno despues)
+        {
+            var campos = new List<string>();
+
+            void Revisar(string nombre, object? a, object? b)
+            {
+                if (!Equals(a, b))
+                    campos.Add(nombre);
+            }
+
+            Revisar("No. cliente STG",      Limpio(antes.NoClienteStg),         Limpio(despues.NoClienteStg));
+            Revisar("Primer nombre",        Mayus(antes.PrimerNombre),          Mayus(despues.PrimerNombre));
+            Revisar("Segundo nombre",       Mayus(antes.SegundoNombre),         Mayus(despues.SegundoNombre));
+            Revisar("Apellido paterno",     Mayus(antes.ApellidoPaterno),       Mayus(despues.ApellidoPaterno));
+            Revisar("Apellido materno",     Mayus(antes.ApellidoMaterno),       Mayus(despues.ApellidoMaterno));
+            Revisar("Sexo",                 antes.Sexo,                         despues.Sexo);
+            Revisar("Fecha de nacimiento",  antes.FechaNacimiento?.Date,        despues.FechaNacimiento?.Date);
+            Revisar("CURP",                 Mayus(antes.Curp),                  Mayus(despues.Curp));
+            Revisar("Correo electrónico",   Limpio(antes.Email),                Limpio(despues.Email));
+            Revisar("Teléfono",             SoloDigitos(antes.Telefono),        SoloDigitos(despues.Telefono));
+            Revisar("Celular",              SoloDigitos(antes.Celular),         SoloDigitos(despues.Celular));
+            Revisar("Calle",                Mayus(antes.Calle),                 Mayus(despues.Calle));
+            Revisar("No. exterior",         Mayus(antes.NoExterior),            Mayus(despues.NoExterior));
+            Revisar("No. interior",         Mayus(antes.NoInterior),            Mayus(despues.NoInterior));
+            Revisar("Código postal",        Limpio(antes.CodigoPostal),         Limpio(despues.CodigoPostal));
+            Revisar("Colonia",              Mayus(antes.Colonia),               Mayus(despues.Colonia));
+            Revisar("Ciudad",               Mayus(antes.Ciudad),                Mayus(despues.Ciudad));
+            Revisar("Alergia",              antes.AllergiesId,                  despues.AllergiesId);
+            Revisar("Estado",               antes.Activo,                       despues.Activo);
+
+            return campos;
+        }
+
+        /// <summary>"A", "A y B", "A, B y C".</summary>
+        public static string UnirConY(IReadOnlyList<string> partes) =>
+            partes.Count <= 1
+                ? string.Join("", partes)
+                : string.Join(", ", partes.Take(partes.Count - 1)) + " y " + partes[^1];
+
+        // ================= Cliente STG (sistema viejo) =================
+
+        private const string SP_CLIENTE_STG = "dbo.NewCisoft_STGClient";
+
+        /// <summary>
+        /// Trae del sistema viejo (STG) el nombre, CURP, contacto y domicilio del cliente y los pone
+        /// en el alumno. Lo que traiga STG reemplaza lo capturado; si en STG un dato viene vacío,
+        /// el recuadro se deja como estaba. Ojo: el No. cliente STG no es la matrícula del alumno.
+        /// </summary>
+        /// <returns>Error: no se pudo llenar (null si sí). Aviso: se llenó pero hay algo que revisar.</returns>
+        public (string? Error, string? Aviso) LlenarDesdeStg(Alumno a, string? noCliente)
+        {
+            if (!int.TryParse((noCliente ?? "").Trim(), out int clientId) || clientId <= 0)
+                return ("Escribe un número de cliente STG válido (solo números).", null);
+
+            DataSet ds;
+            try
+            {
+                ds = CISOFTDataOperations.Database.DataOperations.ExecuteProcedure(
+                    CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                    SP_CLIENTE_STG,
+                    P("@Option",    "SELECT"),
+                    P("@ClientId",  clientId),
+                    // Al editar se manda la matrícula para no avisar que el cliente "ya está" en este mismo alumno
+                    P("@StudentId", int.TryParse(a.Matricula, out int studentId) ? (object)studentId : null));
+            }
+            catch (SqlException ex)
+            {
+                // Los RAISERROR del SP llegan aquí, por ejemplo "No existe ningún cliente con el número..."
+                return (ex.Message, null);
+            }
+
+            if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
+                return ($"No se encontró el cliente {clientId} en STG.", null);
+
+            DataRow r = ds.Tables[0].Rows[0];
+
+            a.NoClienteStg = clientId.ToString();
+
+            // Nombres "JUAN CARLOS" -> primer nombre "JUAN", segundo nombre "CARLOS"
+            var (primero, segundo) = SepararNombres(Texto(r, "FirstNames"));
+            Poner(primero,                            v => a.PrimerNombre    = v);
+            Poner(segundo,                            v => a.SegundoNombre   = v);
+            Poner(Texto(r, "PaternalSurname"),        v => a.ApellidoPaterno = v);
+            Poner(Texto(r, "MaternalSurname"),        v => a.ApellidoMaterno = v);
+            Poner(Texto(r, "CURP"),                   v => a.Curp            = v.ToUpperInvariant());
+            Poner(PrimerCorreo(Texto(r, "Email")),    v => a.Email           = v);
+            Poner(Telefono10(Texto(r, "Phone")),      v => a.Celular         = v);
+
+            Poner(Texto(r, "Street"),                 v => a.Calle           = v);
+            Poner(Texto(r, "ExtNumber"),              v => a.NoExterior      = v);
+            Poner(Texto(r, "IntNumber"),              v => a.NoInterior      = v);
+            Poner(Texto(r, "Neighborhood"),           v => a.Colonia         = v);
+            Poner(Texto(r, "City"),                   v => a.Ciudad          = v);
+            Poner(CodigoPostal5(Texto(r, "ZipCode")), v => a.CodigoPostal    = v);
+
+            // Avisos: se llenó, pero conviene que el usuario lo revise
+            var avisos = new List<string>();
+
+            if (r["ExistingStudentId"] != DBNull.Value)
+                // avisos.Add($"Este cliente STG ya está ligado al alumno con matrícula {r["ExistingStudentId"]}. Revisa que no sea un duplicado.");
+
+            if (Texto(r, "FirstNames") is null && Texto(r, "PaternalSurname") is null && Texto(r, "FullName") is string completo)
+                avisos.Add($"En STG el nombre solo viene completo (\"{completo}\"); sepáralo a mano en nombre y apellidos.");
+
+            if (r["HasAddress"] != DBNull.Value && !Convert.ToBoolean(r["HasAddress"]))
+                avisos.Add("El cliente no tiene domicilio registrado en STG.");
+
+            if (r["IsActive"] != DBNull.Value && !Convert.ToBoolean(r["IsActive"]))
+                avisos.Add("El cliente está inactivo en STG.");
+
+            return (null, avisos.Count == 0 ? null : string.Join(" ", avisos));
+        }
+
+        /// <summary>Asigna solo si STG trae un valor; un dato vacío no borra lo capturado.</summary>
+        private static void Poner(string? valor, Action<string> asignar)
+        {
+            if (!string.IsNullOrWhiteSpace(valor))
+                asignar(valor.Trim());
+        }
+
+        private static (string? Primero, string? Resto) SepararNombres(string? nombres)
+        {
+            if (string.IsNullOrWhiteSpace(nombres))
+                return (null, null);
+
+            var partes = nombres.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return (partes[0], partes.Length > 1 ? partes[1] : null);
+        }
+
+        // En STG a veces hay varios correos juntos ("a@x.com; b@x.com"): se toma el primero
+        private static string? PrimerCorreo(string? correos) =>
+            correos?.Split(new[] { ';', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+
+        // "+52 (637) 123-4567" -> "6371234567" (los últimos 10 dígitos)
+        private static string? Telefono10(string? s)
+        {
+            var digitos = new string((s ?? "").Where(char.IsDigit).ToArray());
+            return digitos.Length == 0 ? null : digitos.Length > 10 ? digitos[^10..] : digitos;
+        }
+
+        // "3700" -> "03700" (por si el código postal se guardó como número)
+        private static string? CodigoPostal5(string? s)
+        {
+            var digitos = new string((s ?? "").Where(char.IsDigit).ToArray());
+            return digitos.Length == 0 ? null : digitos.PadLeft(5, '0');
+        }
+
         /// <summary>Lee una columna como texto; NULL de SQL se vuelve null de C#.</summary>
         private static string? Texto(DataRow r, string columna) =>
             r[columna] == DBNull.Value ? null : Convert.ToString(r[columna])?.Trim();
@@ -384,6 +665,10 @@ namespace CISOFTNEW.Servicios
         // Texto vacío o con solo espacios se guarda como NULL
         private static string? Limpio(string? s) =>
             string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+        // Igual que Limpio, pero en MAYÚSCULAS
+        private static string? Mayus(string? s) =>
+            Limpio(s)?.ToUpperInvariant();
 
         // "662 123 4567" → 6621234567 (la columna es NUMERIC)
         private static decimal? SoloDigitos(string? s)

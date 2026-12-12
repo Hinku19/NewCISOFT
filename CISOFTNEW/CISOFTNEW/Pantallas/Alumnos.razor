@@ -2,6 +2,7 @@
 @inject ServicioAlumnos Servicio
 @inject ServicioPeriodosEscolares Periodos
 @inject NavigationManager Nav
+@implements IDisposable
 
 <header class="encabezado">
     <div>
@@ -21,6 +22,18 @@
         <span class="ico" aria-hidden="true">&#xE710;</span> Nuevo alumno
     </button>
 </header>
+
+@* Aviso que deja el formulario al guardar; se quita solo después de unos segundos *@
+@if (aviso is not null)
+{
+    <div class="aviso-exito" role="status">
+        <span class="ico" aria-hidden="true">&#xE73E;</span>
+        <span class="aviso-texto">@aviso</span>
+        <button type="button" class="aviso-cerrar" title="Cerrar aviso" aria-label="Cerrar aviso" @onclick="CerrarAviso">
+            <span class="ico" aria-hidden="true">&#xE711;</span>
+        </button>
+    </div>
+}
 
 <section class="tarjeta filtros" aria-label="Buscar y filtrar">
     <div class="campo" style="flex: 1">
@@ -158,8 +171,42 @@
     // Por qué no se pueden registrar alumnos nuevos hoy; null = sí se puede
     private string? sinInscripcion;
 
+    // ---------- Aviso de éxito ----------
+    private const int SegundosAviso = 6;
+    private string? aviso;
+    private CancellationTokenSource? temporizadorAviso;
+
+    private async Task MostrarAvisoPendiente()
+    {
+        aviso = Servicio.TomarAviso();
+        if (aviso is null) return;
+
+        temporizadorAviso = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(SegundosAviso), temporizadorAviso.Token);
+            aviso = null;
+            StateHasChanged();
+        }
+        catch (TaskCanceledException)
+        {
+            // Se cerró a mano o se salió de la pantalla
+        }
+    }
+
+    private void CerrarAviso()
+    {
+        temporizadorAviso?.Cancel();
+        aviso = null;
+    }
+
+    public void Dispose() => temporizadorAviso?.Cancel();
+
     protected override void OnInitialized()
     {
+        // Sin await: la lista se pinta de inmediato y el aviso se quita solo al terminar el tiempo
+        _ = MostrarAvisoPendiente();
+
         Servicio.CargarAlumnos();
         Actualizar();
 
