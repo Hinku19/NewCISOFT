@@ -5,35 +5,19 @@ using System.Data;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
+using System.Drawing.Drawing2D;
 using DbDataOperations = CISOFTDataOperations.Database.DataOperations;
 using UserSession = CISOFTDataOperations.Security.UserSession;
 
 namespace CISOFTNEW
 {
-    // Datos que T_Buscar devuelve cuando se elige un alumno.
-    public class AlumnoSeleccionadoEventArgs : EventArgs
-    {
-        public int StudentId { get; private set; }
-        public string StudentName { get; private set; }
-
-        public AlumnoSeleccionadoEventArgs(int studentId, string studentName)
-        {
-            StudentId = studentId;
-            StudentName = studentName;
-        }
-    }
-
     public partial class Op_EnrollmentsDirectory : UserControl
     {
         private UserSession _session;
         private int? _studentIdSeleccionado;
-
-        private readonly System.Windows.Forms.Timer _timerBuscador =
-            new System.Windows.Forms.Timer();
-
+        private readonly System.Windows.Forms.Timer _timerBuscador = new System.Windows.Forms.Timer();
         private Form _ventanaBuscador;
         private T_Buscar _controlBuscador;
-
         private bool _seleccionandoAlumno;
         private bool _inicializado;
         private bool _cargandoSalones;
@@ -41,11 +25,10 @@ namespace CISOFTNEW
         private bool _cargandoEtapas;
         private bool _cargandoGrupos;
         private bool _cargandoTiposAlumno;
-
         private decimal _saldoDisponibleFactura;
         private decimal _totalInscripcion;
         private decimal _importeAplicarVistaPrevia;
-
+        int ModoInscripcion;
         public event EventHandler BackRequested;
 
         // El diseñador necesita el constructor sin parámetros.
@@ -60,12 +43,13 @@ namespace CISOFTNEW
 
             // Load se ejecuta al abrir el control, no al dibujarlo en el diseñador.
             Load += Op_EnrollmentsDirectory_Load;
+
+            RedondearPanel(pnlEstatusInscripcion, 10);
         }
 
         private void Op_EnrollmentsDirectory_Load(object sender, EventArgs e)
         {
-            if (_inicializado ||
-                LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || (Site?.DesignMode ?? false))
             {
                 return;
             }
@@ -76,11 +60,11 @@ namespace CISOFTNEW
             txtNombreAlumno.TextChanged -= txtNombreAlumno_TextChanged;
             txtNombreAlumno.TextChanged += txtNombreAlumno_TextChanged;
 
-            //txtAlumnoId.TextChanged -= txtAlumnoId_TextChanged;
-            //txtAlumnoId.TextChanged += txtAlumnoId_TextChanged;
+            txtAlumnoId.TextChanged -= txtAlumnoId_TextChanged;
+            txtAlumnoId.TextChanged += txtAlumnoId_TextChanged;
 
-            //txtAlumnoId.KeyPress -= txtAlumnoId_KeyPress;
-            //txtAlumnoId.KeyPress += txtAlumnoId_KeyPress;
+            txtAlumnoId.KeyPress -= txtAlumnoId_KeyPress;
+            txtAlumnoId.KeyPress += txtAlumnoId_KeyPress;
 
             txtFacturaSTGPlus.KeyPress -= txtFacturaSTGPlus_KeyPress;
             txtFacturaSTGPlus.KeyPress += txtFacturaSTGPlus_KeyPress;
@@ -94,8 +78,8 @@ namespace CISOFTNEW
             cmbEtapa.SelectedIndexChanged -= cmbEtapa_SelectedIndexChanged;
             cmbEtapa.SelectedIndexChanged += cmbEtapa_SelectedIndexChanged;
 
-            btnBuscarAlumno.Click -= btnBuscarAlumno_Click;
-            btnBuscarAlumno.Click += btnBuscarAlumno_Click;
+            btnBuscarInscripcion.Click -= btnBuscarInscripcion_Click;
+            btnBuscarInscripcion.Click += btnBuscarInscripcion_Click;
 
             btnGuardar.Click -= btnGuardar_Click;
             btnGuardar.Click += btnGuardar_Click;
@@ -134,9 +118,7 @@ namespace CISOFTNEW
 
             try
             {
-                DataSet ds = DbDataOperations.GetData(
-                    CISOFTDataOperations.Database.Connection.NewCiSoft(),
-                    sql);
+                DataSet ds = DbDataOperations.GetData(CISOFTDataOperations.Database.Connection.NewCiSoft(), sql);
 
                 if (ds == null || ds.Tables.Count == 0)
                     return;
@@ -170,7 +152,6 @@ namespace CISOFTNEW
                 _cargandoTiposAlumno = false;
             }
         }
-
         private void CargarGrupos()
         {
             const string sql = @"
@@ -181,9 +162,7 @@ namespace CISOFTNEW
 
             try
             {
-                DataSet ds = DbDataOperations.GetData(
-                    CISOFTDataOperations.Database.Connection.NewCiSoft(),
-                    sql);
+                DataSet ds = DbDataOperations.GetData(CISOFTDataOperations.Database.Connection.NewCiSoft(), sql);
 
                 if (ds == null || ds.Tables.Count == 0)
                     return;
@@ -226,7 +205,6 @@ namespace CISOFTNEW
                 _cargandoGrupos = false;
             }
         }
-
         private void CargarEtapas()
         {
             const string sql = @"
@@ -282,7 +260,6 @@ namespace CISOFTNEW
                 _cargandoEtapas = false;
             }
         }
-
         private void CargarNiveles()
         {
             const string sql = @"
@@ -338,7 +315,6 @@ namespace CISOFTNEW
                 _cargandoNiveles = false;
             }
         }
-
         private void CargarSalones()
         {
             const string sql = @"
@@ -390,12 +366,15 @@ namespace CISOFTNEW
             }
         }
 
-        #endregion
+        #endregion Cargar combos
 
         #region Selecciones de tipo y grupo
 
         private void cmbTipoAlumno_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (_cargandoInscripcion || _cargandoGrupos)
+                return;
+
             if (_cargandoTiposAlumno)
                 return;
 
@@ -413,9 +392,11 @@ namespace CISOFTNEW
 
             ActualizarVistaPreviaPago();
         }
-
         private void cmbCurso_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (_cargandoInscripcion || _cargandoGrupos)
+                return;
+
             if (_cargandoGrupos ||
                 cmbCurso.SelectedValue == null ||
                 cmbCurso.SelectedValue == DBNull.Value)
@@ -431,7 +412,6 @@ namespace CISOFTNEW
 
             CargarDatosDelGrupo(groupId);
         }
-
         private void CargarDatosDelGrupo(int groupId)
         {
             // groupId ya se convirtió a entero, no se toma texto libre del usuario.
@@ -494,9 +474,11 @@ namespace CISOFTNEW
                     MessageBoxIcon.Error);
             }
         }
-
         private void cmbEtapa_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (_cargandoInscripcion || _cargandoGrupos)
+                return;
+
             if (cmbEtapa.SelectedItem is DataRowView fila &&
                 fila["PeriodId"] != DBNull.Value &&
                 Convert.ToInt32(fila["PeriodId"]) > 0)
@@ -508,7 +490,6 @@ namespace CISOFTNEW
                 lblCicloEscolar.Text = "";
             }
         }
-
         private void SeleccionarComboSeguro(
             ComboBox combo,
             DataRow datos,
@@ -525,7 +506,6 @@ namespace CISOFTNEW
             if (combo.SelectedIndex < 0)
                 combo.SelectedIndex = 0;
         }
-
         private void MostrarSalonAsignado(object classroomId)
         {
             DataTable salones = cmbSalon.DataSource as DataTable;
@@ -554,7 +534,7 @@ namespace CISOFTNEW
             }
         }
 
-        #endregion
+        #endregion Selecciones de tipo y grupo
 
         #region Búsqueda y selección del alumno
 
@@ -582,13 +562,18 @@ namespace CISOFTNEW
 
             _timerBuscador.Start();
         }
-
         private void txtAlumnoId_TextChanged(object sender, EventArgs e)
         {
             if (!_seleccionandoAlumno)
                 _studentIdSeleccionado = null;
-        }
 
+            bool idValido = int.TryParse(txtAlumnoId.Text.Trim(), out int studentId) && studentId > 0;
+
+            if (ModoInscripcion == 0)
+                btnBuscarInscripcion.Enabled = idValido;
+            else
+                btnBuscarInscripcion.Enabled = false;
+        }
         private void TimerBuscador_Tick(object sender, EventArgs e)
         {
             _timerBuscador.Stop();
@@ -598,22 +583,372 @@ namespace CISOFTNEW
             if (nombre.Length >= 2)
                 MostrarVentanaBuscador(nombre);
         }
-
-        private void btnBuscarAlumno_Click(object sender, EventArgs e)
+        private bool _cargandoInscripcion;
+        private void btnBuscarInscripcion_Click(object sender, EventArgs e)
         {
-            string nombre = txtNombreAlumno.Text.Trim();
-
-            if (nombre.Length < 2)
+            if (!int.TryParse(txtAlumnoId.Text.Trim(), out int studentId) ||
+    studentId <= 0)
             {
-                MessageBox.Show("Escribe al menos dos letras del nombre.");
-                txtNombreAlumno.Focus();
+                MessageBox.Show("Escribe un ID de alumno válido.");
+                txtAlumnoId.Focus();
                 return;
             }
 
-            _timerBuscador.Stop();
-            MostrarVentanaBuscador(nombre);
-        }
+            try
+            {
+                DataSet ds = DbDataOperations.ExecuteProcedure(
+                    CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                    "dbo.NewCiSoft_GetInscriptionByStudent",
+                    new SqlParameter("@StudentId", SqlDbType.Int)
+                    {
+                        Value = studentId
+                    });
 
+                if (ds == null ||
+                    ds.Tables.Count == 0 ||
+                    ds.Tables[0].Rows.Count == 0)
+                {
+                    MessageBox.Show(
+                        "No se encontró una inscripción para ese alumno.",
+                        "Consulta",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    LimpiarDatosInscripcion();
+                    return;
+                }
+
+                CargarDatosInscripcion(ds.Tables[0].Rows[0]);
+                EstablecerModoSoloLectura();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "No se pudo consultar la inscripción: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+        private void LimpiarPantalla()
+        {
+
+            txtNombreAlumno.Clear();
+            txtNoInscripcion.Clear();
+            lblNoInscripcion.Text = "";
+            lblEstadoInscripcion.Text = "";
+            lblEstadoCaptura.Text = "";
+            lblCicloEscolar.Text = "";
+
+            txtTeacherName.Clear();
+            txtHorarioCurso.Clear();
+
+            _totalInscripcion = 0m;
+            txtCostoCurso.Clear();
+            txtPagoCurso.Clear();
+            txtBalanceCurso.Clear();
+
+            SeleccionarIndiceInicial(cmbTipoAlumno);
+            SeleccionarIndiceInicial(cmbCurso);
+            SeleccionarIndiceInicial(cmbEtapa);
+            SeleccionarIndiceInicial(cmbNivel);
+            SeleccionarIndiceInicial(cmbSalon);
+
+            dtpInicioCurso.Value = DateTime.Today;
+            dtpFecInscripcion.Value = DateTime.Today;
+            dtActualizacion.Value = DateTime.Today;
+        }
+        private void LimpiarDatosInscripcion()
+        {
+            _cargandoInscripcion = true;
+
+            try
+            {
+                _studentIdSeleccionado = null;
+
+                txtNombreAlumno.Clear();
+                txtNoInscripcion.Clear();
+                lblNoInscripcion.Text = "";
+                lblEstadoInscripcion.Text = "";
+                lblEstadoCaptura.Text = "";
+                lblCicloEscolar.Text = "";
+
+                txtTeacherName.Clear();
+                txtHorarioCurso.Clear();
+
+                _totalInscripcion = 0m;
+                txtCostoCurso.Clear();
+                txtPagoCurso.Clear();
+                txtBalanceCurso.Clear();
+
+                SeleccionarIndiceInicial(cmbTipoAlumno);
+                SeleccionarIndiceInicial(cmbCurso);
+                SeleccionarIndiceInicial(cmbEtapa);
+                SeleccionarIndiceInicial(cmbNivel);
+                SeleccionarIndiceInicial(cmbSalon);
+
+                dtpInicioCurso.Value = DateTime.Today;
+                dtpFecInscripcion.Value = DateTime.Today;
+                dtActualizacion.Value = DateTime.Today;
+            }
+            finally
+            {
+                _cargandoInscripcion = false;
+            }
+
+            EstablecerModoEdicion();
+        }
+        private static void SeleccionarIndiceInicial(ComboBox combo)
+        {
+            combo.SelectedIndex = combo.Items.Count > 0 ? 0 : -1;
+        }
+        private void EstablecerModoEdicion()
+        {
+            txtAlumnoId.Enabled = true;
+            btnBuscarInscripcion.Enabled = int.TryParse(txtAlumnoId.Text.Trim(), out int studentId) && studentId > 0;
+
+            txtNombreAlumno.Enabled = true;
+            txtNoInscripcion.Enabled = false;
+            txtTeacherName.Enabled = false;
+            txtHorarioCurso.Enabled = false;
+
+            cmbTipoAlumno.Enabled = true;
+            cmbCurso.Enabled = true;
+            cmbEtapa.Enabled = true;
+            cmbNivel.Enabled = true;
+            cmbSalon.Enabled = true;
+
+            dtpInicioCurso.Enabled = true;
+            dtpFecInscripcion.Enabled = true;
+            dtActualizacion.Enabled = false;
+
+            txtCostoCurso.Enabled = false;
+            txtPagoCurso.Enabled = true;
+            txtBalanceCurso.Enabled = false;
+
+            btnGuardar.Enabled = true;
+        }
+        private void CargarDatosInscripcion(DataRow fila)
+        {
+            _cargandoInscripcion = true;
+
+            try
+            {
+                _studentIdSeleccionado = Convert.ToInt32(fila["StudentId"]);
+                txtAlumnoId.Text = _studentIdSeleccionado.Value.ToString();
+                txtNombreAlumno.Text = Convert.ToString(fila["StudentName"]);
+
+                txtNoInscripcion.Text = Convert.ToString(fila["InscriptionId"]);
+                lblNoInscripcion.Text = Convert.ToString(fila["InscriptionId"]);
+
+                SeleccionarValorCombo(cmbTipoAlumno, fila["StudentTypeId"]);
+                SeleccionarValorCombo(cmbCurso, fila["GroupId"]);
+                SeleccionarValorCombo(cmbEtapa, fila["PeriodId"]);
+                SeleccionarValorCombo(cmbNivel, fila["LevelId"]);
+                SeleccionarValorCombo(cmbSalon, fila["ClassroomId"]);
+
+                // El SP devuelve el total histórico de la inscripción.
+                decimal total = Convert.ToDecimal(fila["Total"]);
+                decimal saldo = fila["Balance"] == DBNull.Value
+                    ? 0m
+                    : Convert.ToDecimal(fila["Balance"]);
+
+                _totalInscripcion = total;
+                txtCostoCurso.Text = total.ToString("C2", CultureInfo.CurrentCulture);
+                txtBalanceCurso.Text = saldo.ToString("C2", CultureInfo.CurrentCulture);
+                txtPagoCurso.Text = (total - saldo).ToString("C2", CultureInfo.CurrentCulture);
+
+                txtTeacherName.Text = Convert.ToString(fila["TeacherName"]);
+                txtHorarioCurso.Text =
+                    $"{ObtenerHora(fila, "StarTime")} - {ObtenerHora(fila, "EndTime")}";
+
+                AsignarFecha(dtpInicioCurso, fila["StartDate"]);
+                AsignarFecha(dtpFecInscripcion, fila["InscriptionDate"]);
+                AsignarFecha(dtActualizacion, fila["LastUpdate"]);
+
+                MostrarEstadoInscripcion(fila["Status"]);
+                MostrarEstadoCaptura(fila["StatusCapture"]);
+
+                // Datos del cliente y la factura de la inscripción.
+                txtClientId.Text = ValorComoTexto(fila["ClientId"]);
+                txtFacturaSTGPlus.Text = ValorComoTexto(fila["DocumentNumber"]);
+
+                txtMontoOriginal.Text =
+                    FormatearMoneda(fila["SaldoOriginalFactura"]);
+
+                txtMontoUtilizado.Text =
+                    FormatearMoneda(fila["SaldoFacturaUtilizado"]);
+
+                txtMontoDisponible.Text =
+                    FormatearMoneda(fila["SaldoFacturaDisponible"]);
+
+                // Importe aplicado a esta inscripción y saldo pendiente.
+                txtPagoCurso.Text =
+                    FormatearMoneda(fila["ImporteAplicadoInscripcion"]);
+
+                txtBalanceCurso.Text =
+                    FormatearMoneda(fila["Balance"]);
+
+                // Mantiene sincronizados los valores internos.
+                _totalInscripcion = LeerDecimal(fila["Total"]) ?? 0m;
+                _saldoDisponibleFactura =
+                    LeerDecimal(fila["SaldoFacturaDisponible"]) ?? 0m;
+                _importeAplicarVistaPrevia =
+                    LeerDecimal(fila["ImporteAplicadoInscripcion"]) ?? 0m;
+
+                // Muestra las etiquetas en lugar de los códigos numéricos.
+                MostrarEstadoInscripcion(fila["Status"]);
+                MostrarEstadoCaptura(fila["StatusCapture"]);
+
+                // El evento del combo se omite mientras se cargan los datos.
+                if (cmbEtapa.SelectedItem is DataRowView etapa)
+                    lblCicloEscolar.Text = Convert.ToString(etapa["PeriodCode"]);
+            }
+            finally
+            {
+                _cargandoInscripcion = false;
+            }
+        }
+        private static string ValorComoTexto(object valor)
+        {
+            return valor == null || valor == DBNull.Value
+                ? ""
+                : Convert.ToString(valor);
+        }
+        private static decimal? LeerDecimal(object valor)
+        {
+            if (valor == null || valor == DBNull.Value)
+                return null;
+
+            return Convert.ToDecimal(valor);
+        }
+        private static string FormatearMoneda(object valor)
+        {
+            decimal? importe = LeerDecimal(valor);
+
+            return importe.HasValue
+                ? importe.Value.ToString("C2", CultureInfo.CurrentCulture)
+                : "";
+        }
+        private void MostrarEstadoInscripcion(object valor)
+        {
+            if (valor == null || valor == DBNull.Value ||
+                !int.TryParse(Convert.ToString(valor), out int estado))
+            {
+                lblEstadoInscripcion.Text = "";
+                return;
+            }
+
+            switch (estado)
+            {
+                case 0:
+                    lblEstadoInscripcion.Text = "• Inactivo";
+                    lblEstadoInscripcion.BackColor = Color.White;
+                    lblEstadoInscripcion.ForeColor = Color.DarkGray;
+                    break;
+                case 1:
+                    lblEstadoInscripcion.Text = "• Activo";
+                    lblEstadoInscripcion.BackColor = Color.FromArgb(255, 248, 219);
+                    lblEstadoInscripcion.ForeColor = Color.FromArgb(184, 134, 11);
+                    break;
+
+                case 2:
+                    lblEstadoInscripcion.Text = "• Pagado";
+                    lblEstadoInscripcion.BackColor = Color.FromArgb(225, 245, 230);
+                    lblEstadoInscripcion.ForeColor = Color.FromArgb(25, 135, 84);
+                    break;
+
+                case 3:
+                    lblEstadoInscripcion.Text = "• Cancelado";
+                    lblEstadoInscripcion.BackColor = Color.FromArgb(255, 230, 230);
+                    lblEstadoInscripcion.ForeColor = Color.FromArgb(220, 53, 69);
+                    break;
+
+                default:
+                    lblEstadoInscripcion.Text = "";
+                    lblEstadoInscripcion.BackColor = Color.Transparent;
+                    lblEstadoInscripcion.ForeColor = Color.Black;
+                    break;
+            }
+        }
+        private void MostrarEstadoCaptura(object valor)
+        {
+            bool guardado =
+                valor != null &&
+                valor != DBNull.Value &&
+                int.TryParse(Convert.ToString(valor), out int estadoCaptura) &&
+                estadoCaptura == 2;
+
+            lblEstadoCaptura.Text = guardado ? "Guardado y capturado" : "";
+
+            // Fondo transparente para que se vea el color del panel que está detrás.
+            lblEstadoCaptura.BackColor = Color.Transparent;
+            lblEstadoCaptura.ForeColor = guardado ? Color.White : Color.Black;
+        }
+        private static void SeleccionarValorCombo(ComboBox combo, object valor)
+        {
+            if (valor == null || valor == DBNull.Value)
+            {
+                combo.SelectedIndex = combo.Items.Count > 0 ? 0 : -1;
+                return;
+            }
+
+            combo.SelectedValue = valor;
+
+            if (combo.SelectedIndex < 0 && combo.Items.Count > 0)
+                combo.SelectedIndex = 0;
+        }
+        private static void AsignarFecha(
+            Guna.UI2.WinForms.Guna2DateTimePicker control,
+            object valor)
+        {
+            if (valor != null && valor != DBNull.Value)
+                control.Value = Convert.ToDateTime(valor);
+        }
+        private static string ObtenerHora(DataRow fila, string columna)
+        {
+            if (fila.IsNull(columna))
+                return "";
+
+            object valor = fila[columna];
+
+            if (valor is TimeSpan hora)
+                return DateTime.Today.Add(hora).ToString(
+                    "hh:mm tt",
+                    CultureInfo.CurrentCulture);
+
+            if (valor is DateTime fechaHora)
+                return fechaHora.ToString("hh:mm tt", CultureInfo.CurrentCulture);
+
+            return Convert.ToString(valor);
+        }
+        private void EstablecerModoSoloLectura()
+        {
+            // Se mantienen activos para buscar otro alumno.
+            txtAlumnoId.Enabled = true;
+            btnBuscarInscripcion.Enabled = true;
+
+            txtNombreAlumno.Enabled = true;
+            txtNoInscripcion.Enabled = false;
+            txtTeacherName.Enabled = false;
+            txtHorarioCurso.Enabled = false;
+
+            cmbTipoAlumno.Enabled = false;
+            cmbCurso.Enabled = false;
+            cmbEtapa.Enabled = false;
+            cmbNivel.Enabled = false;
+            cmbSalon.Enabled = false;
+
+            dtpInicioCurso.Enabled = false;
+            dtpFecInscripcion.Enabled = false;
+            dtActualizacion.Enabled = false;
+
+            txtCostoCurso.Enabled = false;
+            txtPagoCurso.Enabled = false;
+            txtBalanceCurso.Enabled = false;
+
+            btnGuardar.Enabled = false;
+        }
         private void MostrarVentanaBuscador(string nombre)
         {
             Form formularioPrincipal = FindForm();
@@ -670,7 +1005,6 @@ namespace CISOFTNEW
 
             _controlBuscador.BuscarPorNombre(nombre);
         }
-
         private void ControlBuscador_AlumnoSeleccionado(
             object sender,
             AlumnoSeleccionadoEventArgs e)
@@ -680,7 +1014,7 @@ namespace CISOFTNEW
             try
             {
                 _studentIdSeleccionado = e.StudentId;
-                //txtAlumnoId.Text = e.StudentId.ToString();
+                txtAlumnoId.Text = e.StudentId.ToString();
                 txtNombreAlumno.Text = e.StudentName;
             }
             finally
@@ -691,93 +1025,90 @@ namespace CISOFTNEW
             CerrarVentanaBuscador();
             cmbTipoAlumno.Focus();
         }
-
         private void ControlBuscador_SolicitudCerrar(object sender, EventArgs e)
         {
             CerrarVentanaBuscador();
         }
-
         private void CerrarVentanaBuscador()
         {
             if (_ventanaBuscador != null && !_ventanaBuscador.IsDisposed)
                 _ventanaBuscador.Close();
         }
+        private void txtAlumnoId_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar != (char)Keys.Enter)
+                return;
 
-        //private void txtAlumnoId_KeyPress(object sender, KeyPressEventArgs e)
-        //{
-        //    if (e.KeyChar != (char)Keys.Enter)
-        //        return;
+            e.Handled = true;
 
-        //    e.Handled = true;
+            if (!int.TryParse(txtAlumnoId.Text.Trim(), out int studentId) ||
+                studentId <= 0)
+            {
+                _studentIdSeleccionado = null;
+                MessageBox.Show("Ingresa un ID de alumno válido.");
+                txtAlumnoId.Focus();
+                return;
+            }
 
-        //    if (!int.TryParse(txtAlumnoId.Text.Trim(), out int studentId) ||
-        //        studentId <= 0)
-        //    {
-        //        _studentIdSeleccionado = null;
-        //        MessageBox.Show("Ingresa un ID de alumno válido.");
-        //        txtAlumnoId.Focus();
-        //        return;
-        //    }
+            try
+            {
+                DataSet ds = DbDataOperations.ExecuteProcedure(
+                    CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                    "dbo.NewCiSoft_SearchStudent",
+                    new SqlParameter("@StudentId", SqlDbType.Int)
+                    {
+                        Value = studentId
+                    },
+                    new SqlParameter("@StudentName", SqlDbType.VarChar, 100)
+                    {
+                        Value = DBNull.Value
+                    });
 
-        //    try
-        //    {
-        //        DataSet ds = DbDataOperations.ExecuteProcedure(
-        //            CISOFTDataOperations.Database.Connection.NewCiSoft(),
-        //            "dbo.NewCiSoft_SearchStudent",
-        //            new SqlParameter("@StudentId", SqlDbType.Int)
-        //            {
-        //                Value = studentId
-        //            },
-        //            new SqlParameter("@StudentName", SqlDbType.VarChar, 100)
-        //            {
-        //                Value = DBNull.Value
-        //            });
+                if (ds == null || ds.Tables.Count == 0 ||
+                    ds.Tables[0].Rows.Count == 0)
+                {
+                    _studentIdSeleccionado = null;
+                    txtNombreAlumno.Clear();
+                    MessageBox.Show("No se encontró un alumno con ese ID.");
+                    return;
+                }
 
-        //        if (ds == null || ds.Tables.Count == 0 ||
-        //            ds.Tables[0].Rows.Count == 0)
-        //        {
-        //            _studentIdSeleccionado = null;
-        //            txtNombreAlumno.Clear();
-        //            MessageBox.Show("No se encontró un alumno con ese ID.");
-        //            return;
-        //        }
+                DataRow alumno = ds.Tables[0].Rows[0];
 
-        //        DataRow alumno = ds.Tables[0].Rows[0];
+                _seleccionandoAlumno = true;
 
-        //        _seleccionandoAlumno = true;
+                try
+                {
+                    _studentIdSeleccionado =
+                        Convert.ToInt32(alumno["StudentId"]);
 
-        //        try
-        //        {
-        //            _studentIdSeleccionado =
-        //                Convert.ToInt32(alumno["StudentId"]);
+                    txtAlumnoId.Text =
+                        _studentIdSeleccionado.Value.ToString();
 
-        //            txtAlumnoId.Text =
-        //                _studentIdSeleccionado.Value.ToString();
+                    txtNombreAlumno.Text =
+                        Convert.ToString(alumno["StudentName"]);
+                }
+                finally
+                {
+                    _seleccionandoAlumno = false;
+                }
 
-        //            txtNombreAlumno.Text =
-        //                Convert.ToString(alumno["StudentName"]);
-        //        }
-        //        finally
-        //        {
-        //            _seleccionandoAlumno = false;
-        //        }
+                CerrarVentanaBuscador();
+                cmbTipoAlumno.Focus();
+            }
+            catch (Exception ex)
+            {
+                _studentIdSeleccionado = null;
 
-        //        CerrarVentanaBuscador();
-        //        cmbTipoAlumno.Focus();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _studentIdSeleccionado = null;
+                MessageBox.Show(
+                    "No se pudo buscar al alumno: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
 
-        //        MessageBox.Show(
-        //            "No se pudo buscar al alumno: " + ex.Message,
-        //            "Error",
-        //            MessageBoxButtons.OK,
-        //            MessageBoxIcon.Error);
-        //    }
-        //}
-
-        #endregion
+        #endregion Búsqueda y selección del alumno
 
         #region Factura y pago
 
@@ -789,16 +1120,12 @@ namespace CISOFTNEW
                 BuscarDocumentoTotal();
             }
         }
-
         private void BuscarDocumentoTotal()
         {
             string documento = txtFacturaSTGPlus.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(documento))
-            {
-                MessageBox.Show("Escribe el número de factura.");
                 return;
-            }
 
             try
             {
@@ -810,41 +1137,42 @@ namespace CISOFTNEW
                         Value = documento
                     });
 
-                if (ds == null || ds.Tables.Count == 0 ||
-                    ds.Tables[0].Rows.Count == 0 ||
-                    ds.Tables[0].Rows[0]["TotalFactura"] == DBNull.Value)
+                if (ds == null ||
+                    ds.Tables.Count == 0 ||
+                    ds.Tables[0].Rows.Count == 0)
                 {
-                    _saldoDisponibleFactura = 0;
-                    txtClientId.Clear();
-                    txtMontoDisponible.Clear();
-                    ActualizarVistaPreviaPago();
-
-                    MessageBox.Show("No se encontró una factura válida.");
+                    LimpiarDatosFactura();
                     return;
                 }
 
                 DataRow fila = ds.Tables[0].Rows[0];
-                decimal totalFactura = Convert.ToDecimal(fila["TotalFactura"]);
 
-                _saldoDisponibleFactura =
-                    ds.Tables[0].Columns.Contains("SaldoDisponible") &&
-                    fila["SaldoDisponible"] != DBNull.Value
-                        ? Convert.ToDecimal(fila["SaldoDisponible"])
-                        : totalFactura;
+                if (fila["TotalFactura"] == DBNull.Value)
+                {
+                    LimpiarDatosFactura();
+                    MessageBox.Show("No se encontró una factura válida.");
+                    return;
+                }
+
+                decimal totalFactura = Convert.ToDecimal(fila["TotalFactura"]);
+                decimal totalAplicado = fila["TotalAplicado"] == DBNull.Value
+                    ? 0m
+                    : Convert.ToDecimal(fila["TotalAplicado"]);
+
+                decimal saldoDisponible = fila["SaldoDisponible"] == DBNull.Value
+                    ? 0m
+                    : Convert.ToDecimal(fila["SaldoDisponible"]);
+
+                txtMontoOriginal.Text = totalFactura.ToString("C2");
+                txtMontoUtilizado.Text = totalAplicado.ToString("C2");
+                txtMontoDisponible.Text = saldoDisponible.ToString("C2");
 
                 txtClientId.Text = fila["ClientId"] == DBNull.Value
                     ? ""
                     : Convert.ToString(fila["ClientId"]);
 
-                txtMontoDisponible.Text =
-                    _saldoDisponibleFactura.ToString(
-                        "C2",
-                        CultureInfo.CurrentCulture);
-
+                _saldoDisponibleFactura = saldoDisponible;
                 ActualizarVistaPreviaPago();
-
-                // Si tienes un TextBox para el total original de factura,
-                // asigna aquí: txtNombreRealDelControl.Text = totalFactura.ToString("C2");
             }
             catch (Exception ex)
             {
@@ -855,7 +1183,16 @@ namespace CISOFTNEW
                     MessageBoxIcon.Error);
             }
         }
+        private void LimpiarDatosFactura()
+        {
+            txtMontoOriginal.Clear();
+            txtMontoUtilizado.Clear();
+            txtMontoDisponible.Clear();
+            txtClientId.Clear();
 
+            _saldoDisponibleFactura = 0;
+            ActualizarVistaPreviaPago();
+        }
         private void txtNombreAlumno_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (e.KeyChar != (char)Keys.Enter)
@@ -881,7 +1218,6 @@ namespace CISOFTNEW
                 MostrarVentanaBuscador(texto);
             }
         }
-
         private void BuscarAlumnoPorId(int studentId)
         {
             try
@@ -934,7 +1270,6 @@ namespace CISOFTNEW
                     MessageBoxIcon.Error);
             }
         }
-
         private void ActualizarVistaPreviaPago()
         {
             _importeAplicarVistaPrevia =
@@ -950,7 +1285,6 @@ namespace CISOFTNEW
                     "C2",
                     CultureInfo.CurrentCulture);
         }
-
         private void btnGuardar_Click(object sender, EventArgs e)
         {
             if (!_studentIdSeleccionado.HasValue ||
@@ -1056,6 +1390,8 @@ namespace CISOFTNEW
                     "Inscripción",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
+
+                ModoInscripcion = 0; // Modo de inscripción inactiva
             }
             catch (Exception ex)
             {
@@ -1067,11 +1403,85 @@ namespace CISOFTNEW
             }
         }
 
-        #endregion
+        #endregion Factura y pago
+
+        #region Botones de acción
 
         private void btnSalir_Click(object sender, EventArgs e)
         {
             BackRequested?.Invoke(this, EventArgs.Empty);
         }
+        private void btnCancelar_Click(object sender, EventArgs e)
+        {
+            LimpiarPantalla();
+            ModoInscripcion = 0; // Modo de inscripción inactiva
+        }
+        private void btnNuevaInscripcion_Click(object sender, EventArgs e)
+        {
+            ModoInscripcion = 1; // Modo de inscripción activa
+
+            // HabilitarTextBox
+            txtPagoCurso.Enabled = true;
+            txtFacturaSTGPlus.Enabled = true;
+
+            // Habilitar ComboBox
+            cmbTipoAlumno.Enabled = true;
+            cmbCurso.Enabled = true;
+
+            // Habilitar Botones
+            btnNuevaInscripcion.Enabled = false;
+            btnGuardar.Enabled = true;
+            btnCancelar.Enabled = true;
+            btnAccionEliminar.Enabled = true;
+            LimpiarPantalla();
+            txtAlumnoId.Focus();
+            lblEstadoCaptura.Text = "Registro en proceso";
+        }
+
+        #endregion Botones de acción
+
+        #region Funciones varias
+
+        private void RedondearPanel(Panel panel, int radio)
+        {
+            if (panel == null)
+                return;
+
+            void AplicarRedondeo(object sender, EventArgs e)
+            {
+                int ancho = panel.ClientSize.Width;
+                int alto = panel.ClientSize.Height;
+
+                if (ancho <= 0 || alto <= 0)
+                    return;
+
+                int diametro = Math.Min(radio * 2, Math.Min(ancho, alto));
+
+                using (var ruta = new GraphicsPath())
+                {
+                    ruta.AddArc(0, 0, diametro, diametro, 180, 90);
+                    ruta.AddArc(ancho - diametro, 0, diametro, diametro, 270, 90);
+                    ruta.AddArc(
+                        ancho - diametro,
+                        alto - diametro,
+                        diametro,
+                        diametro,
+                        0,
+                        90);
+                    ruta.AddArc(0, alto - diametro, diametro, diametro, 90, 90);
+                    ruta.CloseFigure();
+
+                    Region regionAnterior = panel.Region;
+                    panel.Region = new Region(ruta);
+                    regionAnterior?.Dispose();
+                }
+            }
+
+            panel.Resize -= AplicarRedondeo;
+            panel.Resize += AplicarRedondeo;
+            AplicarRedondeo(panel, EventArgs.Empty);
+        }
+
+        #endregion Funciones varias
     }
 }
