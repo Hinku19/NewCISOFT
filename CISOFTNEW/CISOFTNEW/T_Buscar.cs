@@ -19,7 +19,7 @@ namespace CISOFTNEW
             dgvBuscador.ReadOnly = true;
             dgvBuscador.MultiSelect = false;
             dgvBuscador.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
+            DataGridViewSelectionMode.FullRowSelect;
             dgvBuscador.AllowUserToAddRows = false;
             dgvBuscador.RowHeadersVisible = false;
 

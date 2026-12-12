@@ -157,6 +157,8 @@ namespace CISOFTNEW
 
             btnReports.Click += (sender, e) =>
                 AbrirReportes();
+            btnPayments.Click += (sender, e) =>
+                AbrirPagos();
 
             flpMenu.Controls.Add(btnPayments);
             flpMenu.Controls.Add(btnReports);
@@ -432,6 +434,16 @@ namespace CISOFTNEW
         private void AbrirInscripciones()
         {
             var levelsControl = new Op_EnrollmentsDirectory(_session);
+
+            levelsControl.BackRequested += (s, args) =>
+                MostrarDashboard();
+
+            MostrarControl(levelsControl);
+        }
+
+        private void AbrirPagos()
+        {
+            var levelsControl = new Op_PaymentsDirectory(_session);
 
             levelsControl.BackRequested += (s, args) =>
                 MostrarDashboard();

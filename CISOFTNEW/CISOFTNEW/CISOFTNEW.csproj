@@ -15,7 +15,11 @@
     
     <PackageReference Include="Guna.UI2.WinForms" Version="2.0.4.8" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.0" />
+<<<<<<< HEAD
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
+=======
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+>>>>>>> b9c92aed3fbe67c054c5e3c040a8bac2b55fce27
   </ItemGroup>
 
   <ItemGroup>
