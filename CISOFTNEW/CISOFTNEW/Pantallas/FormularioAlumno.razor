@@ -5,14 +5,13 @@
 @inject ServicioPeriodosEscolares Periodos
 @inject NavigationManager Nav
 
-<EditForm Model="alumno" OnValidSubmit="Guardar" class="pila">
+<EditForm Model="alumno" OnValidSubmit="Guardar" class="pila alta">
     <DataAnnotationsValidator />
 
     <header class="encabezado">
         <div>
             <div class="migas"><a href="alumnos">Alumnos</a> / @Titulo</div>
             <h1>@Titulo</h1>
-            <p class="subtitulo">Los campos marcados con <span class="req">*</span> son obligatorios.</p>
             @if (esNuevo && sinInscripcion is not null)
             {
                 <p style="margin: 8px 0 0"><span class="insignia alerta" role="alert">@sinInscripcion</span></p>
@@ -20,64 +19,73 @@
         </div>
     </header>
 
-    @* ============ 1. Datos personales ============ *@
-    <section class="tarjeta seccion" aria-labelledby="h-personales">
-        <div>
-            <h2 id="h-personales">Datos personales</h2>
-            <p class="seccion-desc">Identificación oficial del alumno.</p>
-        </div>
-        <div class="rejilla">
-            <div class="campo">
-                <label for="matricula">Matrícula</label>
-                <input id="matricula" class="control" readonly value="@(alumno.Matricula ?? "Se asigna al guardar")" />
+    @* ============ No. cliente STG: primero se traen los datos, luego se revisan ============ *@
+    <section class="tarjeta alta-stg" aria-label="No. cliente STG">
+        <label for="stg" class="alta-stg-titulo">No. cliente STG</label>
+
+        @if (puedeCapturarStg)
+        {
+            <div class="alta-stg-buscar">
+                @* El onkeydown en JS evita que Enter mande guardar el formulario;
+                   la búsqueda la dispara el @onkeyup *@
+                <input id="stg" class="control" inputmode="numeric" maxlength="10"
+                       placeholder="Escribe el número y presiona Enter"
+                       @bind="alumno.NoClienteStg" @bind:event="oninput"
+                       onkeydown="if (event.key === 'Enter') event.preventDefault();"
+                       @onkeyup="TeclaStg"
+                       disabled="@buscandoStg" />
+                <button type="button" class="btn btn-primario"
+                        @onclick="BuscarClienteStg" disabled="@buscandoStg">
+                    @(buscandoStg ? "Buscando…" : "Traer datos")
+                </button>
             </div>
 
-            <div class="campo">
-                <label for="stg">No. cliente STG</label>
-                @if (puedeCapturarStg)
+            <div class="alta-stg-estado">
+                @if (errorStg is not null)
                 {
-                    <div class="con-boton">
-                        @* El onkeydown en JS evita que Enter mande guardar el formulario;
-                           la búsqueda la dispara el @onkeyup *@
-                        <input id="stg" class="control" inputmode="numeric" maxlength="10"
-                               placeholder=""
-                               @bind="alumno.NoClienteStg" @bind:event="oninput"
-                               onkeydown="if (event.key === 'Enter') event.preventDefault();"
-                               @onkeyup="TeclaStg"
-                               disabled="@buscandoStg" />
-                        <button type="button" class="btn btn-secundario" title="Traer datos de STG"
-                                @onclick="BuscarClienteStg" disabled="@buscandoStg">
-                            <span class="ico" aria-hidden="true">&#xE721;</span>
-                            @(buscandoStg ? "Buscando…" : "Traer")
-                        </button>
-                    </div>
-                    @if (errorStg is not null)
+                    <span class="validation-message" role="alert">@errorStg</span>
+                }
+                else if (antesDeStg is not null)
+                {
+                    <span class="alta-stg-ok" role="status">✓ Datos traídos de STG</span>
+                    <span class="ayuda">Revisa que estén correctos.</span>
+                    <button type="button" class="enlace" @onclick="LimpiarStg">Limpiar</button>
+                    @if (avisoStg is not null)
                     {
-                        <span class="validation-message" role="alert">@errorStg</span>
-                    }
-                    else if (avisoStg is not null)
-                    {
-                        <span class="insignia alerta" role="status">@avisoStg</span>
-                    }
-                    else
-                    {
-                        <span class="ayuda">Número de cliente del sistema STG (no es la matrícula). Enter para traer sus datos.</span>
+                        <span class="insignia alerta">@avisoStg</span>
                     }
                 }
                 else
                 {
-                    <input id="stg" class="control" readonly value="@alumno.NoClienteStg" />
-                    <span class="ayuda">Cliente del sistema STG (no es la matrícula)</span>
+                    <span class="ayuda">
+                        No es la matrícula. Opcional: con este número se rellenan identidad, contacto,
+                        domicilio y datos médicos. También puedes capturar a mano.
+                    </span>
                 }
             </div>
-            <div class="campo" >
-                <label for="apodo">Apodo</label>
-                <InputText id="apodo" class="control mayusculas" maxlength="30" @bind-Value="alumno.Apodo"/> 
-                @* @bind.Value es el conecte de la pantalla con la propiedad, lo que se escribe dentro de dicho Input
-                se guarda en alumno.Apodo y al editar, el valor se queda ya cargado en la caja  *@
-                <ValidationMessage For="() => alumno.Apodo" />
+        }
+        else
+        {
+            <div class="alta-stg-buscar">
+                <input id="stg" class="control" readonly value="@alumno.NoClienteStg" />
             </div>
+            <div class="alta-stg-estado">
+                <span class="ayuda">Cliente del sistema STG (no es la matrícula). Ya no se cambia desde aquí.</span>
+            </div>
+        }
+    </section>
 
+    <div class="alta-cuerpo">
+    <section class="tarjeta alta-datos" aria-label="Datos del alumno">
+        <div class="alta-datos-titulo">
+            <h2>Revisa los datos del alumno</h2>
+            <span class="ayuda"><span class="req">*</span> obligatorio</span>
+        </div>
+
+    @* ============ 1. Identidad ============ *@
+    <div class="alta-sec" role="group" aria-labelledby="h-identidad">
+        <h3 id="h-identidad">Identidad</h3>
+        <div class="rejilla rejilla-4">
             <div class="campo">
                 <label for="primer-nombre">Primer nombre <span class="req">*</span></label>
                 <InputText id="primer-nombre" class="control mayusculas" @bind-Value="alumno.PrimerNombre" />
@@ -87,8 +95,6 @@
                 <label for="segundo-nombre">Segundo nombre</label>
                 <InputText id="segundo-nombre" class="control mayusculas" @bind-Value="alumno.SegundoNombre" />
             </div>
-            <div></div>
-
             <div class="campo">
                 <label for="paterno">Apellido paterno <span class="req">*</span></label>
                 <InputText id="paterno" class="control mayusculas" @bind-Value="alumno.ApellidoPaterno" />
@@ -98,8 +104,12 @@
                 <label for="materno">Apellido materno</label>
                 <InputText id="materno" class="control mayusculas" @bind-Value="alumno.ApellidoMaterno" />
             </div>
-            <div></div>
 
+            <div class="campo">
+                <label for="nacimiento">Fecha de nacimiento <span class="req">*</span></label>
+                <InputDate id="nacimiento" class="control" @bind-Value="alumno.FechaNacimiento" />
+                <ValidationMessage For="() => alumno.FechaNacimiento" />
+            </div>
             <fieldset class="campo">
                 <legend>Sexo <span class="req">*</span></legend>
                 <InputRadioGroup @bind-Value="alumno.Sexo">
@@ -110,30 +120,29 @@
                 </InputRadioGroup>
                 <ValidationMessage For="() => alumno.Sexo" />
             </fieldset>
-            <div class="campo">
-                <label for="nacimiento">Fecha de nacimiento <span class="req">*</span></label>
-                <InputDate id="nacimiento" class="control" @bind-Value="alumno.FechaNacimiento" />
-                <ValidationMessage For="() => alumno.FechaNacimiento" />
-            </div>
-            <div></div>
-
-            <div class="campo">
-                <label for="curp">CURP <span class="req">*</span></label>
+            <div class="campo span-2">
+                <label for="curp">CURP <span class="req">*</span> <span class="ayuda" style="font-weight: 400">· 18 caracteres</span></label>
                 <InputText id="curp" class="control mayusculas" maxlength="18" @bind-Value="alumno.Curp" />
-                <span class="ayuda">18 caracteres</span>
                 <ValidationMessage For="() => alumno.Curp" />
             </div>
+
+            <div class="campo">
+                <label for="apodo">Apodo</label>
+                @* @bind-Value conecta la caja con alumno.Apodo: al editar, el valor ya aparece cargado *@
+                <InputText id="apodo" class="control mayusculas" maxlength="30" @bind-Value="alumno.Apodo" />
+                <ValidationMessage For="() => alumno.Apodo" />
+            </div>
         </div>
-    </section>
+    </div>
 
     @* ============ 2. Contacto ============ *@
-    <section class="tarjeta seccion" aria-labelledby="h-contacto">
-        <div>
-            <h2 id="h-contacto">Contacto</h2>
-            <p class="seccion-desc">Al menos un teléfono o celular.</p>
+    <div class="alta-sec" role="group" aria-labelledby="h-contacto">
+        <div class="alta-sec-titulo">
+            <h3 id="h-contacto">Contacto</h3>
+            <span class="ayuda">Al menos un teléfono o celular.</span>
         </div>
-        <div class="rejilla">
-            <div class="campo">
+        <div class="rejilla rejilla-4">
+            <div class="campo span-2">
                 <label for="email">Correo electrónico <span class="req">*</span></label>
                 <InputText id="email" type="email" class="control" placeholder="nombre@correo.com" @bind-Value="alumno.Email" />
                 <ValidationMessage For="() => alumno.Email" />
@@ -149,13 +158,11 @@
                 <ValidationMessage For="() => alumno.Celular" />
             </div>
         </div>
-    </section>
+    </div>
 
     @* ============ 3. Domicilio ============ *@
-    <section class="tarjeta seccion" aria-labelledby="h-domicilio">
-        <div>
-            <h2 id="h-domicilio">Domicilio</h2>
-        </div>
+    <div class="alta-sec" role="group" aria-labelledby="h-domicilio">
+        <h3 id="h-domicilio">Domicilio</h3>
         <div class="rejilla rejilla-4">
             <div class="campo span-2">
                 <label for="calle">Calle <span class="req">*</span></label>
@@ -187,7 +194,7 @@
                 }
                 <ValidationMessage For="() => alumno.CodigoPostal" />
             </div>
-            <div class="campo span-3">
+            <div class="campo span-2">
                 <label for="colonia">Colonia <span class="req">*</span></label>
                 @if (direccionCp.Colonias.Count > 0)
                 {
@@ -208,7 +215,7 @@
                 <ValidationMessage For="() => alumno.Colonia" />
             </div>
 
-            <div class="campo span-2">
+            <div class="campo">
                 <label for="ciudad">Ciudad <span class="req">*</span></label>
                 @if (direccionCp.Ciudad is not null)
                 {
@@ -222,15 +229,15 @@
                 <ValidationMessage For="() => alumno.Ciudad" />
             </div>
         </div>
-    </section>
+    </div>
 
     @* ============ 4. Datos médicos ============ *@
-    <section class="tarjeta seccion" aria-labelledby="h-medicos">
-        <div>
-            <h2 id="h-medicos">Datos médicos</h2>
-            <p class="seccion-desc">Información en caso de emergencia.</p>
+    <div class="alta-sec" role="group" aria-labelledby="h-medicos">
+        <div class="alta-sec-titulo">
+            <h3 id="h-medicos">Datos médicos</h3>
+            <span class="ayuda">En caso de emergencia.</span>
         </div>
-        <div class="rejilla">
+        <div class="rejilla rejilla-4">
             <div class="campo">
                 <label for="sangre">Tipo de sangre</label>
                 <InputSelect id="sangre" class="control" @bind-Value="alumno.TipoSangre">
@@ -253,20 +260,30 @@
                 <span class="ayuda">Del catálogo de alergias</span>
             </div>
         </div>
+    </div>
     </section>
 
-    @* ============ 5. Tipo ============ *@
-    <section class="tarjeta seccion" aria-labelledby="h-tipo">
-        <div>
-            <h2 id="h-tipo">Tipo y grupo</h2>
-        </div>
-        @* Tipo, nivel y grupo son de consulta: el tipo vendrá de Inscripciones, y el nivel y el
-           grupo cambian con el cierre de periodo o moviendo al alumno en la pantalla de Grupos *@
-        <div class="rejilla">
+    @* ============ 5. Panel lateral: lo que no viene de STG, y guardar ============ *@
+    <aside class="alta-lateral">
+        <section class="tarjeta alta-completa" aria-labelledby="h-completa">
+            <h2 id="h-completa">Completa y guarda</h2>
+
+            <div class="alta-matricula">
+                <span class="ayuda">Matrícula</span>
+                <strong>@(alumno.Matricula ?? "Se asigna al guardar")</strong>
+            </div>
+
+            @* Tipo, nivel y grupo son de consulta: el tipo vendrá de Inscripciones, y el nivel y el
+               grupo cambian con el cierre de periodo o moviendo al alumno en la pantalla de Grupos *@
             <div class="campo">
                 <label for="tipo">Tipo de inscripción</label>
                 <input id="tipo" class="control" readonly value="@SoloLectura(alumno.Tipo, "Se asigna en la inscripción")" />
-                <span class="ayuda">Viene de Inscripciones</span>
+                <span class="ayuda">Viene de Inscripciones. No viene de STG.</span>
+            </div>
+            <div class="campo">
+                <label for="grupo">Grupo</label>
+                <input id="grupo" class="control" readonly value="@SoloLectura(alumno.Grupo, "Sin grupo")" />
+                <span class="ayuda">Se puede cambiar desde el módulo de Grupos</span>
             </div>
             <div class="campo">
                 <label for="nivel">Nivel</label>
@@ -274,13 +291,8 @@
                 <span class="ayuda">
                     @(alumno.FechaGraduacion is DateTime graduacion
                         ? $"Terminó 5C el {graduacion:dd/MM/yyyy}"
-                        : "")
+                        : "Se toma del grupo")
                 </span>
-            </div>
-            <div class="campo">
-                <label for="grupo">Grupo asignado</label>
-                <input id="grupo" class="control" readonly value="@SoloLectura(alumno.Grupo, "Sin grupo")" />
-                <span class="ayuda">Se puede cambiar desde el módulo de Grupos</span>
             </div>
             <fieldset class="campo">
                 <legend>Estado</legend>
@@ -292,23 +304,24 @@
                 </InputRadioGroup>
                 <span class="ayuda">Inactivo = dado de baja</span>
             </fieldset>
-        </div>
-    </section>
+        </section>
 
-    <div class="barra-acciones">
-        <span class="estado">@(esNuevo ? "Borrador sin guardar" : "Editando registro existente")</span>
-                @if (errorGuardar is not null)
-        {
-            <div class="validation-message">@errorGuardar</div>
-        }
-        @if (errorCatalogos is not null)
-        {
-            <div class="validation-message">No se pudieron cargar las alergias. @errorCatalogos</div>
-        }
-        <button type="button" class="btn btn-secundario" @onclick='() => Nav.NavigateTo("alumnos")'>Cancelar</button>
-        <button type="submit" class="btn btn-primario" disabled="@(esNuevo && sinInscripcion is not null)">
-            <span class="ico" aria-hidden="true">&#xE73E;</span> Guardar alumno
-        </button>
+        <div class="alta-botones">
+            @if (errorGuardar is not null)
+            {
+                <div class="validation-message" role="alert">@errorGuardar</div>
+            }
+            @if (errorCatalogos is not null)
+            {
+                <div class="validation-message">No se pudieron cargar las alergias. @errorCatalogos</div>
+            }
+            <button type="submit" class="btn btn-primario" disabled="@(esNuevo && sinInscripcion is not null)">
+                <span class="ico" aria-hidden="true">&#xE73E;</span> Guardar alumno
+            </button>
+            <button type="button" class="btn btn-secundario" @onclick='() => Nav.NavigateTo("alumnos")'>Cancelar</button>
+            <span class="ayuda" style="text-align: center">@(esNuevo ? "Borrador sin guardar" : "Editando registro existente")</span>
+        </div>
+    </aside>
     </div>
 </EditForm>
 
@@ -337,6 +350,7 @@
         puedeCapturarStg = esNuevo || string.IsNullOrWhiteSpace(alumno.NoClienteStg);
         errorStg = null;
         avisoStg = null;
+        antesDeStg = null;
 
         // Alta solo en las primeras 2 semanas del periodo activo (la edición no se restringe)
         sinInscripcion = null;
@@ -399,6 +413,25 @@ private string? errorGuardar;
     private string? errorStg;
     private string? avisoStg;
 
+    // Cómo estaba el formulario antes de traer los datos de STG; null = no se han traído.
+    // "Limpiar" regresa a este estado.
+    private Alumno? antesDeStg;
+
+    private void LimpiarStg()
+    {
+        if (antesDeStg is null) return;
+
+        alumno = antesDeStg;
+        alumno.NoClienteStg = null;   // el número se escribió para la búsqueda: se borra con ella
+        antesDeStg = null;
+        avisoStg = null;
+        errorStg = null;
+
+        // Colonias y ciudad del CP que había antes de traer los datos
+        codigoPostalCargado = null;
+        CargarCodigoPostal(reemplazarColonia: false);
+    }
+
     private async Task TeclaStg(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
@@ -429,6 +462,8 @@ private string? errorGuardar;
 
             // Al cambiar el modelo, el formulario arranca su validación de cero
             // (se quitan los mensajes de error viejos de los recuadros ya llenos)
+            // Si se trae dos veces, "Limpiar" regresa a lo que había antes de la primera
+            antesDeStg ??= alumno.Clonar();
             alumno = copia;
             avisoStg = aviso;
 

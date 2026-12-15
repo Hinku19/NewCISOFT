@@ -255,7 +255,10 @@ namespace CISOFTNEW.Servicios
         public List<Grupo> GruposDestino(Grupo origen)
         {
             _grupos ??= CargarDeBase();
-            return _grupos.Where(g => g.Activo && g.Id != origen.Id).ToList();   // ya vienen de 1A a 5C
+            // Un grupo que el maestro marcó como evaluado ya no recibe alumnos
+            return _grupos
+                .Where(g => g.Activo && g.Id != origen.Id && g.Evaluacion != EstadoEvaluacion.Evaluado)
+                .ToList();   // ya vienen de 1A a 5C
         }
 
         /// <summary>

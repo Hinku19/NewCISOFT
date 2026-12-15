@@ -99,12 +99,214 @@ namespace CISOFTNEW
 
             dtpFecInscripcion.Value = DateTime.Today;
 
+            CrearAvisosAlumno();
             CargarTiposAlumnos();
             CargarGrupos();
             CargarEtapas();
             CargarNiveles();
             CargarSalones();
         }
+
+        #region Avisos del alumno (adeudo y calificación perfecta)
+
+        private const string TipoDescuentoEspecial = "Descuento Especial";
+        private const string TipoEmpleado = "Empleado";
+
+        private Label lblDescuentoPerfecto;
+        private Label lblAvisoAdeudo;
+        private bool _calificacionPerfecta;
+
+        /// <summary>
+        /// Leyenda amarilla debajo de Tipo de alumno y aviso de adeudo en el panel de pago.
+        /// Se crean aquí y no en el diseñador para no mover el acomodo de la pantalla.
+        /// </summary>
+        private void CrearAvisosAlumno()
+        {
+            if (lblDescuentoPerfecto != null)
+                return;
+
+            lblDescuentoPerfecto = new Label
+            {
+                AutoSize = false,
+                Location = new Point(380, 81),
+                Size = new Size(476, 22),
+                BackColor = Color.FromArgb(255, 241, 179),
+                ForeColor = Color.FromArgb(122, 89, 0),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(6, 0, 0, 0),
+                Text = "El alumno tuvo calificación perfecta, por lo tanto es descuento especial",
+                Visible = false
+            };
+            pnlDatosInscripcionInterno.Controls.Add(lblDescuentoPerfecto);
+            lblDescuentoPerfecto.BringToFront();
+
+            lblAvisoAdeudo = new Label
+            {
+                AutoSize = false,
+                Location = new Point(13, 312),
+                Size = new Size(405, 40),
+                ForeColor = Color.FromArgb(156, 98, 0),
+                Font = new Font("Segoe UI", 9F),
+                TextAlign = ContentAlignment.TopLeft,
+                Visible = false
+            };
+            pnlDatosPago1.Controls.Add(lblAvisoAdeudo);
+            lblAvisoAdeudo.BringToFront();
+        }
+
+        private void OcultarAvisosAlumno()
+        {
+            _calificacionPerfecta = false;
+
+            if (lblDescuentoPerfecto != null)
+                lblDescuentoPerfecto.Visible = false;
+
+            if (lblAvisoAdeudo != null)
+                lblAvisoAdeudo.Visible = false;
+        }
+
+        /// <summary>
+        /// Al elegir al alumno: revisa su último periodo cerrado. Si quedó debiendo, lo avisa. Si su
+        /// grupo está marcado como evaluado y tuvo calificación perfecta (100 % en todas las columnas,
+        /// incluida la asistencia), elige Descuento Especial (salvo que sea Empleado); se puede cambiar.
+        /// </summary>
+        private void RevisarAlumnoParaInscripcion(int studentId)
+        {
+            OcultarAvisosAlumno();
+
+            if (studentId <= 0)
+                return;
+
+            string sql = $@"
+                DECLARE @StudentId INT = {studentId};
+                DECLARE @PeriodId INT =
+                    (SELECT TOP 1 PeriodId
+                     FROM dbo.AcademicPeriod
+                     WHERE ClosedDate IS NOT NULL
+                       AND RemovedDate IS NULL
+                     ORDER BY ClosedDate DESC);
+
+                SELECT P.PeriodCode,
+                       (SELECT ISNULL(SUM(I.Balance), 0)
+                        FROM dbo.Inscriptions AS I
+                        INNER JOIN dbo.Groups AS G ON G.GroupId = I.GroupId
+                        WHERE I.StudentId = @StudentId
+                          AND G.PeriodId = @PeriodId
+                          AND ISNULL(I.Status, 0) <> 3
+                          AND I.Balance > 0) AS Adeudo,
+                       U.GroupId,
+                       CAST(CASE WHEN E.FinalizedDate IS NOT NULL THEN 1 ELSE 0 END AS BIT) AS Evaluado,
+                       ST.Description AS TipoActual
+                FROM dbo.Students AS S
+                LEFT JOIN dbo.StudentTypes AS ST ON ST.StudentTypeId = S.StudentTypeId
+                LEFT JOIN dbo.AcademicPeriod AS P ON P.PeriodId = @PeriodId
+                OUTER APPLY (SELECT TOP 1 I.GroupId
+                             FROM dbo.Inscriptions AS I
+                             INNER JOIN dbo.Groups AS G ON G.GroupId = I.GroupId
+                             WHERE I.StudentId = @StudentId
+                               AND G.PeriodId = @PeriodId
+                               AND ISNULL(I.Status, 0) <> 3
+                             ORDER BY I.InscriptionDate DESC, I.InscriptionId DESC) AS U
+                LEFT JOIN dbo.NewCisoft_EvaluationGroups AS E ON E.GroupId = U.GroupId
+                WHERE S.StudentId = @StudentId;";
+
+            try
+            {
+                DataSet ds = DbDataOperations.GetData(
+                    CISOFTDataOperations.Database.Connection.NewCiSoft(),
+                    sql);
+
+                if (ds == null ||
+                    ds.Tables.Count == 0 ||
+                    ds.Tables[0].Rows.Count == 0)
+                    return;
+
+                DataRow fila = ds.Tables[0].Rows[0];
+
+                decimal adeudo = LeerDecimal(fila["Adeudo"]) ?? 0m;
+
+                if (adeudo > 0)
+                {
+                    lblAvisoAdeudo.Text =
+                        "Este alumno debe "
+                        + adeudo.ToString("C2", CultureInfo.CurrentCulture)
+                        + " de su periodo pasado ("
+                        + Convert.ToString(fila["PeriodCode"])
+                        + ").";
+                    lblAvisoAdeudo.Visible = true;
+                }
+
+                bool evaluado =
+                    fila["Evaluado"] != DBNull.Value &&
+                    Convert.ToBoolean(fila["Evaluado"]);
+
+                if (!evaluado || fila["GroupId"] == DBNull.Value)
+                    return;
+
+                var calificaciones = new Servicios.ServicioEvaluaciones()
+                    .Calificaciones(Convert.ToInt32(fila["GroupId"]));
+
+                var alumno = calificaciones.Alumnos
+                    .FirstOrDefault(a => a.Alumno.Id == studentId);
+
+                if (alumno == null ||
+                    !calificaciones.CalificacionPerfecta(alumno))
+                    return;
+
+                _calificacionPerfecta = true;
+
+                string tipoActual = Convert.ToString(fila["TipoActual"])?.Trim() ?? "";
+
+                if (string.Equals(tipoActual, TipoEmpleado, StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                SeleccionarTipoPorNombre(TipoDescuentoEspecial);
+                ActualizarLeyendaDescuento();
+            }
+            catch (Exception ex)
+            {
+                // Solo son avisos: si fallan, la inscripción se captura igual
+                System.Diagnostics.Debug.WriteLine(
+                    "No se pudieron revisar los avisos del alumno: " + ex.Message);
+            }
+        }
+
+        private void SeleccionarTipoPorNombre(string descripcion)
+        {
+            if (cmbTipoAlumno.DataSource is not DataTable tipos)
+                return;
+
+            foreach (DataRow tipo in tipos.Rows)
+            {
+                if (string.Equals(
+                        Convert.ToString(tipo["Description"])?.Trim(),
+                        descripcion,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    cmbTipoAlumno.SelectedValue = tipo["StudentTypeId"];
+                    return;
+                }
+            }
+        }
+
+        /// <summary>La leyenda amarilla se ve solo mientras el tipo elegido sea Descuento Especial.</summary>
+        private void ActualizarLeyendaDescuento()
+        {
+            if (lblDescuentoPerfecto == null)
+                return;
+
+            bool esDescuento =
+                cmbTipoAlumno.SelectedItem is DataRowView fila &&
+                string.Equals(
+                    Convert.ToString(fila["Description"])?.Trim(),
+                    TipoDescuentoEspecial,
+                    StringComparison.OrdinalIgnoreCase);
+
+            lblDescuentoPerfecto.Visible = _calificacionPerfecta && esDescuento;
+        }
+
+        #endregion Avisos del alumno (adeudo y calificación perfecta)
 
         #region Cargar combos
 
@@ -390,6 +592,7 @@ namespace CISOFTNEW
                 txtCostoCurso.Clear();
             }
 
+            ActualizarLeyendaDescuento();
             ActualizarVistaPreviaPago();
         }
         private void cmbCurso_SelectedIndexChanged(object sender, EventArgs e)
@@ -618,6 +821,7 @@ namespace CISOFTNEW
                     return;
                 }
 
+                OcultarAvisosAlumno();
                 CargarDatosInscripcion(ds.Tables[0].Rows[0]);
                 EstablecerModoSoloLectura();
             }
@@ -647,6 +851,7 @@ namespace CISOFTNEW
             txtCostoCurso.Clear();
             txtPagoCurso.Clear();
             txtBalanceCurso.Clear();
+            OcultarAvisosAlumno();
 
             SeleccionarIndiceInicial(cmbTipoAlumno);
             SeleccionarIndiceInicial(cmbCurso);
@@ -680,6 +885,7 @@ namespace CISOFTNEW
                 txtCostoCurso.Clear();
                 txtPagoCurso.Clear();
                 txtBalanceCurso.Clear();
+                OcultarAvisosAlumno();
 
                 SeleccionarIndiceInicial(cmbTipoAlumno);
                 SeleccionarIndiceInicial(cmbCurso);
@@ -1023,6 +1229,7 @@ namespace CISOFTNEW
             }
 
             CerrarVentanaBuscador();
+            RevisarAlumnoParaInscripcion(e.StudentId);
             cmbTipoAlumno.Focus();
         }
         private void ControlBuscador_SolicitudCerrar(object sender, EventArgs e)
@@ -1094,6 +1301,7 @@ namespace CISOFTNEW
                 }
 
                 CerrarVentanaBuscador();
+                RevisarAlumnoParaInscripcion(_studentIdSeleccionado.Value);
                 cmbTipoAlumno.Focus();
             }
             catch (Exception ex)
@@ -1257,6 +1465,7 @@ namespace CISOFTNEW
                 }
 
                 CerrarVentanaBuscador();
+                RevisarAlumnoParaInscripcion(_studentIdSeleccionado.Value);
                 cmbTipoAlumno.Focus();
             }
             catch (Exception ex)

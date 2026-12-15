@@ -71,8 +71,13 @@ namespace CISOFTNEW.Servicios
         /// <summary>Tipo de inscripción. Solo lectura: lo asignará el módulo de Inscripciones.</summary>
         public string? Tipo { get; set; }
 
-        /// <summary>Grupo de su inscripción más reciente. Solo lectura: se cambia desde el módulo de Grupos.</summary>
+        /// <summary>Grupo de su inscripción más reciente, si está vigente; null = sin grupo (también
+        /// si esa inscripción está cancelada o transferida). Solo lectura: se cambia desde Grupos.</summary>
         public string? Grupo { get; set; }
+
+        /// <summary>Código y descripción del periodo de ese grupo vigente (solo en el detalle).</summary>
+        public string? Periodo { get; set; }
+        public string? DescripcionPeriodo { get; set; }
 
         /// <summary>false = dado de baja: no debe tomarse en cuenta en los demás procesos del sistema.</summary>
         public bool Activo { get; set; } = true;
@@ -86,7 +91,8 @@ namespace CISOFTNEW.Servicios
         /// y el "Mover" de la pantalla de Grupos.</summary>
         public int? LevelId { get; set; }
 
-        /// <summary>Código del nivel, por ejemplo "1A" o "2AKIDS", o "GRADUADO" si ya terminó 5C. Solo lectura.</summary>
+        /// <summary>Código del nivel del grupo vigente, por ejemplo "1A" o "2AKIDS", o "GRADUADO" si ya
+        /// terminó 5C. Solo lectura.</summary>
         public string? Nivel { get; set; }
 
         /// <summary>Cuándo terminó el último nivel (5C) al cerrar un periodo; null si no se ha graduado.</summary>
@@ -277,6 +283,9 @@ namespace CISOFTNEW.Servicios
                 Ciudad          = Texto(r, "City"),
                 Tipo            = Texto(r, "StudentType"),
                 Grupo           = Texto(r, "GroupName"),
+                // Las columnas llegan cuando ya se ejecutó la versión de Sql/NewCisoft_StudentData.sql con PeriodCode
+                Periodo            = r.Table.Columns.Contains("PeriodCode") ? Texto(r, "PeriodCode") : null,
+                DescripcionPeriodo = r.Table.Columns.Contains("PeriodDescription") ? Texto(r, "PeriodDescription") : null,
                 BloodTypeId     =Entero(r,"BloodTypeId"),
                 AllergiesId = Entero(r, "AllergiesId"),
                 LevelId         = Entero(r, "LevelId"),
