@@ -1,0 +1,185 @@
+@page "/reportes/inscripciones-etapa"
+@using CISOFTNEW.Servicios.Pdf
+@inject ServicioGrupos Grupos
+@inject ServicioExportar Exportar
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="/reportes">Reportes</a> / Inscripciones por etapa</div>
+        <h1>Inscripciones por etapa</h1>
+        <p class="subtitulo">
+            Cursos de la etapa con su nivel, horario, profesor y alumnos inscritos.
+            @if (periodo is not null && !periodo.Activo)
+            {
+                <span class="insignia inactivo">Etapa @periodo.Estado.ToLowerInvariant() · se incluyen todas sus inscripciones</span>
+            }
+            else if (periodo is not null)
+            {
+                <span class="insignia activo">Etapa activa · solo alumnos activos</span>
+            }
+        </p>
+    </div>
+    <div class="acciones no-imprimir">
+        <button type="button" class="btn btn-primario"
+                disabled="@(cursos.Count == 0 || generando)"
+                @onclick="GenerarPdf">
+            <span class="ico" aria-hidden="true">&#xEA90;</span> @(generando ? "Generando…" : "Generar PDF")
+        </button>
+    </div>
+</header>
+
+<section class="tarjeta filtros compactos" aria-label="Elegir etapa">
+    <div class="campo" style="width: 200px">
+        <label for="etapa">Etapa</label>
+        <select id="etapa" class="control" @bind="periodoId" @bind:after="Cargar">
+            @foreach (var p in periodos)
+            {
+                <option value="@p.Id">@p.Codigo · @p.Estado</option>
+            }
+        </select>
+    </div>
+</section>
+
+@if (mensaje is not null)
+{
+    <div class="vacio" role="alert">@mensaje</div>
+}
+
+<section class="tarjeta resumen-reporte">
+    <div><span class="cifra">@cursos.Count</span><span class="texto-sec">Cursos</span></div>
+    <div><span class="cifra">@cursos.Sum(c => c.Alumnos.Count)</span><span class="texto-sec">Inscripciones</span></div>
+</section>
+
+<section class="tarjeta grupo-reporte">
+    <h2>Vista previa</h2>
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudieron cargar las inscripciones. @errorCarga</div>
+    }
+    else if (cursos.Count == 0)
+    {
+        <div class="vacio">Esta etapa no tiene cursos con alumnos inscritos.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Curso</th>
+                    <th scope="col">Nivel</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Profesor</th>
+                    <th scope="col" style="text-align: right">Alumnos</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in cursos)
+                {
+                    <tr>
+                        <td><strong>@c.Curso</strong></td>
+                        <td><strong>@c.Grupo.Nivel</strong></td>
+                        <td>@c.Grupo.Horario</td>
+                        <td>@c.Grupo.Maestro</td>
+                        <td style="text-align: right"><strong>@c.Alumnos.Count</strong></td>
+                    </tr>
+                    @foreach (var a in c.Alumnos)
+                    {
+                        <tr>
+                            <td class="texto-sec">@a.Id</td>
+                            <td class="texto-sec" colspan="4">@a.Nombre</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private List<PeriodoEscolar> periodos = new();
+    private int periodoId;
+    private PeriodoEscolar? periodo;
+    private List<CursoInscrito> cursos = new();
+    private string? errorCarga;
+    private string? mensaje;
+    private bool generando;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            periodos = Grupos.Periodos();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+            return;
+        }
+
+        // Abre en la etapa activa (o la más reciente)
+        periodoId = (Grupos.PeriodoActivo ?? periodos.FirstOrDefault())?.Id ?? 0;
+        Cargar();
+    }
+
+    private void Cargar()
+    {
+        mensaje = null;
+        errorCarga = null;
+        cursos = new();
+        periodo = periodos.FirstOrDefault(p => p.Id == periodoId);
+
+        if (periodo is null)
+            return;
+
+        try
+        {
+            // El SP ya omite las inscripciones canceladas o transferidas a otro grupo (Status 1): el
+            // alumno aparece en su grupo nuevo, como en el reporte del sistema anterior.
+            // En la etapa activa solo cuentan los grupos activos y los alumnos activos (una baja no borra
+            // la inscripción). Al cerrar una etapa todos sus grupos quedan inactivos y sus graduados
+            // también, así que en las demás se incluyen todas las vigentes: es el historial.
+            bool soloActivos = periodo.Activo;
+
+            cursos = Grupos.GruposDelPeriodo(periodo.Id)
+                .Where(g => !soloActivos || g.Activo)
+                .Where(g => g.Alumnos > 0)
+                .OrderBy(g => g.Codigo)
+                .ThenBy(g => g.Nombre)
+                .Select(g => new CursoInscrito(g, Grupos.Alumnos(g)
+                    .Where(a => !soloActivos || a.Activo)
+                    .ToList()))
+                .Where(c => c.Alumnos.Count > 0)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+            cursos = new();
+        }
+    }
+
+    private async Task GenerarPdf()
+    {
+        if (periodo is null || cursos.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();   // que se vea "Generando…" antes de armar el PDF
+
+        try
+        {
+            string etapa = periodo.Codigo ?? "";
+            var documento = new InscripcionesEtapaPdf(etapa, cursos, DateTime.Now);
+            await Task.Run(() => Exportar.GuardarPDF($"Inscripciones por etapa {etapa}", documento));
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el PDF. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+}

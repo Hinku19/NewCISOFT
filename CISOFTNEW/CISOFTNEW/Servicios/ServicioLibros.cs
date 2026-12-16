@@ -30,6 +30,9 @@ namespace CISOFTNEW.Servicios
         public Libro Clonar() => (Libro)MemberwiseClone();
     }
 
+    /// <summary>Nivel del catálogo con el libro que tiene asignado (cada nivel tiene uno o ninguno).</summary>
+    public record NivelDeLibro(int Id, string Codigo, bool Activo, int? LibroId, string? Libro);
+
     /// <summary>
     /// Punto único de acceso a los libros para todas las pantallas.
     /// Lee y guarda con el SP dbo.NewCisoft_Books.
@@ -37,6 +40,7 @@ namespace CISOFTNEW.Servicios
     public class ServicioLibros
     {
         private const string SP = "dbo.NewCisoft_Books";
+        private const string SP_NIVELES = "dbo.NewCisoft_BookLevels";
 
         // Se carga una vez y se reutiliza en cada búsqueda (la búsqueda corre con cada tecla).
         private List<Libro>? _libros;
@@ -61,8 +65,66 @@ namespace CISOFTNEW.Servicios
         /// <summary>Obliga a volver a leer de la base (y del inventario) en la siguiente búsqueda.</summary>
         public void Recargar() => _libros = null;
 
-        /// <summary>Guarda (alta o cambio). Regresa un mensaje de error, o null si se guardó.</summary>
-        public string? Guardar(Libro libro)
+        /// <summary>Niveles no eliminados con su libro actual, en orden 1A, 1AKIDS, 1B... (SP: LEVELS).</summary>
+        public List<NivelDeLibro> Niveles()
+        {
+            DataSet ds = EjecutarSP(SP_NIVELES,
+                new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "LEVELS" });
+
+            if (ds == null || ds.Tables.Count == 0)
+                return new();
+
+            return ds.Tables[0].Rows
+                .Cast<DataRow>()
+                .Select(r => new NivelDeLibro(
+                    Convert.ToInt32(r["LevelId"]),
+                    Convert.ToString(r["LevelCode"])?.Trim() ?? "",
+                    Convert.ToBoolean(r["IsActive"]),
+                    r["BookId"] == DBNull.Value ? null : Convert.ToInt32(r["BookId"]),
+                    r["BookDescription"] == DBNull.Value ? null : Convert.ToString(r["BookDescription"])?.Trim()))
+                .OrderBy(n => ServicioGrupos.ClaveOrden(n.Codigo))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Guarda (alta o cambio) y, si <paramref name="niveles"/> no es null, deja al libro exactamente
+        /// con esos niveles: los que tenían otro libro se mueven a este y los que se quitaron quedan sin
+        /// libro. Regresa un mensaje de error, o null si se guardó.
+        /// </summary>
+        public string? Guardar(Libro libro, IReadOnlyCollection<int>? niveles = null)
+        {
+            string? error = GuardarLibro(libro);
+            if (error is not null || niveles is null)
+                return error;
+
+            // En un alta, el Id se busca por el código (es único) para asignarle los niveles
+            if (libro.Id == 0)
+            {
+                string codigo = (libro.Codigo ?? "").Trim().ToUpperInvariant();
+                _libros ??= CargarDeBase();
+                libro.Id = _libros.FirstOrDefault(l => string.Equals(l.Codigo, codigo, StringComparison.OrdinalIgnoreCase))?.Id ?? 0;
+                if (libro.Id == 0)
+                    return "El libro se guardó, pero no se encontró para asignarle los niveles. Asígnalos desde Editar.";
+            }
+
+            try
+            {
+                EjecutarSP(SP_NIVELES,
+                    new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "ASSIGN" },
+                    new SqlParameter("@BookId", SqlDbType.Int) { Value = libro.Id },
+                    new SqlParameter("@LevelIds", SqlDbType.VarChar, -1) { Value = string.Join(",", niveles) });
+            }
+            catch (SqlException ex)
+            {
+                // libro.Id ya quedó puesto: si se vuelve a guardar, se actualiza en lugar de darlo de alta otra vez
+                return "El libro se guardó, pero no se pudieron asignar los niveles: " + ex.Message;
+            }
+
+            Recargar();
+            return null;
+        }
+
+        private string? GuardarLibro(Libro libro)
         {
             string codigo = (libro.Codigo ?? "").Trim().ToUpperInvariant();
             string descripcion = (libro.Descripcion ?? "").Trim();
@@ -71,7 +133,7 @@ namespace CISOFTNEW.Servicios
             {
                 if (libro.Id == 0)
                 {
-                    EjecutarSP(
+                    EjecutarSP(SP,
                         new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "INSERT" },
                         new SqlParameter("@BookCode", SqlDbType.VarChar, 30) { Value = codigo },
                         new SqlParameter("@BookDescription", SqlDbType.NVarChar, 100) { Value = descripcion },
@@ -80,7 +142,7 @@ namespace CISOFTNEW.Servicios
                 else
                 {
                     // El código no se manda: no se puede cambiar.
-                    EjecutarSP(
+                    EjecutarSP(SP,
                         new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "UPDATE" },
                         new SqlParameter("@BookId", SqlDbType.Int) { Value = libro.Id },
                         new SqlParameter("@BookDescription", SqlDbType.NVarChar, 100) { Value = descripcion },
@@ -103,7 +165,7 @@ namespace CISOFTNEW.Servicios
         {
             try
             {
-                EjecutarSP(
+                EjecutarSP(SP,
                     new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "DELETE" },
                     new SqlParameter("@BookId", SqlDbType.Int) { Value = libro.Id });
             }
@@ -123,7 +185,7 @@ namespace CISOFTNEW.Servicios
 
         private static List<Libro> CargarDeBase()
         {
-            DataSet ds = EjecutarSP(
+            DataSet ds = EjecutarSP(SP,
                 new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "LIST" });
 
             var lista = new List<Libro>();
@@ -147,10 +209,10 @@ namespace CISOFTNEW.Servicios
             return lista;
         }
 
-        private static DataSet EjecutarSP(params SqlParameter[] parametros) =>
+        private static DataSet EjecutarSP(string sp, params SqlParameter[] parametros) =>
             CISOFTDataOperations.Database.DataOperations.ExecuteProcedure(
                 CISOFTDataOperations.Database.Connection.NewCiSoft(),
-                SP,
+                sp,
                 parametros);
 
         private static string Normalizar(string? s)

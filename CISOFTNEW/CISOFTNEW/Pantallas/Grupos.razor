@@ -342,6 +342,22 @@
                         </ul>
                     </div>
                 }
+                else if (grupo.Evaluacion == EstadoEvaluacion.Evaluado)
+                {
+                    @* Grupo ya evaluado: sus alumnos no se pueden mover (sin aviso, solo desvanecidos) *@
+                    <fieldset class="campo" disabled style="opacity: .45">
+                        <legend>Cambiar alumnos de grupo</legend>
+                        <div style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px">
+                            @foreach (var a in alumnos)
+                            {
+                                <label style="display: flex; gap: 8px; align-items: center; cursor: default">
+                                    <input type="checkbox" disabled />
+                                    <span>@a.Nombre</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                }
                 else
                 {
                     <fieldset class="campo">
@@ -392,7 +408,7 @@
 
                 <div class="modal-pie">
                     <button type="button" class="btn btn-secundario" @ref="botonCerrar" @onclick="Cerrar">Cerrar</button>
-                    @if (esActivo && alumnos.Count > 0)
+                    @if (esActivo && alumnos.Count > 0 && grupo.Evaluacion != EstadoEvaluacion.Evaluado)
                     {
                         <button type="button" class="btn btn-secundario"
                                 disabled="@(seleccionados.Count == 0 || Destino is null)" @onclick="Mover">

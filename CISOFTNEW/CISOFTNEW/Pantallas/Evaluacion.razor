@@ -51,8 +51,8 @@
             }
             else
             {
-                <button type="button" class="btn btn-primario" disabled="@(hoja.MotivoNoFinalizable() is not null)"
-                        title="@hoja.MotivoNoFinalizable()" @onclick="AbrirFinalizar">
+                <button type="button" class="btn btn-primario" disabled="@(MotivoNoFinalizable is not null)"
+                        title="@MotivoNoFinalizable" @onclick="AbrirFinalizar">
                     <span class="ico" aria-hidden="true">&#xE73E;</span> Marcar como evaluado
                 </button>
             }
@@ -101,7 +101,9 @@
             }
         </span>
 
-        <button type="button" class="btn btn-secundario" disabled="@hoja.Evaluado" @onclick="AbrirNuevaColumna">
+        <button type="button" class="btn btn-secundario" disabled="@(hoja.Evaluado || hoja.SumaPonderaciones >= 100)"
+                title="@(!hoja.Evaluado && hoja.SumaPonderaciones >= 100 ? "Las ponderaciones ya suman 100 %. Baja la ponderación de una columna para hacer espacio." : null)"
+                @onclick="AbrirNuevaColumna">
             <span class="ico" aria-hidden="true">&#xE710;</span> Columna
         </button>
     </section>
@@ -128,10 +130,27 @@
                                     var columna = c;
                                     <th scope="col" class="col-calif">
                                         <button type="button" class="encabezado-col" disabled="@hoja.Evaluado"
-                                                title="@(hoja.Evaluado ? null : "Cambiar nombre o ponderación")"
+                                                title="@(hoja.Evaluado ? null : columna.EsAsistencia ? "Cambiar días de clase o ponderación. Se capturan las faltas de cada alumno." : "Cambiar nombre, ponderación o máximo")"
                                                 @onclick="() => AbrirEditarColumna(columna)">
                                             <span class="nombre-col">@columna.Nombre</span>
-                                            <span class="peso">@columna.Ponderacion.ToString("0.##") %</span>
+                                            <span class="peso">
+                                                @if (columna.EsAsistencia)
+                                                {
+                                                    <text>@columna.Ponderacion.ToString("0.##") % · </text>
+                                                    @if (columna.Maximo is decimal dias)
+                                                    {
+                                                        <text>faltas de @dias.ToString("0") días</text>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="texto-peligro">indica los días de clase</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <text>@columna.Ponderacion.ToString("0.##") %@(columna.Maximo is decimal m ? $" · máx. {m:0.##}" : "")</text>
+                                                }
+                                            </span>
                                         </button>
                                     </th>
                                 }
@@ -160,11 +179,20 @@
                                             <input class="celda @ClaseCelda(columna, alumno)" inputmode="decimal" maxlength="6"
                                                    autocomplete="off"
                                                    aria-label="@($"{columna.Nombre} de {alumno.Nombre}")"
-                                                   title="@ErrorDe(columna, alumno)"
+                                                   title="@(columna.SinDiasDeClase ? "Captura primero los días de clase (clic en el encabezado)" : ErrorDe(columna, alumno))"
+                                                   placeholder="@(columna.EsAsistencia && !columna.SinDiasDeClase ? "faltas" : null)"
                                                    data-fila="@fila" data-col="@col"
-                                                   readonly="@hoja.Evaluado"
+                                                   data-tope="@(columna.EsAsistencia ? columna.Maximo?.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : columna.Tope.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))"
+                                                   data-asistencia="@(columna.EsAsistencia ? "1" : null)"
+                                                   data-con-maximo="@(columna.Maximo is not null ? "1" : null)"
+                                                   readonly="@(hoja.Evaluado || columna.SinDiasDeClase)"
                                                    value="@TextoCelda(columna, alumno)"
                                                    @onchange="e => Cambiar(columna, alumno, e.Value as string)" />
+                                            @if (columna.Maximo is not null)
+                                            {
+                                                @* Lo capturado convertido a porcentaje: 4 de 7 = 57.1 %; en asistencia, 2 faltas de 40 = 95 % *@
+                                                <span class="porcentaje-celda" aria-hidden="true">@PorcentajeCelda(columna, alumno)</span>
+                                            }
                                         </td>
                                     }
                                     <td class="col-promedio">
@@ -205,7 +233,7 @@
                         }
                     </span>
                     <span class="texto-sec">
-                        Enter baja · Tab avanza · flechas para moverte · puedes pegar desde Excel · * = promedio parcial
+                        Enter baja · Tab avanza · flechas para moverte · puedes pegar desde Excel · * = promedio parcial · en Asistencia se capturan las faltas
                     </span>
                 </div>
             }
@@ -229,11 +257,28 @@
 
             @if (modo is Modo.NuevaColumna or Modo.EditarColumna)
             {
-                <div class="rejilla rejilla-2">
+                <div class="rejilla">
                     <div class="campo">
                         <label for="nombre-col">Nombre <span class="req">*</span></label>
                         <input id="nombre-col" class="control" maxlength="40" placeholder="Ej. Proyecto"
+                               disabled="@EditandoAsistencia"
+                               title="@(EditandoAsistencia ? "La columna de asistencia no se puede renombrar" : null)"
                                @ref="campoNombre" @bind="nombreColumna" @bind:event="oninput" />
+                    </div>
+
+                    <div class="campo">
+                        @if (EditandoAsistencia)
+                        {
+                            <label for="max-col">Días de clase <span class="req">*</span></label>
+                        }
+                        else
+                        {
+                            <label for="max-col">Máximo <span class="texto-sec">(opcional)</span></label>
+                        }
+                        <input id="max-col" class="control" inputmode="decimal" maxlength="6" placeholder="@(EditandoAsistencia ? "Ej. 40" : "Ej. 7")"
+                               disabled="@MaximoBloqueado"
+                               title="@(MaximoBloqueado ? "La columna ya tiene calificaciones de 0 a 100" : null)"
+                               @bind="maximoColumna" @bind:event="oninput" />
                     </div>
 
                     <div class="campo">
@@ -247,7 +292,14 @@
                 </div>
 
                 <p class="ayuda" style="margin: 0">
-                    @if (SumaConCambio is decimal suma)
+                    @if (PesoExcedido)
+                    {
+                        <span class="texto-peligro">
+                            Para esta columna quedan <strong>@Libre.ToString("0.##") %</strong> libres.
+                            Baja la ponderación de otra columna para hacer espacio.
+                        </span>
+                    }
+                    else if (SumaConCambio is decimal suma)
                     {
                         <span>Con este cambio las ponderaciones sumarían <strong>@suma.ToString("0.##") %</strong>.</span>
                         @if (suma != 100)
@@ -257,7 +309,40 @@
                     }
                     else
                     {
-                        <span>Cuánto cuenta esta columna en el promedio final (0 a 100).</span>
+                        <span>Cuánto cuenta esta columna en el promedio final. Quedan <strong>@Libre.ToString("0.##") %</strong> libres.</span>
+                    }
+                </p>
+
+                <p class="ayuda" style="margin: 0">
+                    @if (EditandoAsistencia)
+                    {
+                        <span>
+                            Columna fija: no se puede eliminar ni renombrar. Por cada alumno se capturan sus <strong>faltas</strong>
+                            y el sistema saca el porcentaje: @EjemploAsistencia(MaximoCapturado is decimal d && d >= 1 ? Math.Floor(d) : 40).
+                            Con 0 faltas el alumno tiene asistencia perfecta (100 %).
+                        </span>
+                    }
+                    else if (MaximoBloqueado)
+                    {
+                        <span>
+                            Esta columna ya tiene calificaciones de 0 a 100, así que no se le puede poner máximo.
+                            Para calificar con máximo, borra sus calificaciones o agrega otra columna.
+                        </span>
+                    }
+                    else if (MaximoCapturado is decimal max && max > 0)
+                    {
+                        <span>
+                            <strong>@max.ToString("0.##")</strong> vale 100 %: se captura lo que obtuvo cada alumno
+                            (de 0 a @max.ToString("0.##")) y el sistema saca el porcentaje.
+                            Por ejemplo, @Ejemplo(max).
+                        </span>
+                    }
+                    else
+                    {
+                        <span>
+                            Máximo: lo que vale el 100 % (por ejemplo, 7 participaciones en el bimestre). Con máximo se captura
+                            lo que obtuvo el alumno y el sistema saca el porcentaje. Vacío = se califica de 0 a 100.
+                        </span>
                     }
                 </p>
 
@@ -267,7 +352,7 @@
                 }
 
                 <div class="modal-pie">
-                    @if (modo == Modo.EditarColumna)
+                    @if (modo == Modo.EditarColumna && !EditandoAsistencia)
                     {
                         <button type="button" class="btn btn-secundario" style="margin-right: auto" @onclick="PedirEliminarColumna">
                             <span class="ico" aria-hidden="true">&#xE74D;</span> Eliminar columna
@@ -359,6 +444,7 @@
     private ColumnaEvaluacion? columnaEditada;
     private string nombreColumna = "";
     private string pesoColumna = "";
+    private string maximoColumna = "";
     private string? errorModal;
     private bool enfocar;
     private ElementReference campoNombre;
@@ -418,6 +504,19 @@
         return hoja!.Calificacion(c.Id, a.Id)?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "";
     }
 
+    /// <summary>"57.1 %" debajo de la celda de una columna con máximo; "" si está vacía o con error.</summary>
+    private string PorcentajeCelda(ColumnaEvaluacion c, AlumnoInscrito a) =>
+        !erroresCeldas.ContainsKey((c.Id, a.Id)) && hoja!.Porcentaje(c, a.Id) is decimal p
+            ? $"{Math.Round(p, 1, MidpointRounding.AwayFromZero):0.#} %"
+            : "";
+
+    /// <summary>Lo de la hoja, y además que no quede ninguna celda en rojo (con algo inválido escrito).</summary>
+    private string? MotivoNoFinalizable =>
+        hoja!.MotivoNoFinalizable()
+        ?? (erroresCeldas.Count > 0
+            ? $"Corrige {(erroresCeldas.Count == 1 ? "la celda en rojo" : $"las {erroresCeldas.Count} celdas en rojo")}."
+            : null);
+
     private string? ErrorDe(ColumnaEvaluacion c, AlumnoInscrito a) =>
         erroresCeldas.TryGetValue((c.Id, a.Id), out string? error) ? error : null;
 
@@ -426,7 +525,7 @@
         if (erroresCeldas.ContainsKey((c.Id, a.Id)))
             return "invalida";
 
-        return hoja!.Calificacion(c.Id, a.Id) is decimal v && v < ServicioEvaluaciones.Minima
+        return hoja!.Porcentaje(c, a.Id) is decimal v && v < ServicioEvaluaciones.Minima
             ? "reprobado"
             : "";
     }
@@ -441,7 +540,7 @@
     {
         var clave = (c.Id, a.Id);
 
-        string? error = ServicioEvaluaciones.Leer(texto, out decimal? valor);
+        string? error = ServicioEvaluaciones.Leer(texto, c, out decimal? valor);
 
         if (error is null && valor != hoja!.Calificacion(c.Id, a.Id))
             error = Servicio.GuardarCalificacion(hoja, c.Id, a.Id, valor);
@@ -489,10 +588,11 @@
         await InvokeAsync(StateHasChanged);
     }
 
+    /// <summary>Promedio de la columna en porcentaje (en una columna con máximo, 4 de 7 cuenta como 57.1).</summary>
     private decimal? PromedioColumna(ColumnaEvaluacion c)
     {
         var valores = hoja!.Alumnos
-            .Select(a => hoja.Calificacion(c.Id, a.Id))
+            .Select(a => hoja.Porcentaje(c, a.Id))
             .OfType<decimal>()
             .ToList();
 
@@ -501,6 +601,12 @@
 
     private int CalificacionesDe(ColumnaEvaluacion c) =>
         hoja!.Calificaciones.Keys.Count(k => k.Columna == c.Id);
+
+    /// <summary>Más faltas capturadas en la columna que se edita (0 si no hay).</summary>
+    private decimal MaximoFaltas =>
+        columnaEditada is null
+            ? 0
+            : hoja!.Calificaciones.Where(k => k.Key.Columna == columnaEditada.Id).Select(k => k.Value).DefaultIfEmpty(0).Max();
 
     private int Aprobados =>
         hoja!.Alumnos.Count(a => hoja.Promedio(a.Id).Promedio is decimal p && p >= ServicioEvaluaciones.Minima);
@@ -521,6 +627,7 @@
         // Sugiere lo que falta para llegar a 100 %
         decimal resto = 100 - hoja!.SumaPonderaciones;
         pesoColumna = resto > 0 ? resto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "";
+        maximoColumna = "";
         Abrir(Modo.NuevaColumna);
     }
 
@@ -531,6 +638,7 @@
         columnaEditada = c;
         nombreColumna = c.Nombre;
         pesoColumna = c.Ponderacion.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        maximoColumna = c.Maximo?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "";
         Abrir(Modo.EditarColumna);
     }
 
@@ -539,6 +647,53 @@
                          System.Globalization.CultureInfo.InvariantCulture, out decimal peso)
             ? peso
             : null;
+
+    /// <summary>Lo escrito en "Máximo"; null si está vacío o no es número.</summary>
+    private decimal? MaximoCapturado =>
+        decimal.TryParse(maximoColumna.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Number,
+                         System.Globalization.CultureInfo.InvariantCulture, out decimal maximo)
+            ? maximo
+            : null;
+
+    /// <summary>
+    /// Una columna sin máximo que ya tiene calificaciones (de 0 a 100) no puede pasar a tener máximo:
+    /// lo capturado cambiaría de significado. El SP también lo valida.
+    /// </summary>
+    private bool MaximoBloqueado =>
+        columnaEditada is { Maximo: null, EsAsistencia: false } c && CalificacionesDe(c) > 0;
+
+    /// <summary>La ventana edita la columna fija de asistencia (máximo = días de clase, obligatorio).</summary>
+    private bool EditandoAsistencia => columnaEditada?.EsAsistencia == true;
+
+    /// <summary>"2 faltas de 40 días = 95 %".</summary>
+    private static string EjemploAsistencia(decimal dias)
+    {
+        decimal faltas = Math.Min(2, dias);
+        decimal pct = Math.Round((dias - faltas) / dias * 100, 1, MidpointRounding.AwayFromZero);
+        return $"{faltas:0} faltas de {dias:0} días = {pct:0.#} %";
+    }
+
+    /// <summary>"4 de 7 = 57.1 %", con un obtenido cercano a la mitad del máximo.</summary>
+    private static string Ejemplo(decimal maximo)
+    {
+        decimal obtenido = Math.Max(1, Math.Round(maximo * 0.57m, 0, MidpointRounding.AwayFromZero));
+        obtenido = Math.Min(obtenido, maximo);
+        decimal pct = Math.Round(obtenido / maximo * 100, 1, MidpointRounding.AwayFromZero);
+        return $"{obtenido:0.##} de {maximo:0.##} = {pct:0.#} %";
+    }
+
+    /// <summary>Lo más que puede valer la columna de la ventana sin que las ponderaciones pasen de 100 %.</summary>
+    private decimal Libre =>
+        Math.Max(0, 100 - (hoja!.SumaPonderaciones - (columnaEditada?.Ponderacion ?? 0)));
+
+    /// <summary>
+    /// La ponderación escrita no cabe. Bajarla siempre se permite (aunque el grupo todavía sume más de
+    /// 100 % por ser anterior a esta regla). El SP también lo valida.
+    /// </summary>
+    private bool PesoExcedido =>
+        PesoCapturado is decimal peso
+        && peso > (columnaEditada?.Ponderacion ?? 0)
+        && peso > Libre;
 
     /// <summary>Suma de ponderaciones si se guarda lo que está en la ventana.</summary>
     private decimal? SumaConCambio =>
@@ -560,9 +715,45 @@
             return;
         }
 
+        if (PesoExcedido)
+        {
+            errorModal = $"Las ponderaciones pasarían de 100 %: para esta columna quedan {Libre:0.##} % libres. " +
+                         "Baja la ponderación de otra columna para hacer espacio.";
+            return;
+        }
+
+        decimal? maximo = null;
+        if (EditandoAsistencia)
+        {
+            if (MaximoCapturado is not decimal dias || dias < 1 || dias > 999 || dias != Math.Floor(dias))
+            {
+                errorModal = "Indica los días de clase del bimestre (un número entero mayor que 0).";
+                return;
+            }
+
+            if (dias < MaximoFaltas)
+            {
+                errorModal = $"Hay alumnos con {MaximoFaltas:0} faltas; los días de clase no pueden ser menos. Corrige esas faltas primero.";
+                return;
+            }
+
+            maximo = dias;
+        }
+        else if (!MaximoBloqueado && maximoColumna.Trim().Length > 0)
+        {
+            if (MaximoCapturado is not decimal m || m <= 0 || m > 999.99m)
+            {
+                errorModal = "El máximo debe ser un número mayor que 0 (hasta 999.99), o quedar vacío.";
+                return;
+            }
+
+            maximo = Math.Round(m, 2, MidpointRounding.AwayFromZero);
+        }
+
+        // Quitar el máximo a una columna con calificaciones: el SP lo rechaza con el motivo
         errorModal = columnaEditada is null
-            ? Servicio.AgregarColumna(hoja!, nombreColumna, peso)
-            : Servicio.EditarColumna(columnaEditada, nombreColumna, peso);
+            ? Servicio.AgregarColumna(hoja!, nombreColumna, peso, maximo)
+            : Servicio.EditarColumna(columnaEditada, nombreColumna, peso, maximo);
 
         if (errorModal is not null) return;   // la ventana se queda abierta con el motivo
 
@@ -614,6 +805,10 @@
     private void Reabrir()
     {
         errorCelda = Servicio.Reabrir(hoja!);
+
+        // Al reabrir, el SP le agrega la columna de asistencia a un grupo evaluado antes de que existiera
+        if (errorCelda is null && hoja!.ColumnaAsistencia is null)
+            hoja = Servicio.Cargar(GrupoId);
     }
 
     // ---------- Ventana ----------
@@ -638,7 +833,7 @@
     private string TituloModal => modo switch
     {
         Modo.NuevaColumna => "Nueva columna",
-        Modo.EditarColumna => $"Editar columna {columnaEditada?.Nombre}",
+        Modo.EditarColumna => EditandoAsistencia ? "Asistencia" : $"Editar columna {columnaEditada?.Nombre}",
         Modo.EliminarColumna => "Eliminar columna",
         Modo.Finalizar => $"Marcar {hoja?.Grupo} como evaluado",
         _ => ""

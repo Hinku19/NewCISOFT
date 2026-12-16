@@ -1,0 +1,425 @@
+@page "/reportes/asistencia-calificacion-perfecta"
+@using System.Globalization
+@using System.Text
+@using CISOFTNEW.Servicios.Pdf
+@inject ServicioGrupos Grupos
+@inject ServicioEvaluaciones Evaluaciones
+@inject ServicioExportar Exportar
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="/reportes">Reportes</a> / Asistencia y calificación perfecta</div>
+        <h1>Asistencia y calificación perfecta</h1>
+        <p class="subtitulo">
+            Alumnos con 0 faltas en el bimestre y/o con 100 en todas las columnas (incluida la asistencia). Solo se pueden elegir los grupos ya evaluados.
+            @if (periodo is not null && !periodo.Activo)
+            {
+                <span class="insignia inactivo">Etapa @periodo.Estado.ToLowerInvariant() · se incluyen todos sus alumnos</span>
+            }
+            else if (periodo is not null)
+            {
+                <span class="insignia activo">Etapa activa · solo alumnos activos</span>
+            }
+        </p>
+    </div>
+    <div class="acciones no-imprimir">
+        <button type="button" class="btn btn-secundario"
+                disabled="@(elegidos.Count == 0 || generando)"
+                title="@(elegidos.Count == 0 ? "Marca al menos un grupo evaluado" : "Genera las hojas para el cuadro de honor: Perfect Attendance & Score y Perfect Attendance")"
+                @onclick="GenerarCuadroHonor">
+            <span class="ico" aria-hidden="true">&#xE734;</span> Cuadro de honor
+        </button>
+        <button type="button" class="btn btn-primario"
+                disabled="@(elegidos.Count == 0 || generando)"
+                title="@(elegidos.Count == 0 ? "Marca al menos un grupo evaluado" : null)"
+                @onclick="GenerarPdf">
+            <span class="ico" aria-hidden="true">&#xEA90;</span>
+            @(generando ? "Generando…" : elegidos.Count == 0 ? "Generar PDF" : $"Generar PDF ({elegidos.Count} {(elegidos.Count == 1 ? "grupo" : "grupos")})")
+        </button>
+    </div>
+</header>
+
+<section class="tarjeta filtros compactos" aria-label="Elegir etapa y grupos">
+    <div class="campo" style="width: 200px">
+        <label for="etapa">Etapa</label>
+        <select id="etapa" class="control" @bind="periodoId" @bind:after="Cargar">
+            @foreach (var p in periodos)
+            {
+                <option value="@p.Id">@p.Codigo · @p.Estado</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo" style="flex: 1; min-width: 200px">
+        <label for="buscar">Buscar grupo</label>
+        <input id="buscar" type="search" class="control" placeholder="Grupo, nivel o maestro"
+               @bind="busqueda" @bind:event="oninput" />
+    </div>
+</section>
+
+@if (mensaje is not null)
+{
+    <div class="vacio" role="alert">@mensaje</div>
+}
+
+<section class="tarjeta tabla-contenedor" aria-label="Grupos de la etapa">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudieron cargar los grupos. @errorCarga</div>
+    }
+    else if (grupos.Count == 0)
+    {
+        <div class="vacio">Esta etapa no tiene grupos con alumnos inscritos.</div>
+    }
+    else if (Visibles.Count == 0)
+    {
+        <div class="vacio">Ningún grupo coincide con la búsqueda.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col" style="width: 40px">
+                        <input type="checkbox" aria-label="Seleccionar todos los grupos evaluados de la lista"
+                               title="Seleccionar todos los evaluados"
+                               disabled="@(!Visibles.Any(EsElegible))"
+                               checked="@(Visibles.Any(EsElegible) && Visibles.Where(EsElegible).All(g => elegidos.Contains(g.Id)))"
+                               @onchange="e => SeleccionarTodos((bool)e.Value!)" />
+                    </th>
+                    <th scope="col">Grupo</th>
+                    <th scope="col">Nivel</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Maestro</th>
+                    <th scope="col" style="text-align: right">Alumnos</th>
+                    <th scope="col">Evaluación</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Visibles)
+                {
+                    var grupo = g;
+                    bool elegible = EsElegible(grupo);
+                    <tr style="@(elegible ? "cursor: pointer" : "opacity: .6")"
+                        title="@(elegible ? null : "Solo se pueden elegir los grupos que el maestro ya marcó como evaluados")"
+                        @onclick="() => Alternar(grupo)">
+                        <td>
+                            <input type="checkbox" aria-label="@($"Incluir {grupo.Nombre}")"
+                                   disabled="@(!elegible)"
+                                   checked="@elegidos.Contains(grupo.Id)"
+                                   @onclick:stopPropagation
+                                   @onchange="e => Seleccionar(grupo, (bool)e.Value!)" />
+                        </td>
+                        <td>
+                            <strong>@(grupo.Codigo > 0 ? grupo.Codigo.ToString() : grupo.Nombre)</strong>
+                            @if (grupo.Codigo > 0)
+                            {
+                                <span class="texto-sec"> · @grupo.Nombre</span>
+                            }
+                            @if (!grupo.Activo)
+                            {
+                                <span class="insignia inactivo" style="margin-left: 6px">Inactivo</span>
+                            }
+                        </td>
+                        <td>@grupo.Nivel</td>
+                        <td class="texto-sec">@grupo.Horario</td>
+                        <td>@grupo.Maestro</td>
+                        <td style="text-align: right">@grupo.Alumnos</td>
+                        <td>
+                            @switch (grupo.Evaluacion)
+                            {
+                                case EstadoEvaluacion.Evaluado:
+                                    <span class="insignia activo">Evaluado</span>
+                                    break;
+                                case EstadoEvaluacion.EnProceso:
+                                    <span class="insignia alerta">En proceso</span>
+                                    break;
+                                default:
+                                    <span class="insignia inactivo">Sin evaluar</span>
+                                    break;
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>
+            @elegidos.Count de @grupos.Count(EsElegible) @(grupos.Count(EsElegible) == 1 ? "grupo evaluado elegido" : "grupos evaluados elegidos")
+            @if (grupos.Count(g => !EsElegible(g)) is int pendientes && pendientes > 0)
+            {
+                <span class="texto-sec"> · @pendientes @(pendientes == 1 ? "grupo todavía no está evaluado" : "grupos todavía no están evaluados")</span>
+            }
+        </span>
+        @if (elegidos.Count > 0)
+        {
+            <button type="button" class="btn btn-secundario" @onclick="() => elegidos.Clear()">Quitar selección</button>
+        }
+    </div>
+</section>
+
+@code {
+    private List<PeriodoEscolar> periodos = new();
+    private int periodoId;
+    private PeriodoEscolar? periodo;
+    private List<Grupo> grupos = new();
+    private readonly HashSet<int> elegidos = new();
+    private string busqueda = "";
+    private string? errorCarga;
+    private string? mensaje;
+    private bool generando;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            periodos = Grupos.Periodos();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+            return;
+        }
+
+        // Abre en la etapa activa (o la más reciente)
+        periodoId = (Grupos.PeriodoActivo ?? periodos.FirstOrDefault())?.Id ?? 0;
+        Cargar();
+    }
+
+    private void Cargar()
+    {
+        mensaje = null;
+        errorCarga = null;
+        elegidos.Clear();
+        grupos = new();
+        periodo = periodos.FirstOrDefault(p => p.Id == periodoId);
+
+        if (periodo is null)
+            return;
+
+        try
+        {
+            // Solo grupos con alumnos, por código, como los demás reportes de grupos
+            grupos = Grupos.GruposDelPeriodo(periodo.Id)
+                .Where(g => g.Alumnos > 0)
+                .OrderBy(g => g.Codigo)
+                .ThenBy(g => g.Nombre)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+        }
+    }
+
+    /// <summary>Solo se promedia un grupo que el maestro ya marcó como evaluado (sus calificaciones ya no cambian).</summary>
+    private static bool EsElegible(Grupo g) => g.Evaluacion == EstadoEvaluacion.Evaluado;
+
+    /// <summary>Grupos que coinciden con la búsqueda (grupo, código, nivel o maestro; sin acentos).</summary>
+    private List<Grupo> Visibles
+    {
+        get
+        {
+            var q = Normalizar(busqueda.Trim());
+            return grupos
+                .Where(g => q.Length == 0
+                         || g.Codigo.ToString().Contains(q)
+                         || Normalizar(g.Nombre).Contains(q)
+                         || Normalizar(g.Nivel).Contains(q)
+                         || Normalizar(g.Maestro).Contains(q))
+                .ToList();
+        }
+    }
+
+    private void Seleccionar(Grupo grupo, bool incluir)
+    {
+        if (incluir && EsElegible(grupo))
+            elegidos.Add(grupo.Id);
+        else
+            elegidos.Remove(grupo.Id);
+    }
+
+    private void Alternar(Grupo grupo) => Seleccionar(grupo, !elegidos.Contains(grupo.Id));
+
+    /// <summary>Marca o desmarca los grupos evaluados que se ven (respeta la búsqueda).</summary>
+    private void SeleccionarTodos(bool incluir)
+    {
+        foreach (var g in Visibles.Where(EsElegible))
+            Seleccionar(g, incluir);
+    }
+
+    private async Task GenerarPdf()
+    {
+        if (periodo is null || elegidos.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();   // que se vea "Generando…" antes de armar el PDF
+
+        try
+        {
+            // Todos los de asistencia y/o calificación perfecta, con columnas para cada una
+            var (lista, sinAsistencia, sinAlumnos) = await LeerGrupos(FiltroPerfectos.Ambos);
+
+            if (lista.Count == 0)
+            {
+                mensaje = "Ninguno de los grupos elegidos se puede incluir.";
+                if (sinAsistencia.Count > 0)
+                    mensaje += $" Sin columna de asistencia (se evaluaron antes de que existiera): {string.Join(", ", sinAsistencia)}.";
+                return;
+            }
+
+            string etapa = periodo.Codigo ?? "";
+            string nombre = $"Asistencia y calificacion perfecta {etapa}";
+            var documento = new AsistenciaCalificacionPerfectaPdf(etapa, FiltroPerfectos.Ambos, lista, DateTime.Now);
+            await Task.Run(() => Exportar.GuardarPDF(nombre, documento));
+
+            // Solo se avisa si quedaron grupos fuera del PDF
+            var avisos = new List<string>();
+            if (sinAsistencia.Count > 0)
+                avisos.Add($"No se incluyeron por no tener columna de asistencia (se evaluaron antes de que existiera): {string.Join(", ", sinAsistencia)}");
+            if (sinAlumnos.Count > 0)
+                avisos.Add($"No se incluyeron por no tener alumnos activos: {string.Join(", ", sinAlumnos)}");
+            mensaje = avisos.Count == 0 ? null : string.Join(". ", avisos) + ".";
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el PDF. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    /// <summary>
+    /// Alumnos perfectos de los grupos elegidos, con la misma regla que Alumnos por grupo: en la etapa
+    /// activa solo los alumnos activos; en una cerrada, todos los vigentes (es el historial).
+    /// También regresa los grupos que no se pudieron incluir.
+    /// </summary>
+    private async Task<(List<GrupoPerfectos> Lista, List<string> SinAsistencia, List<string> SinAlumnos)> LeerGrupos(FiltroPerfectos filtroGrupos)
+    {
+        bool soloActivos = periodo!.Activo;
+        var seleccion = grupos.Where(g => elegidos.Contains(g.Id) && EsElegible(g)).ToList();
+
+        var datos = await Task.Run(() => seleccion
+            .Select(g =>
+            {
+                var d = Evaluaciones.Calificaciones(g.Id);
+                return (Grupo: g, Datos: d with { Alumnos = d.Alumnos.Where(a => !soloActivos || a.Alumno.Activo).ToList() });
+            })
+            .ToList());
+
+        // Un grupo evaluado antes de que existiera la columna de asistencia no tiene con qué medirse
+        var sinAsistencia = datos.Where(x => !x.Datos.Columnas.Any(c => c.EsAsistencia)).Select(x => Curso(x.Grupo)).ToList();
+        var sinAlumnos = datos.Where(x => x.Datos.Alumnos.Count == 0).Select(x => Curso(x.Grupo)).ToList();
+
+        var lista = datos
+            .Where(x => x.Datos.Columnas.Any(c => c.EsAsistencia) && x.Datos.Alumnos.Count > 0)
+            .Select(x => GrupoPerfectos.Desde(x.Grupo, x.Datos, filtroGrupos))
+            .ToList();
+
+        return (lista, sinAsistencia, sinAlumnos);
+    }
+
+    /// <summary>
+    /// Las 2 hojas del cuadro de honor, una en cada PDF. Categorías excluyentes: quien tiene las dos
+    /// solo sale en "Attendance &amp; Score".
+    /// </summary>
+    private async Task GenerarCuadroHonor()
+    {
+        if (periodo is null || elegidos.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();
+
+        try
+        {
+            var (lista, sinAsistencia, sinAlumnos) = await LeerGrupos(FiltroPerfectos.Ambos);
+
+            if (lista.Count == 0)
+            {
+                mensaje = "Ninguno de los grupos elegidos se puede incluir.";
+                if (sinAsistencia.Count > 0)
+                    mensaje += $" Sin columna de asistencia (se evaluaron antes de que existiera): {string.Join(", ", sinAsistencia)}.";
+                return;
+            }
+
+            // Un alumno que estuvo en dos grupos de la etapa sale una sola vez, con lo mejor de los dos
+            var alumnos = lista
+                .SelectMany(g => g.Alumnos)
+                .GroupBy(a => a.Alumno.Id)
+                .Select(x => (Alumno: x.First().Alumno,
+                              Asistencia: x.Any(a => a.AsistenciaPerfecta),
+                              Calificacion: x.Any(a => a.CalificacionPerfecta)))
+                .ToList();
+
+            var orden = StringComparer.Create(PlantillaPdf.Espanol, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+            var categorias = new[]
+            {
+                (Categoria: CategoriaHonor.AsistenciaYCalificacion, Entra: (Func<bool, bool, bool>)((a, c) => a && c)),
+                (Categoria: CategoriaHonor.Asistencia,              Entra: (Func<bool, bool, bool>)((a, c) => a && !c))
+            };
+
+            string etapa = periodo.Codigo ?? "";
+            var hechos = new List<string>();
+            var vacios = new List<string>();
+
+            foreach (var (categoria, entra) in categorias)
+            {
+                var nombres = alumnos
+                    .Where(x => entra(x.Asistencia, x.Calificacion))
+                    .OrderBy(x => CuadroHonorPdf.ClaveOrden(x.Alumno), orden)
+                    .Select(x => CuadroHonorPdf.NombreParaHonor(x.Alumno))
+                    .ToList();
+
+                string titulo = CuadroHonorPdf.NombreArchivo(categoria);
+                if (nombres.Count == 0)
+                {
+                    vacios.Add(titulo);
+                    continue;
+                }
+
+                var documento = new CuadroHonorPdf(categoria, nombres, DateTime.Now);
+                await Task.Run(() => Exportar.GuardarPDF($"{titulo} {etapa}", documento));
+                hechos.Add($"{titulo} ({nombres.Count})");
+            }
+
+            // Si todo salió bien no se muestra nada: los PDF ya se abren solos. Solo se avisa lo que faltó.
+            var avisos = new List<string>();
+            if (hechos.Count == 0)
+                avisos.Add("Ningún alumno de los grupos elegidos tiene asistencia o calificación perfecta");
+            if (vacios.Count > 0 && hechos.Count > 0)
+                avisos.Add($"Sin alumnos, no se generó: {string.Join(", ", vacios)}");
+            if (sinAsistencia.Count > 0)
+                avisos.Add($"No se incluyeron por no tener columna de asistencia: {string.Join(", ", sinAsistencia)}");
+            if (sinAlumnos.Count > 0)
+                avisos.Add($"No se incluyeron por no tener alumnos activos: {string.Join(", ", sinAlumnos)}");
+            mensaje = avisos.Count == 0 ? null : string.Join(". ", avisos) + ".";
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el cuadro de honor. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    private static string Curso(Grupo g) => g.Codigo > 0 ? g.Codigo.ToString() : g.Nombre;
+
+    private static string Normalizar(string? s)
+    {
+        var sb = new StringBuilder();
+        foreach (var c in (s ?? "").Normalize(NormalizationForm.FormD))
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
+        return sb.ToString().ToLowerInvariant();
+    }
+}

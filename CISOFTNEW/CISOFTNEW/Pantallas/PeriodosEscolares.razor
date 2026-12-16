@@ -252,9 +252,7 @@
                         ni inscribir alumnos hasta que inicies otro.
                     </p>
                 }
-                <p class="ayuda" style="margin: 0">
-                    El registro se conserva en la base de datos con la fecha y el usuario que lo eliminó.
-                </p>
+              
 
                 @if (errorGuardar is not null)
                 {
@@ -349,8 +347,9 @@
                             {
                                 <p class="ayuda" style="margin: 0">
                                     Cada grupo nuevo sale de uno del periodo anterior, con el nivel siguiente y el mismo
-                                    maestro, salón y horario. Los alumnos pasan a ese nivel y quedan inscritos sin montos
-                                    de pago. Los grupos nacen <strong>activos</strong>.
+                                    maestro, salón y horario. Los alumnos pasan a ese nivel, también los que deben dinero,
+                                    y quedan <strong>inactivos</strong> hasta que se inscriben. Si a los 15 días del inicio
+                                    no se han inscrito, salen del grupo. Los grupos nacen <strong>activos</strong>.
                                 </p>
                             }
                         }

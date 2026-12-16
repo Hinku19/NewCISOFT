@@ -341,6 +341,22 @@ namespace CISOFTNEW.Servicios
             return null;
         }
 
+        /// <summary>
+        /// Desde el día 15 después del inicio del periodo activo saca de su grupo a los alumnos que no
+        /// se inscribieron (siguen solo con la inscripción automática en Status 0): quedan sin grupo,
+        /// inactivos y con el nivel del grupo que cursaron. Se llama al abrir la app; si todavía no
+        /// pasan los 15 días o no hay nadie, no cambia nada. Regresa cuántos alumnos sacó.
+        /// </summary>
+        public static int SacarNoInscritos()
+        {
+            DataSet ds = EjecutarSP(
+                new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "EXPIRE" });
+
+            return ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0
+                ? Convert.ToInt32(ds.Tables[0].Rows[0]["StudentsRemoved"])
+                : 0;
+        }
+
         private static List<PeriodoEscolar> CargarDeBase()
         {
             DataSet ds = EjecutarSP(

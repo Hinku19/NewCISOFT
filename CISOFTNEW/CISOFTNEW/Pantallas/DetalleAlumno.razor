@@ -16,116 +16,133 @@
 }
 else
 {
-    <div class="pila">
-        <header class="encabezado">
-            <div class="alumno">
-                <div class="avatar avatar-grande" aria-hidden="true">@alumno.Iniciales</div>
-                <div>
-                    <div class="migas"><a href="alumnos">Alumnos</a> / Detalle</div>
-                    <h1>@alumno.NombreCompleto</h1>
-                    <p class="subtitulo">
-                        Matrícula @alumno.Matricula
+    <div class="pila ficha">
+        <div class="migas"><a href="alumnos">Alumnos</a> / Detalle</div>
+
+        @* ============ Encabezado: nombre, estado y datos clave ============ *@
+        <section class="tarjeta ficha-cabecera" aria-labelledby="h-nombre">
+            <div class="ficha-banda">
+                <div class="ficha-avatar" aria-hidden="true">@alumno.Iniciales</div>
+                <div class="ficha-nombre">
+                    <h1 id="h-nombre">@alumno.NombreCompleto</h1>
+                    <p>
                         <span class="insignia @(alumno.Activo ? "activo" : "inactivo")">@(alumno.Activo ? "Activo" : "Inactivo")</span>
                     </p>
                 </div>
-            </div>
-            <div class="acciones">
-                <button type="button" class="btn btn-secundario" @onclick='() => Nav.NavigateTo("alumnos")'>Regresar</button>
-                <button type="button" class="btn btn-primario" @onclick='() => Nav.NavigateTo($"alumnos/editar/{alumno.Matricula}")'>
-                    <span class="ico" aria-hidden="true">&#xE70F;</span> Editar
-                </button>
-            </div>
-        </header>
-
-        @* ============ 1. Datos personales ============ *@
-        <section class="tarjeta seccion" aria-labelledby="h-personales">
-            <h2 id="h-personales">Datos personales</h2>
-            <dl class="rejilla datos">
-                <div><dt>No. cliente STG</dt><dd>@Valor(alumno.NoClienteStg)</dd></div>
-                <div><dt>Sexo</dt><dd>@Valor(alumno.Sexo)</dd></div>
-                <div><dt>Fecha de nacimiento</dt><dd>@FechaNacimiento</dd></div>
-                <div><dt>CURP</dt><dd class="mayusculas">@Valor(alumno.Curp)</dd></div>
-            </dl>
-        </section>
-
-        @* ============ 2. Contacto ============ *@
-        <section class="tarjeta seccion" aria-labelledby="h-contacto">
-            <h2 id="h-contacto">Contacto</h2>
-            <dl class="rejilla datos">
-                <div><dt>Correo electrónico</dt><dd>@Valor(alumno.Email)</dd></div>
-                <div><dt>Teléfono</dt><dd>@Valor(alumno.Telefono)</dd></div>
-                <div><dt>Celular</dt><dd>@Valor(alumno.Celular)</dd></div>
-            </dl>
-        </section>
-
-        @* ============ 3. Domicilio ============ *@
-        <section class="tarjeta seccion" aria-labelledby="h-domicilio">
-            <h2 id="h-domicilio">Domicilio</h2>
-            <dl class="rejilla datos">
-                <div class="span-2"><dt>Dirección</dt><dd>@Valor(Direccion)</dd></div>
-                <div><dt>Código postal</dt><dd>@Valor(alumno.CodigoPostal)</dd></div>
-                <div class="span-2"><dt>Colonia</dt><dd>@Valor(alumno.Colonia)</dd></div>
-                <div><dt>Ciudad</dt><dd>@Valor(alumno.Ciudad)</dd></div>
-            </dl>
-        </section>
-
-        @* ============ 4. Datos médicos ============ *@
-        <section class="tarjeta seccion" aria-labelledby="h-medicos">
-            <h2 id="h-medicos">Datos médicos</h2>
-            <dl class="rejilla datos">
-                <div><dt>Tipo de sangre</dt><dd>@Valor(TipoSangre, "Sin especificar")</dd></div>
-                <div class="span-2"><dt>Alergia</dt><dd>@Valor(Alergia, "Ninguna registrada")</dd></div>
-            </dl>
-        </section>
-
-        @* ============ 5. Tipo ============ *@
-        <section class="tarjeta seccion" aria-labelledby="h-tipo">
-            <h2 id="h-tipo">Tipo y grupo</h2>
-            <dl class="rejilla datos">
-                <div>
-                    <dt>Tipo de inscripción</dt>
-                    <dd>
-                        @if (string.IsNullOrWhiteSpace(alumno.Tipo)) { <span class="texto-sec">—</span> }
-                        else { <span class="pastilla">@alumno.Tipo</span> }
-                    </dd>
+                <div class="acciones">
+                    <button type="button" class="btn ficha-btn-regresar" @onclick='() => Nav.NavigateTo("alumnos")'>Regresar</button>
+                    <button type="button" class="btn ficha-btn-editar" @onclick='() => Nav.NavigateTo($"alumnos/editar/{alumno.Matricula}")'>
+                        <span class="ico" aria-hidden="true">&#xE70F;</span> Editar
+                    </button>
                 </div>
-                <div><dt>Nivel</dt><dd>@Valor(alumno.Nivel, "Sin nivel")</dd></div>
-                <div><dt>Grupo asignado</dt><dd>@Valor(alumno.Grupo, "Sin grupo")</dd></div>
+            </div>
+
+            <dl class="ficha-claves">
+                <div><dt>Matrícula</dt><dd>@Valor(alumno.Matricula)</dd></div>
+                <div><dt>No. cliente STG</dt><dd>@Valor(alumno.NoClienteStg)</dd></div>
+                <div><dt>Tipo de inscripción</dt><dd>@Valor(alumno.Tipo)</dd></div>
+                <div>
+                    <dt>Nivel</dt>
+                    <dd>@Valor(alumno.Nivel, "Sin nivel")</dd>
+                    @if (alumno.FechaGraduacion is DateTime graduacion)
+                    {
+                        <span class="ayuda">Terminó 5C el @graduacion.ToString("dd/MM/yyyy")</span>
+                    }
+                </div>
+                <div><dt>Grupo actual</dt><dd>@Valor(alumno.Grupo, "Sin grupo")</dd></div>
+                @* Grupo, nivel y periodo son los de su inscripción vigente más reciente *@
+                <div><dt>Periodo</dt><dd title="@alumno.DescripcionPeriodo">@Valor(alumno.Periodo)</dd></div>
             </dl>
         </section>
 
-        @* ============ 6. Historial ============ *@
-        <section class="tarjeta seccion" aria-labelledby="h-historial">
-            <h2 id="h-historial">Historial de periodos</h2>
+        <div class="ficha-tarjetas">
+            @* ============ 1. Datos personales ============ *@
+            <section class="tarjeta ficha-tarjeta" aria-labelledby="h-personales">
+                <h2 id="h-personales">Datos personales</h2>
+                <dl>
+                    <div><dt>Fecha de nacimiento</dt><dd>@Dato(alumno.FechaNacimiento?.ToString("dd/MM/yyyy"))</dd></div>
+                    <div><dt>CURP</dt><dd>@Dato(alumno.Curp?.ToUpperInvariant())</dd></div>
+                    @if (!string.IsNullOrWhiteSpace(alumno.Apodo))
+                    {
+                        <div><dt>Apodo</dt><dd>@alumno.Apodo</dd></div>
+                    }
+                </dl>
+            </section>
+
+            @* ============ 2. Contacto ============ *@
+            <section class="tarjeta ficha-tarjeta" aria-labelledby="h-contacto">
+                <h2 id="h-contacto">Contacto</h2>
+                <dl>
+                    <div><dt>Correo</dt><dd>@Dato(alumno.Email)</dd></div>
+                    <div><dt>Celular</dt><dd>@Dato(alumno.Celular)</dd></div>
+                    <div><dt>Teléfono</dt><dd>@Dato(alumno.Telefono)</dd></div>
+                </dl>
+            </section>
+
+            @* ============ 3. Domicilio ============ *@
+            <section class="tarjeta ficha-tarjeta" aria-labelledby="h-domicilio">
+                <h2 id="h-domicilio">Domicilio</h2>
+                <dl>
+                    <div><dt>Dirección</dt><dd>@Dato(Direccion)</dd></div>
+                    <div><dt>Ciudad · C.P.</dt><dd>@Dato(CiudadCp)</dd></div>
+                </dl>
+            </section>
+
+            @* ============ 4. Datos médicos ============ *@
+            <section class="tarjeta ficha-tarjeta" aria-labelledby="h-medicos">
+                <h2 id="h-medicos">Datos médicos</h2>
+                <dl>
+                    <div><dt>Tipo de sangre</dt><dd>@Dato(TipoSangre, "Sin especificar")</dd></div>
+                    <div><dt>Alergia</dt><dd>@Dato(Alergia, "Ninguna registrada")</dd></div>
+                </dl>
+            </section>
+        </div>
+
+        @* ============ 5. Historial ============ *@
+        <section class="tarjeta ficha-tarjeta" aria-labelledby="h-historial">
+            <div class="ficha-tarjeta-titulo">
+                <h2 id="h-historial">Historial de periodos</h2>
+                @if (errorHistorial is null && periodos.Count > 0)
+                {
+                    <span class="ayuda">@periodos.Count @(periodos.Count == 1 ? "periodo" : "periodos")</span>
+                }
+            </div>
             @if (errorHistorial is not null)
             {
                 <p class="validation-message" role="alert" style="margin: 0">No se pudo cargar el historial. @errorHistorial</p>
             }
-            else if (historial.Count == 0)
+            else if (periodos.Count == 0)
             {
                 <p class="texto-sec" style="margin: 0">Sin inscripciones registradas</p>
             }
             else
             {
-                <table>
+                @* Un periodo a la vez: por defecto, el más reciente en el que estuvo inscrito *@
+                <div class="campo ficha-periodo">
+                    <label for="periodo-historial">Periodo</label>
+                    <select id="periodo-historial" class="control" @bind="periodoElegido">
+                        @foreach (var p in periodos)
+                        {
+                            <option value="@p.Clave">@p.Texto</option>
+                        }
+                    </select>
+                </div>
+
+                <table class="ficha-tabla">
                     <thead>
                         <tr>
-                            <th scope="col">Periodo</th>
                             <th scope="col">Grupo</th>
-                            <th scope="col">Nivel</th>
                             <th scope="col">Maestro</th>
                             <th scope="col">Inscripción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var h in historial)
+                        @foreach (var h in historial.Where(h => ClavePeriodo(h) == periodoElegido))
                         {
                             <tr>
-                                <td title="@h.DescripcionPeriodo">@Valor(h.Periodo)</td>
                                 <td>@Valor(h.Grupo, "Sin grupo")</td>
-                                <td class="texto-sec">@Valor(h.Nivel)</td>
-                                <td class="texto-sec">@Valor(h.Maestro)</td>
-                                <td class="texto-sec">@(h.Fecha?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@Valor(h.Maestro)</td>
+                                <td>@(h.Fecha?.ToString("dd/MM/yyyy") ?? "—")</td>
                             </tr>
                         }
                     </tbody>
@@ -162,20 +179,69 @@ else
             historial = new();
             errorHistorial = ex.Message;
         }
+
+        // El historial ya viene del más reciente al más antiguo: el primero es el elegido
+        periodos = historial
+            .GroupBy(ClavePeriodo)
+            .Select(g => new OpcionPeriodo(g.Key, TextoPeriodo(g.First())))
+            .ToList();
+        periodoElegido = periodos.FirstOrDefault()?.Clave ?? "";
     }
+
+    /// <summary>Un periodo de la lista desplegable del historial.</summary>
+    private record OpcionPeriodo(string Clave, string Texto);
+
+    private List<OpcionPeriodo> periodos = new();
+    private string periodoElegido = "";
+
+    /// <summary>Clave del periodo de una inscripción; "" si su grupo ya no tiene periodo.</summary>
+    private static string ClavePeriodo(PeriodoCursado h) => h.Periodo ?? "";
+
+    /// <summary>"202701 · Ciclo escolar 2026-2027" (lo que haya).</summary>
+    private static string TextoPeriodo(PeriodoCursado h) =>
+        string.IsNullOrWhiteSpace(h.Periodo)
+            ? "Sin periodo"
+            : string.IsNullOrWhiteSpace(h.DescripcionPeriodo) ? h.Periodo : $"{h.Periodo} · {h.DescripcionPeriodo}";
 
     private string? Alergia => alergias.FirstOrDefault(a => a.Id == alumno?.AllergiesId)?.Texto;
 
-    private string FechaNacimiento => alumno?.FechaNacimiento is DateTime f
-        ? $"{f:dd/MM/yyyy} ({Edad(f)} años)"
-        : "—";
-
-    private string? Direccion => alumno is null ? null : string.Join(" ", new[]
+    /// <summary>"Av. Obregón No. 215 Int. 3, Col. Centro" (lo que haya).</summary>
+    private string? Direccion
+    {
+        get
         {
-            alumno.Calle,
-            string.IsNullOrWhiteSpace(alumno.NoExterior) ? null : $"#{alumno.NoExterior}",
-            string.IsNullOrWhiteSpace(alumno.NoInterior) ? null : $"int. {alumno.NoInterior}"
-        }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            if (alumno is null) return null;
+
+            string calle = string.Join(" ", new[]
+                {
+                    alumno.Calle,
+                    string.IsNullOrWhiteSpace(alumno.NoExterior) ? null : $"No. {alumno.NoExterior}",
+                    string.IsNullOrWhiteSpace(alumno.NoInterior) ? null : $"Int. {alumno.NoInterior}"
+                }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+            return string.Join(", ", new[]
+                {
+                    calle,
+                    string.IsNullOrWhiteSpace(alumno.Colonia) ? null : $"Col. {alumno.Colonia}"
+                }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        }
+    }
+
+    private string? CiudadCp => alumno is null ? null : string.Join(" · ",
+        new[] { alumno.Ciudad, alumno.CodigoPostal }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    /// <summary>Valor de una tarjeta; si está vacío, la leyenda en gris.</summary>
+    private static RenderFragment Dato(string? s, string vacio = "Sin registrar") => __builder =>
+    {
+        if (string.IsNullOrWhiteSpace(s))
+        {
+            <span class="ficha-vacio">@vacio</span>
+        }
+        else
+        {
+            <text>@s</text>
+        }
+    };
 
     /// <summary>Usa el nombre si ya viene; si no, lo busca en el catálogo por BloodTypeId.</summary>
     private string? TipoSangre => alumno?.TipoSangre
@@ -183,12 +249,4 @@ else
 
     private static string Valor(string? s, string vacio = "—") =>
         string.IsNullOrWhiteSpace(s) ? vacio : s;
-
-    private static int Edad(DateTime nacimiento)
-    {
-        var hoy = DateTime.Today;
-        int edad = hoy.Year - nacimiento.Year;
-        if (nacimiento.Date > hoy.AddYears(-edad)) edad--;
-        return edad;
-    }
 }

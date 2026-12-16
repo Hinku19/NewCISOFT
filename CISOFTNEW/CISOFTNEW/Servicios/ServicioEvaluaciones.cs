@@ -14,11 +14,45 @@ namespace CISOFTNEW.Servicios
         /// <summary>Porcentaje con el que cuenta en el promedio (0 a 100).</summary>
         public decimal Ponderacion { get; set; }
 
+        /// <summary>
+        /// Lo que vale el 100 % (por ejemplo 7 participaciones). null = se califica de 0 a 100 directo.
+        /// Con máximo, la calificación guardada es lo que obtuvo el alumno (4) y cuenta como 4 / 7 x 100.
+        /// </summary>
+        public decimal? Maximo { get; set; }
+
         public int Orden { get; set; }
+
+        /// <summary>
+        /// Columna fija de asistencia (una por grupo; no se elimina ni se renombra). En ella el máximo
+        /// son los días de clase y lo capturado son las FALTAS: 2 faltas de 40 días = 95 %.
+        /// </summary>
+        public bool EsAsistencia { get; set; }
+
+        /// <summary>Asistencia sin días de clase: todavía no se puede calificar.</summary>
+        public bool SinDiasDeClase => EsAsistencia && Maximo is null;
+
+        /// <summary>Lo más que se puede capturar en una celda: el máximo (o los días de clase), o 100.</summary>
+        public decimal Tope => Maximo ?? 100;
+
+        /// <summary>Porcentaje (0 a 100) de una calificación capturada en esta columna, sin redondear.</summary>
+        public decimal Porcentaje(decimal valor) =>
+            EsAsistencia
+                ? Maximo is decimal dias ? (dias - valor) / dias * 100 : 0
+                : Maximo is decimal m ? valor / m * 100 : valor;
+
+        /// <summary>
+        /// Lo capturado vale el 100 % exacto (sin redondeos): 0 faltas en asistencia, el máximo en una
+        /// columna con máximo, o 100.
+        /// </summary>
+        public bool EsPerfecta(decimal valor) =>
+            EsAsistencia
+                ? Maximo is not null && valor == 0
+                : valor == Tope;
     }
 
     /// <summary>
-    /// Hoja de evaluación de un grupo: columnas, alumnos y calificaciones (0 a 100).
+    /// Hoja de evaluación de un grupo: columnas, alumnos y calificaciones (de 0 a 100, o de 0 al
+    /// máximo de la columna).
     /// Cada periodo es un bimestre, así que un grupo tiene una sola hoja.
     /// </summary>
     public class HojaEvaluacion
@@ -47,7 +81,10 @@ namespace CISOFTNEW.Servicios
 
         public List<AlumnoInscrito> Alumnos { get; init; } = new();
 
-        /// <summary>Calificación por (columna, alumno). Una celda vacía no está en el diccionario.</summary>
+        /// <summary>
+        /// Lo capturado por (columna, alumno), tal cual: en una columna con máximo es lo que obtuvo el
+        /// alumno (4 de 7), no el porcentaje. Una celda vacía no está en el diccionario.
+        /// </summary>
         public Dictionary<(int Columna, int Alumno), decimal> Calificaciones { get; init; } = new();
 
         // ---- Calculado ----
@@ -56,8 +93,15 @@ namespace CISOFTNEW.Servicios
 
         public decimal SumaPonderaciones => Columnas.Sum(c => c.Ponderacion);
 
+        /// <summary>La columna fija de asistencia; null en un grupo evaluado antes de que existiera.</summary>
+        public ColumnaEvaluacion? ColumnaAsistencia => Columnas.FirstOrDefault(c => c.EsAsistencia);
+
         public decimal? Calificacion(int columna, int alumno) =>
             Calificaciones.TryGetValue((columna, alumno), out decimal valor) ? valor : null;
+
+        /// <summary>Calificación de la celda en porcentaje (0 a 100), sin redondear; null = vacía.</summary>
+        public decimal? Porcentaje(ColumnaEvaluacion columna, int alumno) =>
+            Calificacion(columna.Id, alumno) is decimal valor ? columna.Porcentaje(valor) : null;
 
         /// <summary>
         /// Promedio ponderado del alumno con las columnas que ya tiene capturadas. Completo = tiene
@@ -70,7 +114,7 @@ namespace CISOFTNEW.Servicios
 
             foreach (ColumnaEvaluacion c in Columnas)
             {
-                if (Calificacion(c.Id, alumno) is not decimal valor)
+                if (Porcentaje(c, alumno) is not decimal valor)
                     continue;
 
                 capturadas++;
@@ -120,11 +164,51 @@ namespace CISOFTNEW.Servicios
             if (Alumnos.Count == 0)
                 return "El grupo no tiene alumnos inscritos.";
 
+            if (ColumnaAsistencia is null)
+                return "Falta la columna de asistencia. Vuelve a abrir la evaluación.";
+
+            if (ColumnaAsistencia.SinDiasDeClase)
+                return "Captura los días de clase en la columna de asistencia (clic en su encabezado).";
+
             if (Faltantes > 0)
                 return $"Faltan {Faltantes} {(Faltantes == 1 ? "calificación" : "calificaciones")} por capturar.";
 
             return null;
         }
+    }
+
+    /// <summary>Alumno del reporte "Alumnos por grupo", con su promedio del bimestre.</summary>
+    /// <param name="Promedio">Promedio final ponderado; null = el grupo no tiene evaluación o el alumno no tiene calificaciones.</param>
+    /// <param name="PromedioCompleto">false = promedio parcial (le faltan calificaciones).</param>
+    public record AlumnoDelGrupo(int Id, string Nombre, string? Telefono, string? Correo, bool Activo,
+                                 decimal? Promedio, bool PromedioCompleto)
+    {
+        /// <summary>Nombre(s) del alumno ("SANTIAGO ALAIN"); null si el SP todavía no los manda por separado.</summary>
+        public string? Nombres { get; init; }
+
+        /// <summary>Apellidos ("ARELLANES ARAIZA"); null si el SP todavía no los manda por separado.</summary>
+        public string? Apellidos { get; init; }
+    }
+
+    /// <summary>Alumno del reporte de calificaciones: sus datos, su promedio y lo capturado en cada rubro.</summary>
+    /// <param name="Calificaciones">Lo capturado, en el mismo orden que <see cref="CalificacionesGrupo.Columnas"/>
+    /// (en una columna con máximo es lo que obtuvo: 4 de 7); null = celda vacía.</param>
+    public record AlumnoCalificado(AlumnoDelGrupo Alumno, List<decimal?> Calificaciones);
+
+    /// <summary>Calificaciones de un grupo para el reporte: rubros en orden y alumnos.</summary>
+    public record CalificacionesGrupo(List<ColumnaEvaluacion> Columnas, List<AlumnoCalificado> Alumnos)
+    {
+        /// <summary>0 faltas en la columna de asistencia (que ya tiene días de clase).</summary>
+        public bool AsistenciaPerfecta(AlumnoCalificado a)
+        {
+            int i = Columnas.FindIndex(c => c.EsAsistencia);
+            return i >= 0 && a.Calificaciones[i] is decimal faltas && Columnas[i].EsPerfecta(faltas);
+        }
+
+        /// <summary>100 % en todas las columnas, incluida la asistencia (sin redondeos).</summary>
+        public bool CalificacionPerfecta(AlumnoCalificado a) =>
+            Columnas.Any(c => c.EsAsistencia)
+            && Columnas.Select((c, i) => a.Calificaciones[i] is decimal v && c.EsPerfecta(v)).All(x => x);
     }
 
     /// <summary>
@@ -162,16 +246,7 @@ namespace CISOFTNEW.Servicios
                 PeriodoActivo = g["PeriodIsActive"] != DBNull.Value && Convert.ToBoolean(g["PeriodIsActive"]),
                 Plantilla = Texto(g, "TemplateCode"),
                 FechaEvaluado = g["FinalizedDate"] is DBNull ? null : Convert.ToDateTime(g["FinalizedDate"]),
-                Columnas = ds.Tables[1].Rows
-                    .Cast<DataRow>()
-                    .Select(r => new ColumnaEvaluacion
-                    {
-                        Id = Convert.ToInt32(r["EvaluationColumnId"]),
-                        Nombre = Texto(r, "ColumnName"),
-                        Ponderacion = Convert.ToDecimal(r["Weight"]),
-                        Orden = Convert.ToInt32(r["SortOrder"])
-                    })
-                    .ToList(),
+                Columnas = EnOrden(ds.Tables[1].Rows.Cast<DataRow>().Select(LeerColumna)),
                 Alumnos = ds.Tables[2].Rows
                     .Cast<DataRow>()
                     .Select(r => new AlumnoInscrito(Convert.ToInt32(r["StudentId"]), Texto(r, "StudentName")))
@@ -189,9 +264,9 @@ namespace CISOFTNEW.Servicios
 
         /// <summary>
         /// Lee lo que se escribió en una celda: "" = vacía, "85", "85.5" o "85,5". Regresa un mensaje
-        /// de error si no es un número de 0 a 100.
+        /// de error si no es un número de 0 a 100 (o de 0 al máximo de la columna).
         /// </summary>
-        public static string? Leer(string? texto, out decimal? valor)
+        public static string? Leer(string? texto, ColumnaEvaluacion columna, out decimal? valor)
         {
             valor = null;
             texto = (texto ?? "").Trim().Replace(',', '.');
@@ -202,8 +277,22 @@ namespace CISOFTNEW.Servicios
             if (!decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal numero))
                 return $"\"{texto}\" no es un número.";
 
-            if (numero < 0 || numero > 100)
-                return "La calificación debe estar entre 0 y 100.";
+            if (columna.EsAsistencia)
+            {
+                if (columna.Maximo is not decimal dias)
+                    return "Captura primero los días de clase (clic en el encabezado de la columna).";
+
+                if (numero < 0 || numero > dias || numero != Math.Floor(numero))
+                    return $"Las faltas deben ser un número entero entre 0 y {dias:0} (los días de clase).";
+
+                valor = numero;
+                return null;
+            }
+
+            if (numero < 0 || numero > columna.Tope)
+                return columna.Maximo is decimal m
+                    ? $"Debe estar entre 0 y {m:0.##} (el máximo de la columna)."
+                    : "La calificación debe estar entre 0 y 100.";
 
             valor = Math.Round(numero, 2, MidpointRounding.AwayFromZero);
             return null;
@@ -230,8 +319,8 @@ namespace CISOFTNEW.Servicios
             return null;
         }
 
-        /// <summary>Agrega una columna al final. Regresa un mensaje de error, o null.</summary>
-        public string? AgregarColumna(HojaEvaluacion hoja, string nombre, decimal ponderacion)
+        /// <summary>Agrega una columna al final (maximo null = de 0 a 100). Regresa un mensaje de error, o null.</summary>
+        public string? AgregarColumna(HojaEvaluacion hoja, string nombre, decimal ponderacion, decimal? maximo)
         {
             DataSet? ds = null;
             string? error = Intentar(out ds,
@@ -239,6 +328,7 @@ namespace CISOFTNEW.Servicios
                 P("@GroupId", hoja.GrupoId),
                 P("@ColumnName", nombre.Trim()),
                 Peso(ponderacion),
+                Maximo(maximo),
                 P("@UserId", SesionActual.Usuario?.UserId));
 
             if (error is not null)
@@ -249,26 +339,34 @@ namespace CISOFTNEW.Servicios
                 Id = Convert.ToInt32(ds!.Tables[0].Rows[0]["EvaluationColumnId"]),
                 Nombre = nombre.Trim(),
                 Ponderacion = ponderacion,
+                Maximo = maximo,
                 Orden = hoja.Columnas.Count == 0 ? 1 : hoja.Columnas.Max(c => c.Orden) + 1
             });
 
             return null;
         }
 
-        /// <summary>Cambia nombre y ponderación de una columna. Regresa un mensaje de error, o null.</summary>
-        public string? EditarColumna(ColumnaEvaluacion columna, string nombre, decimal ponderacion)
+        /// <summary>
+        /// Cambia nombre, ponderación y máximo de una columna. El SP no deja poner ni quitar el máximo
+        /// si la columna ya tiene calificaciones, ni bajarlo a menos de lo que ya tiene un alumno.
+        /// Regresa un mensaje de error, o null.
+        /// </summary>
+        public string? EditarColumna(ColumnaEvaluacion columna, string nombre, decimal ponderacion, decimal? maximo)
         {
             string? error = Intentar(
                 P("@Option", "EDITCOL"),
                 P("@EvaluationColumnId", columna.Id),
                 P("@ColumnName", nombre.Trim()),
-                Peso(ponderacion));
+                Peso(ponderacion),
+                Maximo(maximo));
 
             if (error is not null)
                 return error;
 
-            columna.Nombre = nombre.Trim();
+            if (!columna.EsAsistencia)   // la asistencia conserva su nombre (el SP lo ignora)
+                columna.Nombre = nombre.Trim();
             columna.Ponderacion = ponderacion;
+            columna.Maximo = maximo;
             return null;
         }
 
@@ -319,7 +417,105 @@ namespace CISOFTNEW.Servicios
             return null;
         }
 
+        /// <summary>
+        /// Alumnos con inscripción vigente en el grupo, con teléfono, correo y promedio del bimestre.
+        /// Solo lectura: no le aplica la plantilla de evaluación a un grupo que nunca se abrió.
+        /// </summary>
+        public List<AlumnoDelGrupo> AlumnosConPromedio(int grupoId) => LeerReporte(grupoId).Alumnos;
+
+        /// <summary>
+        /// Rubros del grupo y, de cada alumno con inscripción vigente, lo capturado en cada rubro y su
+        /// promedio (para el reporte de calificaciones). Solo lectura, como <see cref="AlumnosConPromedio"/>.
+        /// </summary>
+        public CalificacionesGrupo Calificaciones(int grupoId)
+        {
+            var (hoja, alumnos) = LeerReporte(grupoId);
+            var columnas = hoja.Columnas;   // ya vienen en orden (asistencia primero)
+
+            return new CalificacionesGrupo(
+                columnas,
+                alumnos
+                    .Select(a => new AlumnoCalificado(
+                        a,
+                        columnas.Select(c => hoja.Calificacion(c.Id, a.Id)).ToList()))
+                    .ToList());
+        }
+
+        /// <summary>Lee con la opción REPORT del SP la hoja (columnas y calificaciones) y los alumnos con su promedio.</summary>
+        private static (HojaEvaluacion Hoja, List<AlumnoDelGrupo> Alumnos) LeerReporte(int grupoId)
+        {
+            DataSet ds = EjecutarSP(
+                P("@Option", "REPORT"),
+                P("@GroupId", grupoId));
+
+            var datos = ds.Tables[1].Rows.Cast<DataRow>().ToList();
+
+            // Se arma una hoja para calcular el promedio igual que en la pantalla de Evaluación
+            var hoja = new HojaEvaluacion
+            {
+                GrupoId = grupoId,
+                Columnas = EnOrden(ds.Tables[0].Rows.Cast<DataRow>().Select(LeerColumna))
+            };
+
+            foreach (DataRow r in ds.Tables[2].Rows)
+            {
+                hoja.Calificaciones[(Convert.ToInt32(r["EvaluationColumnId"]), Convert.ToInt32(r["StudentId"]))] =
+                    Convert.ToDecimal(r["Score"]);
+            }
+
+            var alumnos = datos
+                .Select(r =>
+                {
+                    int id = Convert.ToInt32(r["StudentId"]);
+                    var (promedio, completo) = hoja.Promedio(id);
+
+                    // Las partes del nombre llegan cuando ya se ejecutó la versión nueva de NewCisoft_Evaluations.sql
+                    bool partes = r.Table.Columns.Contains("FirstName");
+
+                    return new AlumnoDelGrupo(
+                        id,
+                        UnEspacio(Texto(r, "StudentName")),
+                        Opcional(Texto(r, "PersonalPhone")),
+                        Opcional(Texto(r, "Email")),
+                        r["IsActive"] != DBNull.Value && Convert.ToBoolean(r["IsActive"]),
+                        promedio,
+                        completo)
+                    {
+                        Nombres = partes ? Opcional(UnEspacio($"{Texto(r, "FirstName")} {Texto(r, "SecondName")}")) : null,
+                        Apellidos = partes ? Opcional(UnEspacio($"{Texto(r, "PaternalSurname")} {Texto(r, "MaternalSurname")}")) : null
+                    };
+                })
+                .ToList();
+
+            return (hoja, alumnos);
+        }
+
         // ---------- Auxiliares ----------
+
+        /// <summary>
+        /// La columna de asistencia siempre va primero, antes de todas; las demás en su orden. Las que
+        /// se agregan después quedan al final (<see cref="AgregarColumna"/>).
+        /// </summary>
+        private static List<ColumnaEvaluacion> EnOrden(IEnumerable<ColumnaEvaluacion> columnas) =>
+            columnas.OrderBy(c => c.EsAsistencia ? 0 : 1).ThenBy(c => c.Orden).ToList();
+
+        private static string UnEspacio(string s) => string.Join(" ", s.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        private static ColumnaEvaluacion LeerColumna(DataRow r) => new()
+        {
+            Id = Convert.ToInt32(r["EvaluationColumnId"]),
+            Nombre = Texto(r, "ColumnName"),
+            Ponderacion = Convert.ToDecimal(r["Weight"]),
+            Maximo = r["MaxValue"] is DBNull ? null : Convert.ToDecimal(r["MaxValue"]),
+            Orden = Convert.ToInt32(r["SortOrder"]),
+            // La columna llega cuando ya se ejecutó Sql/AgregarColumnaAsistencia.sql y el SP nuevo
+            EsAsistencia = r.Table.Columns.Contains("IsAttendance")
+                           && r["IsAttendance"] != DBNull.Value
+                           && Convert.ToBoolean(r["IsAttendance"])
+        };
+
+        private static string? Opcional(string texto) =>
+            texto.Length == 0 || texto == "-" ? null : texto;
 
         private static string? Intentar(params SqlParameter[] parametros) =>
             Intentar(out _, parametros);
@@ -342,6 +538,9 @@ namespace CISOFTNEW.Servicios
 
         private static SqlParameter Peso(decimal ponderacion) =>
             new SqlParameter("@Weight", SqlDbType.Decimal) { Precision = 5, Scale = 2, Value = ponderacion };
+
+        private static SqlParameter Maximo(decimal? maximo) =>
+            new SqlParameter("@MaxValue", SqlDbType.Decimal) { Precision = 5, Scale = 2, Value = (object?)maximo ?? DBNull.Value };
 
         // Convierte null de C# en NULL de SQL
         private static SqlParameter P(string nombre, object? valor) =>
