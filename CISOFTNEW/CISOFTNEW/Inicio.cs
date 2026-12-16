@@ -134,6 +134,8 @@ namespace CISOFTNEW
             Task<int?> grupos = Task.Run(
                 ContarGruposActivos);
 
+            Task<int?> deudores = Task.Run(ContarAlumnosConAdeudo);
+
             MostrarValor(
                 lblActiveStudents,
                 await alumnos);
@@ -141,6 +143,22 @@ namespace CISOFTNEW
             MostrarValor(
                 lblGroupsInProgress,
                 await grupos);
+
+            MostrarValor(lblPendingPayments, await deudores);
+        }
+
+        private static int? ContarAlumnosConAdeudo()
+        {
+            try
+            {
+                var servicio = new ServicioAdeudosPendientes();
+                return servicio.ContarAlumnosConAdeudo();
+            }
+            catch
+            {
+                // Si falla la conexión, la tarjeta conserva "—".
+                return null;
+            }
         }
 
         /// <summary>Alumnos que no están dados de baja (filtro "Activo" de la pantalla Alumnos).</summary>
@@ -427,14 +445,41 @@ namespace CISOFTNEW
                 1,
                 0);
 
+            //indicadores.Controls.Add(
+            //    CrearTarjetaIndicador("Pendientes de pago", lblPendingPayments),
+            //    2,
+            //    0);
+            Control tarjetaPendientes = CrearTarjetaIndicador(
+            "Pendientes de pago",
+             lblPendingPayments);
+
+            ConectarClick(tarjetaPendientes, AbrirAdeudosPendientes);
+
             indicadores.Controls.Add(
-                CrearTarjetaIndicador("Pendientes de pago", lblPendingPayments),
+                tarjetaPendientes,
                 2,
                 0);
 
             AjustarSeparacion(indicadores);
 
             return indicadores;
+        }
+
+        private void ConectarClick(Control control, EventHandler evento)
+        {
+            control.Cursor = Cursors.Hand;
+            control.Click += evento;
+
+            foreach (Control hijo in control.Controls)
+                ConectarClick(hijo, evento);
+        }
+
+        private void AbrirAdeudosPendientes(object sender, EventArgs e)
+        {
+            using (var ventana = new FrmAdeudosPendientes())
+            {
+                ventana.ShowDialog(FindForm());
+            }
         }
 
         private Label CrearValorIndicador()
