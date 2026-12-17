@@ -30,8 +30,8 @@ namespace CISOFTNEW
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges35 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges36 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges33 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges34 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges13 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges14 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges15 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -52,18 +52,16 @@ namespace CISOFTNEW
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges30 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges31 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges32 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges33 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges34 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges41 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges42 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges37 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges38 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges39 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges40 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges43 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges44 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges35 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges36 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges37 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges38 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges41 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges42 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             pnlSummary = new Guna2Panel();
             tlpSummary = new TableLayoutPanel();
             lblSumStudentTitle = new Label();
@@ -88,38 +86,35 @@ namespace CISOFTNEW
             pnlPayment = new Guna2Panel();
             tlpPayment = new TableLayoutPanel();
             lblPaymentSection = new Label();
-            lblBalanceAfterPayment = new Label();
-            txtAmount = new Guna2TextBox();
-            txtInvoiceAvailable = new Guna2TextBox();
-            txtInvoiceUsed = new Guna2TextBox();
-            lblInvoiceUsed = new Label();
-            lblInvoiceAvailable = new Label();
-            lblAmount = new Label();
-            txtInvoiceTotal = new Guna2TextBox();
-            lblInvoiceTotal = new Label();
-            txtClientId = new Guna2TextBox();
-            lblClientId = new Label();
             txtDocumentNumber = new Guna2TextBox();
             lblDocumentNumber = new Label();
             lblPayDate = new Label();
             dtpPayDate = new Guna2DateTimePicker();
-            lblPayMethod = new Label();
-            cmbPayMethod = new Guna2ComboBox();
             lblDescription = new Label();
             txtDescription = new Guna2TextBox();
-            lblPaymentHelp = new Label();
             flpPaymentAction = new FlowLayoutPanel();
             btnGuardarPago = new Guna2Button();
             btnLimpiar = new Guna2Button();
+            lblBalanceAfterPayment = new Label();
+            txtClientId = new Guna2TextBox();
+            txtInvoiceTotal = new Guna2TextBox();
+            txtInvoiceUsed = new Guna2TextBox();
+            txtInvoiceAvailable = new Guna2TextBox();
+            txtAmount = new Guna2TextBox();
+            lblAmount = new Label();
+            lblInvoiceAvailable = new Label();
+            lblInvoiceUsed = new Label();
+            lblInvoiceTotal = new Label();
+            lblClientId = new Label();
+            lblPaymentHelp = new Label();
             pnlHistory = new Guna2Panel();
             tlpHistory = new TableLayoutPanel();
-            dgvPayments = new DataGridView();
-            lblHistoryHelp = new Label();
             tlpHistoryHeader = new TableLayoutPanel();
             lblHistorySection = new Label();
             flpHistoryHeaderAction = new FlowLayoutPanel();
-            btnCancelarPago = new Guna2Button();
             btnDetalle = new Guna2Button();
+            pnlHistoryGrid = new Guna2Panel();
+            dgvHistorialPagos = new DataGridView();
             lblBreadcrumb = new Label();
             lblTitle = new Label();
             lblSubtitle = new Label();
@@ -137,9 +132,10 @@ namespace CISOFTNEW
             flpPaymentAction.SuspendLayout();
             pnlHistory.SuspendLayout();
             tlpHistory.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvPayments).BeginInit();
             tlpHistoryHeader.SuspendLayout();
             flpHistoryHeaderAction.SuspendLayout();
+            pnlHistoryGrid.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvHistorialPagos).BeginInit();
             tlpMain.SuspendLayout();
             tlpHeader.SuspendLayout();
             tlpHeaderLabels.SuspendLayout();
@@ -156,17 +152,17 @@ namespace CISOFTNEW
             pnlSummary.Location = new Point(11, 122);
             pnlSummary.Name = "pnlSummary";
             pnlSummary.ShadowDecoration.CustomizableEdges = customizableEdges2;
-            pnlSummary.Size = new Size(1438, 85);
+            pnlSummary.Size = new Size(1438, 72);
             pnlSummary.TabIndex = 0;
             // 
             // tlpSummary
             // 
             tlpSummary.BackColor = Color.Transparent;
             tlpSummary.ColumnCount = 4;
-            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 80.73197F));
-            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 19.26803F));
-            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 222F));
-            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 183F));
+            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 73.67906F));
+            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26.32094F));
+            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250F));
+            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 267F));
             tlpSummary.Controls.Add(lblSumStudentTitle, 0, 0);
             tlpSummary.Controls.Add(lblSumBalanceTitle, 3, 0);
             tlpSummary.Controls.Add(lblSumStudentValue, 0, 1);
@@ -182,7 +178,7 @@ namespace CISOFTNEW
             tlpSummary.RowCount = 2;
             tlpSummary.RowStyles.Add(new RowStyle(SizeType.Percent, 42.35294F));
             tlpSummary.RowStyles.Add(new RowStyle(SizeType.Percent, 57.64706F));
-            tlpSummary.Size = new Size(1438, 85);
+            tlpSummary.Size = new Size(1438, 72);
             tlpSummary.TabIndex = 8;
             // 
             // lblSumStudentTitle
@@ -194,7 +190,7 @@ namespace CISOFTNEW
             lblSumStudentTitle.ForeColor = Color.White;
             lblSumStudentTitle.Location = new Point(8, 5);
             lblSumStudentTitle.Name = "lblSumStudentTitle";
-            lblSumStudentTitle.Size = new Size(819, 31);
+            lblSumStudentTitle.Size = new Size(665, 26);
             lblSumStudentTitle.TabIndex = 0;
             lblSumStudentTitle.Text = "ID ALUMNO / NOMBRE";
             lblSumStudentTitle.Click += lblSumStudentTitle_Click;
@@ -206,9 +202,9 @@ namespace CISOFTNEW
             lblSumBalanceTitle.Dock = DockStyle.Fill;
             lblSumBalanceTitle.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSumBalanceTitle.ForeColor = Color.White;
-            lblSumBalanceTitle.Location = new Point(1252, 5);
+            lblSumBalanceTitle.Location = new Point(1168, 5);
             lblSumBalanceTitle.Name = "lblSumBalanceTitle";
-            lblSumBalanceTitle.Size = new Size(178, 31);
+            lblSumBalanceTitle.Size = new Size(262, 26);
             lblSumBalanceTitle.TabIndex = 6;
             lblSumBalanceTitle.Text = "SALDO PENDIENTE";
             // 
@@ -218,9 +214,9 @@ namespace CISOFTNEW
             lblSumStudentValue.Dock = DockStyle.Fill;
             lblSumStudentValue.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblSumStudentValue.ForeColor = Color.White;
-            lblSumStudentValue.Location = new Point(8, 36);
+            lblSumStudentValue.Location = new Point(8, 31);
             lblSumStudentValue.Name = "lblSumStudentValue";
-            lblSumStudentValue.Size = new Size(819, 44);
+            lblSumStudentValue.Size = new Size(665, 36);
             lblSumStudentValue.TabIndex = 1;
             // 
             // lblSumBalanceValue
@@ -229,11 +225,10 @@ namespace CISOFTNEW
             lblSumBalanceValue.Dock = DockStyle.Fill;
             lblSumBalanceValue.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblSumBalanceValue.ForeColor = Color.White;
-            lblSumBalanceValue.Location = new Point(1252, 36);
+            lblSumBalanceValue.Location = new Point(1168, 31);
             lblSumBalanceValue.Name = "lblSumBalanceValue";
-            lblSumBalanceValue.Size = new Size(178, 44);
+            lblSumBalanceValue.Size = new Size(262, 36);
             lblSumBalanceValue.TabIndex = 7;
-            lblSumBalanceValue.Text = "asdadsadas";
             // 
             // lblSumEnrollmentValue
             // 
@@ -242,11 +237,10 @@ namespace CISOFTNEW
             lblSumEnrollmentValue.Dock = DockStyle.Fill;
             lblSumEnrollmentValue.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
             lblSumEnrollmentValue.ForeColor = Color.White;
-            lblSumEnrollmentValue.Location = new Point(833, 36);
+            lblSumEnrollmentValue.Location = new Point(679, 31);
             lblSumEnrollmentValue.Name = "lblSumEnrollmentValue";
-            lblSumEnrollmentValue.Size = new Size(191, 44);
+            lblSumEnrollmentValue.Size = new Size(233, 36);
             lblSumEnrollmentValue.TabIndex = 3;
-            lblSumEnrollmentValue.Text = "sadasdsada";
             // 
             // lblSumEnrollmentTitle
             // 
@@ -255,9 +249,9 @@ namespace CISOFTNEW
             lblSumEnrollmentTitle.Dock = DockStyle.Fill;
             lblSumEnrollmentTitle.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSumEnrollmentTitle.ForeColor = Color.White;
-            lblSumEnrollmentTitle.Location = new Point(833, 5);
+            lblSumEnrollmentTitle.Location = new Point(679, 5);
             lblSumEnrollmentTitle.Name = "lblSumEnrollmentTitle";
-            lblSumEnrollmentTitle.Size = new Size(191, 31);
+            lblSumEnrollmentTitle.Size = new Size(233, 26);
             lblSumEnrollmentTitle.TabIndex = 2;
             lblSumEnrollmentTitle.Text = "INSCRIPCIÓN";
             // 
@@ -268,9 +262,9 @@ namespace CISOFTNEW
             lblSumGroupTitle.Dock = DockStyle.Fill;
             lblSumGroupTitle.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSumGroupTitle.ForeColor = Color.White;
-            lblSumGroupTitle.Location = new Point(1030, 5);
+            lblSumGroupTitle.Location = new Point(918, 5);
             lblSumGroupTitle.Name = "lblSumGroupTitle";
-            lblSumGroupTitle.Size = new Size(216, 31);
+            lblSumGroupTitle.Size = new Size(244, 26);
             lblSumGroupTitle.TabIndex = 4;
             lblSumGroupTitle.Text = "GRUPO / CICLO";
             // 
@@ -281,11 +275,10 @@ namespace CISOFTNEW
             lblSumGroupValue.Dock = DockStyle.Fill;
             lblSumGroupValue.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblSumGroupValue.ForeColor = Color.White;
-            lblSumGroupValue.Location = new Point(1030, 36);
+            lblSumGroupValue.Location = new Point(918, 31);
             lblSumGroupValue.Name = "lblSumGroupValue";
-            lblSumGroupValue.Size = new Size(216, 44);
+            lblSumGroupValue.Size = new Size(244, 36);
             lblSumGroupValue.TabIndex = 5;
-            lblSumGroupValue.Text = "asdsad";
             // 
             // pnlStudent
             // 
@@ -294,7 +287,7 @@ namespace CISOFTNEW
             pnlStudent.Controls.Add(tlpStudent);
             pnlStudent.CustomizableEdges = customizableEdges11;
             pnlStudent.FillColor = Color.White;
-            pnlStudent.Location = new Point(11, 216);
+            pnlStudent.Location = new Point(11, 200);
             pnlStudent.Name = "pnlStudent";
             pnlStudent.ShadowDecoration.CustomizableEdges = customizableEdges12;
             pnlStudent.Size = new Size(1438, 106);
@@ -322,9 +315,9 @@ namespace CISOFTNEW
             tlpStudent.Name = "tlpStudent";
             tlpStudent.Padding = new Padding(3);
             tlpStudent.RowCount = 3;
-            tlpStudent.RowStyles.Add(new RowStyle(SizeType.Percent, 56.6666679F));
-            tlpStudent.RowStyles.Add(new RowStyle(SizeType.Percent, 43.3333321F));
-            tlpStudent.RowStyles.Add(new RowStyle(SizeType.Absolute, 39F));
+            tlpStudent.RowStyles.Add(new RowStyle(SizeType.Percent, 54.6875F));
+            tlpStudent.RowStyles.Add(new RowStyle(SizeType.Percent, 45.3125F));
+            tlpStudent.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             tlpStudent.Size = new Size(1438, 106);
             tlpStudent.TabIndex = 7;
             // 
@@ -337,12 +330,13 @@ namespace CISOFTNEW
             btnBuscarAlumno.FillColor = Color.FromArgb(25, 64, 116);
             btnBuscarAlumno.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnBuscarAlumno.ForeColor = Color.White;
-            btnBuscarAlumno.Location = new Point(1134, 66);
+            btnBuscarAlumno.Location = new Point(1134, 63);
             btnBuscarAlumno.Name = "btnBuscarAlumno";
             btnBuscarAlumno.ShadowDecoration.CustomizableEdges = customizableEdges4;
-            btnBuscarAlumno.Size = new Size(298, 34);
+            btnBuscarAlumno.Size = new Size(298, 37);
             btnBuscarAlumno.TabIndex = 4;
-            btnBuscarAlumno.Text = "Buscar alumno";
+            btnBuscarAlumno.Text = "Buscar inscripción";
+            btnBuscarAlumno.Click += btnBuscarAlumno_Click;
             // 
             // lblStudentName
             // 
@@ -350,7 +344,7 @@ namespace CISOFTNEW
             lblStudentName.Dock = DockStyle.Fill;
             lblStudentName.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
             lblStudentName.ForeColor = Color.FromArgb(25, 64, 116);
-            lblStudentName.Location = new Point(300, 37);
+            lblStudentName.Location = new Point(300, 34);
             lblStudentName.Name = "lblStudentName";
             lblStudentName.Size = new Size(455, 26);
             lblStudentName.TabIndex = 4;
@@ -365,13 +359,13 @@ namespace CISOFTNEW
             txtStudentId.Dock = DockStyle.Fill;
             txtStudentId.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtStudentId.ForeColor = Color.FromArgb(116, 145, 174);
-            txtStudentId.Location = new Point(6, 66);
+            txtStudentId.Location = new Point(6, 63);
             txtStudentId.Name = "txtStudentId";
             txtStudentId.PlaceholderForeColor = Color.FromArgb(116, 145, 174);
             txtStudentId.PlaceholderText = "Escriba el Id del alumno...";
             txtStudentId.SelectedText = "";
             txtStudentId.ShadowDecoration.CustomizableEdges = customizableEdges6;
-            txtStudentId.Size = new Size(288, 34);
+            txtStudentId.Size = new Size(288, 37);
             txtStudentId.TabIndex = 3;
             txtStudentId.KeyPress += txtStudentId_KeyPress;
             // 
@@ -381,11 +375,11 @@ namespace CISOFTNEW
             lblInscription.Dock = DockStyle.Fill;
             lblInscription.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
             lblInscription.ForeColor = Color.FromArgb(25, 64, 116);
-            lblInscription.Location = new Point(761, 37);
+            lblInscription.Location = new Point(761, 34);
             lblInscription.Name = "lblInscription";
             lblInscription.Size = new Size(367, 26);
             lblInscription.TabIndex = 6;
-            lblInscription.Text = "Inscripción";
+            lblInscription.Text = "Inscripción pendiente de pago";
             // 
             // txtStudentName
             // 
@@ -394,17 +388,15 @@ namespace CISOFTNEW
             txtStudentName.CustomizableEdges = customizableEdges7;
             txtStudentName.DefaultText = "";
             txtStudentName.Dock = DockStyle.Fill;
-            txtStudentName.Enabled = false;
             txtStudentName.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtStudentName.ForeColor = Color.FromArgb(116, 145, 174);
-            txtStudentName.Location = new Point(300, 66);
+            txtStudentName.Location = new Point(300, 63);
             txtStudentName.Name = "txtStudentName";
             txtStudentName.PlaceholderForeColor = Color.FromArgb(116, 145, 174);
             txtStudentName.PlaceholderText = "Escriba el nombre del alumno...";
-            txtStudentName.ReadOnly = true;
             txtStudentName.SelectedText = "";
             txtStudentName.ShadowDecoration.CustomizableEdges = customizableEdges8;
-            txtStudentName.Size = new Size(455, 34);
+            txtStudentName.Size = new Size(455, 37);
             txtStudentName.TabIndex = 5;
             txtStudentName.TextChanged += txtStudentName_TextChanged;
             // 
@@ -419,13 +411,14 @@ namespace CISOFTNEW
             cmbInscription.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbInscription.FocusedColor = Color.Empty;
             cmbInscription.Font = new Font("Segoe UI", 9F);
-            cmbInscription.ForeColor = Color.FromArgb(19, 49, 62);
+            cmbInscription.ForeColor = Color.FromArgb(116, 145, 174);
             cmbInscription.ItemHeight = 30;
-            cmbInscription.Location = new Point(761, 66);
+            cmbInscription.Location = new Point(761, 63);
             cmbInscription.Name = "cmbInscription";
             cmbInscription.ShadowDecoration.CustomizableEdges = customizableEdges10;
             cmbInscription.Size = new Size(367, 36);
             cmbInscription.TabIndex = 3;
+            cmbInscription.SelectedIndexChanged += cmbInscription_SelectedIndexChanged;
             // 
             // lblStudentId
             // 
@@ -433,7 +426,7 @@ namespace CISOFTNEW
             lblStudentId.Dock = DockStyle.Fill;
             lblStudentId.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
             lblStudentId.ForeColor = Color.FromArgb(25, 64, 116);
-            lblStudentId.Location = new Point(6, 37);
+            lblStudentId.Location = new Point(6, 34);
             lblStudentId.Name = "lblStudentId";
             lblStudentId.Size = new Size(288, 26);
             lblStudentId.TabIndex = 2;
@@ -448,7 +441,7 @@ namespace CISOFTNEW
             lblStudentSection.ForeColor = Color.FromArgb(19, 64, 116);
             lblStudentSection.Location = new Point(6, 3);
             lblStudentSection.Name = "lblStudentSection";
-            lblStudentSection.Size = new Size(288, 34);
+            lblStudentSection.Size = new Size(288, 31);
             lblStudentSection.TabIndex = 0;
             lblStudentSection.Text = "Alumno e inscripción";
             // 
@@ -462,63 +455,64 @@ namespace CISOFTNEW
             lblStudentHelp.ForeColor = Color.FromArgb(116, 145, 174);
             lblStudentHelp.Location = new Point(761, 3);
             lblStudentHelp.Name = "lblStudentHelp";
-            lblStudentHelp.Size = new Size(671, 34);
+            lblStudentHelp.Size = new Size(671, 31);
             lblStudentHelp.TabIndex = 1;
             lblStudentHelp.Text = "Busca al alumno y selecciona a qué inscripción se aplicará el pago";
-            lblStudentHelp.TextAlign = ContentAlignment.TopRight;
             // 
             // pnlPayment
             // 
             pnlPayment.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlPayment.BorderRadius = 14;
             pnlPayment.Controls.Add(tlpPayment);
-            pnlPayment.CustomizableEdges = customizableEdges35;
+            pnlPayment.CustomizableEdges = customizableEdges33;
             pnlPayment.FillColor = Color.White;
-            pnlPayment.Location = new Point(11, 328);
+            pnlPayment.Location = new Point(11, 320);
             pnlPayment.Name = "pnlPayment";
-            pnlPayment.ShadowDecoration.CustomizableEdges = customizableEdges36;
+            pnlPayment.ShadowDecoration.CustomizableEdges = customizableEdges34;
             pnlPayment.Size = new Size(1438, 180);
             pnlPayment.TabIndex = 2;
             // 
             // tlpPayment
             // 
             tlpPayment.BackColor = Color.Transparent;
-            tlpPayment.ColumnCount = 6;
-            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 12.4301672F));
-            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15.2932959F));
-            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 27.93296F));
-            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15.7821226F));
-            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 11.4525137F));
-            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
+            tlpPayment.ColumnCount = 10;
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpPayment.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
             tlpPayment.Controls.Add(lblPaymentSection, 0, 0);
-            tlpPayment.Controls.Add(lblBalanceAfterPayment, 3, 3);
-            tlpPayment.Controls.Add(txtAmount, 5, 2);
-            tlpPayment.Controls.Add(txtInvoiceAvailable, 4, 2);
-            tlpPayment.Controls.Add(txtInvoiceUsed, 3, 2);
-            tlpPayment.Controls.Add(lblInvoiceUsed, 3, 1);
-            tlpPayment.Controls.Add(lblInvoiceAvailable, 4, 1);
-            tlpPayment.Controls.Add(lblAmount, 5, 1);
-            tlpPayment.Controls.Add(txtInvoiceTotal, 2, 2);
-            tlpPayment.Controls.Add(lblInvoiceTotal, 2, 1);
-            tlpPayment.Controls.Add(txtClientId, 1, 2);
-            tlpPayment.Controls.Add(lblClientId, 1, 1);
             tlpPayment.Controls.Add(txtDocumentNumber, 0, 2);
             tlpPayment.Controls.Add(lblDocumentNumber, 0, 1);
             tlpPayment.Controls.Add(lblPayDate, 0, 3);
             tlpPayment.Controls.Add(dtpPayDate, 0, 4);
-            tlpPayment.Controls.Add(lblPayMethod, 1, 3);
-            tlpPayment.Controls.Add(cmbPayMethod, 1, 4);
-            tlpPayment.Controls.Add(lblDescription, 2, 3);
-            tlpPayment.Controls.Add(txtDescription, 2, 4);
-            tlpPayment.Controls.Add(lblPaymentHelp, 5, 0);
-            tlpPayment.Controls.Add(flpPaymentAction, 4, 3);
+            tlpPayment.Controls.Add(lblDescription, 1, 3);
+            tlpPayment.Controls.Add(txtDescription, 1, 4);
+            tlpPayment.Controls.Add(flpPaymentAction, 7, 4);
+            tlpPayment.Controls.Add(lblBalanceAfterPayment, 5, 4);
+            tlpPayment.Controls.Add(txtClientId, 2, 2);
+            tlpPayment.Controls.Add(txtInvoiceTotal, 5, 2);
+            tlpPayment.Controls.Add(txtInvoiceUsed, 6, 2);
+            tlpPayment.Controls.Add(txtInvoiceAvailable, 7, 2);
+            tlpPayment.Controls.Add(txtAmount, 8, 2);
+            tlpPayment.Controls.Add(lblAmount, 8, 1);
+            tlpPayment.Controls.Add(lblInvoiceAvailable, 7, 1);
+            tlpPayment.Controls.Add(lblInvoiceUsed, 6, 1);
+            tlpPayment.Controls.Add(lblInvoiceTotal, 5, 1);
+            tlpPayment.Controls.Add(lblClientId, 2, 1);
+            tlpPayment.Controls.Add(lblPaymentHelp, 8, 0);
             tlpPayment.Dock = DockStyle.Fill;
             tlpPayment.Location = new Point(0, 0);
             tlpPayment.Name = "tlpPayment";
             tlpPayment.Padding = new Padding(3);
             tlpPayment.RowCount = 5;
-            tlpPayment.RowStyles.Add(new RowStyle(SizeType.Percent, 61.81818F));
-            tlpPayment.RowStyles.Add(new RowStyle(SizeType.Percent, 38.18182F));
+            tlpPayment.RowStyles.Add(new RowStyle(SizeType.Percent, 65.71429F));
+            tlpPayment.RowStyles.Add(new RowStyle(SizeType.Percent, 34.2857132F));
             tlpPayment.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             tlpPayment.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
             tlpPayment.RowStyles.Add(new RowStyle(SizeType.Absolute, 39F));
@@ -529,180 +523,22 @@ namespace CISOFTNEW
             // 
             lblPaymentSection.AutoSize = true;
             lblPaymentSection.BackColor = Color.White;
+            tlpPayment.SetColumnSpan(lblPaymentSection, 2);
+            lblPaymentSection.Dock = DockStyle.Fill;
             lblPaymentSection.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPaymentSection.ForeColor = Color.FromArgb(19, 64, 116);
             lblPaymentSection.Location = new Point(6, 3);
             lblPaymentSection.Name = "lblPaymentSection";
-            lblPaymentSection.Size = new Size(156, 30);
+            lblPaymentSection.Size = new Size(280, 46);
             lblPaymentSection.TabIndex = 0;
             lblPaymentSection.Text = "Registrar pago";
-            // 
-            // lblBalanceAfterPayment
-            // 
-            lblBalanceAfterPayment.BackColor = Color.White;
-            lblBalanceAfterPayment.Dock = DockStyle.Fill;
-            lblBalanceAfterPayment.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            lblBalanceAfterPayment.ForeColor = Color.FromArgb(116, 145, 174);
-            lblBalanceAfterPayment.Location = new Point(803, 111);
-            lblBalanceAfterPayment.Name = "lblBalanceAfterPayment";
-            tlpPayment.SetRowSpan(lblBalanceAfterPayment, 2);
-            lblBalanceAfterPayment.Size = new Size(220, 66);
-            lblBalanceAfterPayment.TabIndex = 20;
-            lblBalanceAfterPayment.Text = "Saldo pendiente después del pago:";
-            lblBalanceAfterPayment.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // txtAmount
-            // 
-            txtAmount.BackColor = Color.White;
-            txtAmount.BorderRadius = 12;
-            txtAmount.CustomizableEdges = customizableEdges13;
-            txtAmount.DefaultText = "";
-            txtAmount.Dock = DockStyle.Fill;
-            txtAmount.Font = new Font("Segoe UI", 9F);
-            txtAmount.Location = new Point(1193, 76);
-            txtAmount.Name = "txtAmount";
-            txtAmount.PlaceholderText = "";
-            txtAmount.SelectedText = "";
-            txtAmount.ShadowDecoration.CustomizableEdges = customizableEdges14;
-            txtAmount.Size = new Size(239, 32);
-            txtAmount.TabIndex = 14;
-            txtAmount.TextAlign = HorizontalAlignment.Right;
-            // 
-            // txtInvoiceAvailable
-            // 
-            txtInvoiceAvailable.BackColor = Color.White;
-            txtInvoiceAvailable.BorderRadius = 12;
-            txtInvoiceAvailable.CustomizableEdges = customizableEdges15;
-            txtInvoiceAvailable.DefaultText = "";
-            txtInvoiceAvailable.Dock = DockStyle.Fill;
-            txtInvoiceAvailable.Enabled = false;
-            txtInvoiceAvailable.Font = new Font("Segoe UI", 9F);
-            txtInvoiceAvailable.Location = new Point(1029, 76);
-            txtInvoiceAvailable.Name = "txtInvoiceAvailable";
-            txtInvoiceAvailable.PlaceholderText = "";
-            txtInvoiceAvailable.ReadOnly = true;
-            txtInvoiceAvailable.SelectedText = "";
-            txtInvoiceAvailable.ShadowDecoration.CustomizableEdges = customizableEdges16;
-            txtInvoiceAvailable.Size = new Size(158, 32);
-            txtInvoiceAvailable.TabIndex = 12;
-            txtInvoiceAvailable.TextAlign = HorizontalAlignment.Right;
-            // 
-            // txtInvoiceUsed
-            // 
-            txtInvoiceUsed.BackColor = Color.White;
-            txtInvoiceUsed.BorderRadius = 12;
-            txtInvoiceUsed.CustomizableEdges = customizableEdges17;
-            txtInvoiceUsed.DefaultText = "";
-            txtInvoiceUsed.Dock = DockStyle.Fill;
-            txtInvoiceUsed.Enabled = false;
-            txtInvoiceUsed.Font = new Font("Segoe UI", 9F);
-            txtInvoiceUsed.Location = new Point(803, 76);
-            txtInvoiceUsed.Name = "txtInvoiceUsed";
-            txtInvoiceUsed.PlaceholderText = "";
-            txtInvoiceUsed.ReadOnly = true;
-            txtInvoiceUsed.SelectedText = "";
-            txtInvoiceUsed.ShadowDecoration.CustomizableEdges = customizableEdges18;
-            txtInvoiceUsed.Size = new Size(220, 32);
-            txtInvoiceUsed.TabIndex = 10;
-            txtInvoiceUsed.TextAlign = HorizontalAlignment.Right;
-            // 
-            // lblInvoiceUsed
-            // 
-            lblInvoiceUsed.BackColor = Color.Transparent;
-            lblInvoiceUsed.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
-            lblInvoiceUsed.ForeColor = Color.FromArgb(25, 64, 116);
-            lblInvoiceUsed.Location = new Point(803, 46);
-            lblInvoiceUsed.Name = "lblInvoiceUsed";
-            lblInvoiceUsed.Size = new Size(100, 23);
-            lblInvoiceUsed.TabIndex = 9;
-            lblInvoiceUsed.Text = "Utilizado";
-            // 
-            // lblInvoiceAvailable
-            // 
-            lblInvoiceAvailable.BackColor = Color.Transparent;
-            lblInvoiceAvailable.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
-            lblInvoiceAvailable.ForeColor = Color.FromArgb(25, 64, 116);
-            lblInvoiceAvailable.Location = new Point(1029, 46);
-            lblInvoiceAvailable.Name = "lblInvoiceAvailable";
-            lblInvoiceAvailable.Size = new Size(100, 23);
-            lblInvoiceAvailable.TabIndex = 11;
-            lblInvoiceAvailable.Text = "Disponible";
-            // 
-            // lblAmount
-            // 
-            lblAmount.BackColor = Color.Transparent;
-            lblAmount.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
-            lblAmount.ForeColor = Color.FromArgb(25, 64, 116);
-            lblAmount.Location = new Point(1193, 46);
-            lblAmount.Name = "lblAmount";
-            lblAmount.Size = new Size(113, 23);
-            lblAmount.TabIndex = 13;
-            lblAmount.Text = "Importe a aplicar";
-            // 
-            // txtInvoiceTotal
-            // 
-            txtInvoiceTotal.BackColor = Color.White;
-            txtInvoiceTotal.BorderRadius = 12;
-            txtInvoiceTotal.CustomizableEdges = customizableEdges19;
-            txtInvoiceTotal.DefaultText = "";
-            txtInvoiceTotal.Dock = DockStyle.Fill;
-            txtInvoiceTotal.Enabled = false;
-            txtInvoiceTotal.Font = new Font("Segoe UI", 9F);
-            txtInvoiceTotal.Location = new Point(403, 76);
-            txtInvoiceTotal.Name = "txtInvoiceTotal";
-            txtInvoiceTotal.PlaceholderText = "";
-            txtInvoiceTotal.ReadOnly = true;
-            txtInvoiceTotal.SelectedText = "";
-            txtInvoiceTotal.ShadowDecoration.CustomizableEdges = customizableEdges20;
-            txtInvoiceTotal.Size = new Size(394, 32);
-            txtInvoiceTotal.TabIndex = 8;
-            txtInvoiceTotal.TextAlign = HorizontalAlignment.Right;
-            // 
-            // lblInvoiceTotal
-            // 
-            lblInvoiceTotal.BackColor = Color.Transparent;
-            lblInvoiceTotal.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
-            lblInvoiceTotal.ForeColor = Color.FromArgb(25, 64, 116);
-            lblInvoiceTotal.Location = new Point(403, 46);
-            lblInvoiceTotal.Name = "lblInvoiceTotal";
-            lblInvoiceTotal.Size = new Size(100, 23);
-            lblInvoiceTotal.TabIndex = 7;
-            lblInvoiceTotal.Text = "Saldo Original";
-            // 
-            // txtClientId
-            // 
-            txtClientId.BackColor = Color.White;
-            txtClientId.BorderRadius = 12;
-            txtClientId.CustomizableEdges = customizableEdges21;
-            txtClientId.DefaultText = "";
-            txtClientId.Dock = DockStyle.Fill;
-            txtClientId.Enabled = false;
-            txtClientId.Font = new Font("Segoe UI", 9F);
-            txtClientId.Location = new Point(184, 76);
-            txtClientId.Name = "txtClientId";
-            txtClientId.PlaceholderText = "";
-            txtClientId.ReadOnly = true;
-            txtClientId.SelectedText = "";
-            txtClientId.ShadowDecoration.CustomizableEdges = customizableEdges22;
-            txtClientId.Size = new Size(213, 32);
-            txtClientId.TabIndex = 6;
-            // 
-            // lblClientId
-            // 
-            lblClientId.BackColor = Color.Transparent;
-            lblClientId.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
-            lblClientId.ForeColor = Color.FromArgb(25, 64, 116);
-            lblClientId.Location = new Point(184, 46);
-            lblClientId.Name = "lblClientId";
-            lblClientId.Size = new Size(100, 23);
-            lblClientId.TabIndex = 5;
-            lblClientId.Text = "Cliente STGPlus";
             // 
             // txtDocumentNumber
             // 
             txtDocumentNumber.BackColor = Color.White;
             txtDocumentNumber.BorderRadius = 12;
-            txtDocumentNumber.CustomizableEdges = customizableEdges23;
+            tlpPayment.SetColumnSpan(txtDocumentNumber, 2);
+            txtDocumentNumber.CustomizableEdges = customizableEdges13;
             txtDocumentNumber.DefaultText = "";
             txtDocumentNumber.Dock = DockStyle.Fill;
             txtDocumentNumber.Font = new Font("Segoe UI", 9F);
@@ -710,38 +546,45 @@ namespace CISOFTNEW
             txtDocumentNumber.Name = "txtDocumentNumber";
             txtDocumentNumber.PlaceholderText = "";
             txtDocumentNumber.SelectedText = "";
-            txtDocumentNumber.ShadowDecoration.CustomizableEdges = customizableEdges24;
-            txtDocumentNumber.Size = new Size(172, 32);
+            txtDocumentNumber.ShadowDecoration.CustomizableEdges = customizableEdges14;
+            txtDocumentNumber.Size = new Size(280, 32);
             txtDocumentNumber.TabIndex = 3;
+            txtDocumentNumber.TextAlign = HorizontalAlignment.Center;
+            txtDocumentNumber.KeyPress += txtDocumentNumber_KeyPress;
             // 
             // lblDocumentNumber
             // 
             lblDocumentNumber.BackColor = Color.Transparent;
+            tlpPayment.SetColumnSpan(lblDocumentNumber, 2);
             lblDocumentNumber.Dock = DockStyle.Fill;
             lblDocumentNumber.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
             lblDocumentNumber.ForeColor = Color.FromArgb(25, 64, 116);
-            lblDocumentNumber.Location = new Point(6, 46);
+            lblDocumentNumber.Location = new Point(6, 49);
             lblDocumentNumber.Name = "lblDocumentNumber";
-            lblDocumentNumber.Size = new Size(172, 27);
+            lblDocumentNumber.Size = new Size(280, 24);
             lblDocumentNumber.TabIndex = 2;
             lblDocumentNumber.Text = "Factura STGPlus";
+            lblDocumentNumber.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblPayDate
             // 
             lblPayDate.BackColor = Color.Transparent;
+            lblPayDate.Dock = DockStyle.Fill;
             lblPayDate.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
             lblPayDate.ForeColor = Color.FromArgb(25, 64, 116);
             lblPayDate.Location = new Point(6, 111);
             lblPayDate.Name = "lblPayDate";
-            lblPayDate.Size = new Size(100, 23);
+            lblPayDate.Size = new Size(137, 26);
             lblPayDate.TabIndex = 15;
             lblPayDate.Text = "Fecha del pago";
+            lblPayDate.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // dtpPayDate
             // 
             dtpPayDate.BorderRadius = 9;
             dtpPayDate.Checked = true;
-            dtpPayDate.CustomizableEdges = customizableEdges25;
+            dtpPayDate.CustomizableEdges = customizableEdges15;
+            dtpPayDate.Dock = DockStyle.Fill;
             dtpPayDate.FillColor = Color.FromArgb(238, 244, 237);
             dtpPayDate.Font = new Font("Segoe UI", 9F);
             dtpPayDate.ForeColor = Color.FromArgb(19, 49, 62);
@@ -750,133 +593,285 @@ namespace CISOFTNEW
             dtpPayDate.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
             dtpPayDate.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
             dtpPayDate.Name = "dtpPayDate";
-            dtpPayDate.ShadowDecoration.CustomizableEdges = customizableEdges26;
-            dtpPayDate.Size = new Size(156, 34);
+            dtpPayDate.ShadowDecoration.CustomizableEdges = customizableEdges16;
+            dtpPayDate.Size = new Size(137, 34);
             dtpPayDate.TabIndex = 16;
+            dtpPayDate.TextAlign = HorizontalAlignment.Center;
             dtpPayDate.Value = new DateTime(2026, 12, 10, 0, 0, 0, 0);
-            // 
-            // lblPayMethod
-            // 
-            lblPayMethod.BackColor = Color.Transparent;
-            lblPayMethod.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
-            lblPayMethod.ForeColor = Color.FromArgb(25, 64, 116);
-            lblPayMethod.Location = new Point(184, 111);
-            lblPayMethod.Name = "lblPayMethod";
-            lblPayMethod.Size = new Size(126, 23);
-            lblPayMethod.TabIndex = 17;
-            lblPayMethod.Text = "Forma de pago";
-            // 
-            // cmbPayMethod
-            // 
-            cmbPayMethod.BackColor = Color.Transparent;
-            cmbPayMethod.BorderColor = Color.FromArgb(141, 169, 196);
-            cmbPayMethod.BorderRadius = 10;
-            cmbPayMethod.CustomizableEdges = customizableEdges27;
-            cmbPayMethod.DrawMode = DrawMode.OwnerDrawFixed;
-            cmbPayMethod.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbPayMethod.FocusedColor = Color.Empty;
-            cmbPayMethod.Font = new Font("Segoe UI", 9F);
-            cmbPayMethod.ForeColor = Color.FromArgb(19, 49, 62);
-            cmbPayMethod.ItemHeight = 30;
-            cmbPayMethod.Items.AddRange(new object[] { "Seleccione forma de pago", "Efectivo", "Tarjeta", "Transferencia", "Otro" });
-            cmbPayMethod.Location = new Point(184, 140);
-            cmbPayMethod.Name = "cmbPayMethod";
-            cmbPayMethod.ShadowDecoration.CustomizableEdges = customizableEdges28;
-            cmbPayMethod.Size = new Size(213, 36);
-            cmbPayMethod.TabIndex = 11;
             // 
             // lblDescription
             // 
             lblDescription.BackColor = Color.Transparent;
+            lblDescription.Dock = DockStyle.Fill;
             lblDescription.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
             lblDescription.ForeColor = Color.FromArgb(25, 64, 116);
-            lblDescription.Location = new Point(403, 111);
+            lblDescription.Location = new Point(149, 111);
             lblDescription.Name = "lblDescription";
-            lblDescription.Size = new Size(100, 23);
+            lblDescription.Size = new Size(137, 26);
             lblDescription.TabIndex = 18;
             lblDescription.Text = "Observaciones";
+            lblDescription.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // txtDescription
             // 
             txtDescription.BackColor = Color.White;
             txtDescription.BorderRadius = 12;
-            txtDescription.CustomizableEdges = customizableEdges29;
+            tlpPayment.SetColumnSpan(txtDescription, 4);
+            txtDescription.CustomizableEdges = customizableEdges17;
             txtDescription.DefaultText = "";
+            txtDescription.Dock = DockStyle.Fill;
             txtDescription.Font = new Font("Segoe UI", 9F);
-            txtDescription.Location = new Point(403, 140);
+            txtDescription.Location = new Point(149, 140);
             txtDescription.Name = "txtDescription";
             txtDescription.PlaceholderText = "";
             txtDescription.SelectedText = "";
-            txtDescription.ShadowDecoration.CustomizableEdges = customizableEdges30;
-            txtDescription.Size = new Size(394, 34);
+            txtDescription.ShadowDecoration.CustomizableEdges = customizableEdges18;
+            txtDescription.Size = new Size(566, 34);
             txtDescription.TabIndex = 19;
-            // 
-            // lblPaymentHelp
-            // 
-            lblPaymentHelp.AutoSize = true;
-            lblPaymentHelp.BackColor = Color.White;
-            lblPaymentHelp.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblPaymentHelp.ForeColor = Color.FromArgb(116, 145, 174);
-            lblPaymentHelp.Location = new Point(1193, 3);
-            lblPaymentHelp.Name = "lblPaymentHelp";
-            lblPaymentHelp.Size = new Size(231, 20);
-            lblPaymentHelp.TabIndex = 7;
-            lblPaymentHelp.Text = "Factura, importe y forma de pago";
+            txtDescription.TextAlign = HorizontalAlignment.Center;
             // 
             // flpPaymentAction
             // 
-            tlpPayment.SetColumnSpan(flpPaymentAction, 2);
+            tlpPayment.SetColumnSpan(flpPaymentAction, 3);
             flpPaymentAction.Controls.Add(btnGuardarPago);
             flpPaymentAction.Controls.Add(btnLimpiar);
             flpPaymentAction.Dock = DockStyle.Fill;
             flpPaymentAction.FlowDirection = FlowDirection.RightToLeft;
-            flpPaymentAction.Location = new Point(1029, 114);
+            flpPaymentAction.Location = new Point(1007, 140);
             flpPaymentAction.Name = "flpPaymentAction";
-            tlpPayment.SetRowSpan(flpPaymentAction, 2);
-            flpPaymentAction.Size = new Size(403, 60);
+            flpPaymentAction.Size = new Size(425, 34);
             flpPaymentAction.TabIndex = 22;
             // 
             // btnGuardarPago
             // 
             btnGuardarPago.BackColor = Color.White;
             btnGuardarPago.BorderRadius = 10;
-            btnGuardarPago.CustomizableEdges = customizableEdges31;
+            btnGuardarPago.CustomizableEdges = customizableEdges19;
             btnGuardarPago.FillColor = Color.FromArgb(25, 64, 116);
-            btnGuardarPago.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            btnGuardarPago.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnGuardarPago.ForeColor = Color.White;
-            btnGuardarPago.Location = new Point(264, 3);
+            btnGuardarPago.Location = new Point(273, 3);
             btnGuardarPago.Name = "btnGuardarPago";
-            btnGuardarPago.ShadowDecoration.CustomizableEdges = customizableEdges32;
-            btnGuardarPago.Size = new Size(136, 34);
+            btnGuardarPago.ShadowDecoration.CustomizableEdges = customizableEdges20;
+            btnGuardarPago.Size = new Size(149, 31);
             btnGuardarPago.TabIndex = 14;
             btnGuardarPago.Text = "Guardar pago";
+            btnGuardarPago.Click += btnGuardarPago_Click;
             // 
             // btnLimpiar
             // 
             btnLimpiar.BackColor = Color.White;
             btnLimpiar.BorderRadius = 10;
-            btnLimpiar.CustomizableEdges = customizableEdges33;
+            btnLimpiar.CustomizableEdges = customizableEdges21;
             btnLimpiar.FillColor = Color.FromArgb(232, 241, 249);
-            btnLimpiar.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            btnLimpiar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnLimpiar.ForeColor = Color.FromArgb(19, 64, 116);
-            btnLimpiar.Location = new Point(100, 3);
+            btnLimpiar.Location = new Point(109, 3);
             btnLimpiar.Name = "btnLimpiar";
-            btnLimpiar.ShadowDecoration.CustomizableEdges = customizableEdges34;
-            btnLimpiar.Size = new Size(158, 34);
+            btnLimpiar.ShadowDecoration.CustomizableEdges = customizableEdges22;
+            btnLimpiar.Size = new Size(158, 31);
             btnLimpiar.TabIndex = 21;
             btnLimpiar.Text = "Limpiar";
             btnLimpiar.Click += btnLimpiar_Click;
+            // 
+            // lblBalanceAfterPayment
+            // 
+            lblBalanceAfterPayment.BackColor = Color.White;
+            tlpPayment.SetColumnSpan(lblBalanceAfterPayment, 2);
+            lblBalanceAfterPayment.Dock = DockStyle.Fill;
+            lblBalanceAfterPayment.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            lblBalanceAfterPayment.ForeColor = Color.FromArgb(116, 145, 174);
+            lblBalanceAfterPayment.Location = new Point(721, 137);
+            lblBalanceAfterPayment.Name = "lblBalanceAfterPayment";
+            lblBalanceAfterPayment.Size = new Size(280, 40);
+            lblBalanceAfterPayment.TabIndex = 20;
+            lblBalanceAfterPayment.Text = "Saldo después del pago:";
+            lblBalanceAfterPayment.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // txtClientId
+            // 
+            txtClientId.BackColor = Color.White;
+            txtClientId.BorderRadius = 12;
+            tlpPayment.SetColumnSpan(txtClientId, 2);
+            txtClientId.CustomizableEdges = customizableEdges23;
+            txtClientId.DefaultText = "";
+            txtClientId.Dock = DockStyle.Fill;
+            txtClientId.Enabled = false;
+            txtClientId.Font = new Font("Segoe UI", 9F);
+            txtClientId.Location = new Point(292, 76);
+            txtClientId.Name = "txtClientId";
+            txtClientId.PlaceholderText = "";
+            txtClientId.ReadOnly = true;
+            txtClientId.SelectedText = "";
+            txtClientId.ShadowDecoration.CustomizableEdges = customizableEdges24;
+            txtClientId.Size = new Size(280, 32);
+            txtClientId.TabIndex = 6;
+            txtClientId.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtInvoiceTotal
+            // 
+            txtInvoiceTotal.BackColor = Color.White;
+            txtInvoiceTotal.BorderRadius = 12;
+            txtInvoiceTotal.CustomizableEdges = customizableEdges25;
+            txtInvoiceTotal.DefaultText = "";
+            txtInvoiceTotal.Dock = DockStyle.Fill;
+            txtInvoiceTotal.Enabled = false;
+            txtInvoiceTotal.Font = new Font("Segoe UI", 9F);
+            txtInvoiceTotal.Location = new Point(721, 76);
+            txtInvoiceTotal.Name = "txtInvoiceTotal";
+            txtInvoiceTotal.PlaceholderText = "";
+            txtInvoiceTotal.ReadOnly = true;
+            txtInvoiceTotal.SelectedText = "";
+            txtInvoiceTotal.ShadowDecoration.CustomizableEdges = customizableEdges26;
+            txtInvoiceTotal.Size = new Size(137, 32);
+            txtInvoiceTotal.TabIndex = 8;
+            txtInvoiceTotal.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtInvoiceUsed
+            // 
+            txtInvoiceUsed.BackColor = Color.White;
+            txtInvoiceUsed.BorderRadius = 12;
+            txtInvoiceUsed.CustomizableEdges = customizableEdges27;
+            txtInvoiceUsed.DefaultText = "";
+            txtInvoiceUsed.Dock = DockStyle.Fill;
+            txtInvoiceUsed.Enabled = false;
+            txtInvoiceUsed.Font = new Font("Segoe UI", 9F);
+            txtInvoiceUsed.Location = new Point(864, 76);
+            txtInvoiceUsed.Name = "txtInvoiceUsed";
+            txtInvoiceUsed.PlaceholderText = "";
+            txtInvoiceUsed.ReadOnly = true;
+            txtInvoiceUsed.SelectedText = "";
+            txtInvoiceUsed.ShadowDecoration.CustomizableEdges = customizableEdges28;
+            txtInvoiceUsed.Size = new Size(137, 32);
+            txtInvoiceUsed.TabIndex = 10;
+            txtInvoiceUsed.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtInvoiceAvailable
+            // 
+            txtInvoiceAvailable.BackColor = Color.White;
+            txtInvoiceAvailable.BorderRadius = 12;
+            txtInvoiceAvailable.CustomizableEdges = customizableEdges29;
+            txtInvoiceAvailable.DefaultText = "";
+            txtInvoiceAvailable.Dock = DockStyle.Fill;
+            txtInvoiceAvailable.Enabled = false;
+            txtInvoiceAvailable.Font = new Font("Segoe UI", 9F);
+            txtInvoiceAvailable.Location = new Point(1007, 76);
+            txtInvoiceAvailable.Name = "txtInvoiceAvailable";
+            txtInvoiceAvailable.PlaceholderText = "";
+            txtInvoiceAvailable.ReadOnly = true;
+            txtInvoiceAvailable.SelectedText = "";
+            txtInvoiceAvailable.ShadowDecoration.CustomizableEdges = customizableEdges30;
+            txtInvoiceAvailable.Size = new Size(137, 32);
+            txtInvoiceAvailable.TabIndex = 12;
+            txtInvoiceAvailable.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtAmount
+            // 
+            txtAmount.BackColor = Color.White;
+            txtAmount.BorderRadius = 12;
+            txtAmount.CustomizableEdges = customizableEdges31;
+            txtAmount.DefaultText = "";
+            txtAmount.Dock = DockStyle.Fill;
+            txtAmount.Font = new Font("Segoe UI", 9F);
+            txtAmount.Location = new Point(1150, 76);
+            txtAmount.Name = "txtAmount";
+            txtAmount.PlaceholderText = "";
+            txtAmount.SelectedText = "";
+            txtAmount.ShadowDecoration.CustomizableEdges = customizableEdges32;
+            txtAmount.Size = new Size(137, 32);
+            txtAmount.TabIndex = 14;
+            txtAmount.TextAlign = HorizontalAlignment.Center;
+            // 
+            // lblAmount
+            // 
+            lblAmount.BackColor = Color.Transparent;
+            lblAmount.Dock = DockStyle.Fill;
+            lblAmount.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
+            lblAmount.ForeColor = Color.FromArgb(25, 64, 116);
+            lblAmount.Location = new Point(1150, 49);
+            lblAmount.Name = "lblAmount";
+            lblAmount.Size = new Size(137, 24);
+            lblAmount.TabIndex = 13;
+            lblAmount.Text = "Importe a aplicar";
+            lblAmount.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblInvoiceAvailable
+            // 
+            lblInvoiceAvailable.BackColor = Color.Transparent;
+            lblInvoiceAvailable.Dock = DockStyle.Fill;
+            lblInvoiceAvailable.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
+            lblInvoiceAvailable.ForeColor = Color.FromArgb(25, 64, 116);
+            lblInvoiceAvailable.Location = new Point(1007, 49);
+            lblInvoiceAvailable.Name = "lblInvoiceAvailable";
+            lblInvoiceAvailable.Size = new Size(137, 24);
+            lblInvoiceAvailable.TabIndex = 11;
+            lblInvoiceAvailable.Text = "Disponible";
+            lblInvoiceAvailable.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblInvoiceUsed
+            // 
+            lblInvoiceUsed.BackColor = Color.Transparent;
+            lblInvoiceUsed.Dock = DockStyle.Fill;
+            lblInvoiceUsed.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
+            lblInvoiceUsed.ForeColor = Color.FromArgb(25, 64, 116);
+            lblInvoiceUsed.Location = new Point(864, 49);
+            lblInvoiceUsed.Name = "lblInvoiceUsed";
+            lblInvoiceUsed.Size = new Size(137, 24);
+            lblInvoiceUsed.TabIndex = 9;
+            lblInvoiceUsed.Text = "Utilizado";
+            lblInvoiceUsed.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblInvoiceTotal
+            // 
+            lblInvoiceTotal.BackColor = Color.Transparent;
+            lblInvoiceTotal.Dock = DockStyle.Fill;
+            lblInvoiceTotal.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
+            lblInvoiceTotal.ForeColor = Color.FromArgb(25, 64, 116);
+            lblInvoiceTotal.Location = new Point(721, 49);
+            lblInvoiceTotal.Name = "lblInvoiceTotal";
+            lblInvoiceTotal.Size = new Size(137, 24);
+            lblInvoiceTotal.TabIndex = 7;
+            lblInvoiceTotal.Text = "Saldo Original";
+            lblInvoiceTotal.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblClientId
+            // 
+            lblClientId.BackColor = Color.Transparent;
+            tlpPayment.SetColumnSpan(lblClientId, 2);
+            lblClientId.Dock = DockStyle.Fill;
+            lblClientId.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
+            lblClientId.ForeColor = Color.FromArgb(25, 64, 116);
+            lblClientId.Location = new Point(292, 49);
+            lblClientId.Name = "lblClientId";
+            lblClientId.Size = new Size(280, 24);
+            lblClientId.TabIndex = 5;
+            lblClientId.Text = "Cliente STGPlus";
+            lblClientId.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblPaymentHelp
+            // 
+            lblPaymentHelp.AutoSize = true;
+            lblPaymentHelp.BackColor = Color.White;
+            tlpPayment.SetColumnSpan(lblPaymentHelp, 2);
+            lblPaymentHelp.Dock = DockStyle.Fill;
+            lblPaymentHelp.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblPaymentHelp.ForeColor = Color.FromArgb(116, 145, 174);
+            lblPaymentHelp.Location = new Point(1150, 3);
+            lblPaymentHelp.Name = "lblPaymentHelp";
+            lblPaymentHelp.Size = new Size(282, 46);
+            lblPaymentHelp.TabIndex = 7;
+            lblPaymentHelp.Text = "Factura, importe y forma de pago";
             // 
             // pnlHistory
             // 
             pnlHistory.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlHistory.BorderRadius = 14;
             pnlHistory.Controls.Add(tlpHistory);
-            pnlHistory.CustomizableEdges = customizableEdges41;
+            pnlHistory.CustomizableEdges = customizableEdges39;
             pnlHistory.FillColor = Color.White;
             pnlHistory.Location = new Point(11, 517);
             pnlHistory.Name = "pnlHistory";
-            pnlHistory.ShadowDecoration.CustomizableEdges = customizableEdges42;
+            pnlHistory.ShadowDecoration.CustomizableEdges = customizableEdges40;
             pnlHistory.Size = new Size(1438, 372);
             pnlHistory.TabIndex = 3;
             // 
@@ -885,70 +880,17 @@ namespace CISOFTNEW
             tlpHistory.BackColor = Color.Transparent;
             tlpHistory.ColumnCount = 1;
             tlpHistory.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpHistory.Controls.Add(dgvPayments, 0, 2);
-            tlpHistory.Controls.Add(lblHistoryHelp, 0, 1);
             tlpHistory.Controls.Add(tlpHistoryHeader, 0, 0);
+            tlpHistory.Controls.Add(pnlHistoryGrid, 0, 2);
             tlpHistory.Dock = DockStyle.Fill;
             tlpHistory.Location = new Point(0, 0);
             tlpHistory.Name = "tlpHistory";
             tlpHistory.RowCount = 3;
             tlpHistory.RowStyles.Add(new RowStyle(SizeType.Absolute, 55F));
-            tlpHistory.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
+            tlpHistory.RowStyles.Add(new RowStyle(SizeType.Absolute, 14F));
             tlpHistory.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpHistory.Size = new Size(1438, 372);
             tlpHistory.TabIndex = 23;
-            // 
-            // dgvPayments
-            // 
-            dgvPayments.AllowUserToAddRows = false;
-            dgvPayments.AllowUserToDeleteRows = false;
-            dgvPayments.AllowUserToResizeRows = false;
-            dgvPayments.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvPayments.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvPayments.BackgroundColor = Color.White;
-            dgvPayments.BorderStyle = BorderStyle.None;
-            dgvPayments.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvPayments.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = Color.FromArgb(16, 45, 77);
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            dataGridViewCellStyle1.ForeColor = Color.White;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            dgvPayments.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            dgvPayments.ColumnHeadersHeight = 34;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = Color.White;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle2.ForeColor = Color.FromArgb(19, 64, 116);
-            dataGridViewCellStyle2.Padding = new Padding(4);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(226, 236, 248);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(19, 64, 116);
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            dgvPayments.DefaultCellStyle = dataGridViewCellStyle2;
-            dgvPayments.EnableHeadersVisualStyles = false;
-            dgvPayments.Location = new Point(3, 88);
-            dgvPayments.MultiSelect = false;
-            dgvPayments.Name = "dgvPayments";
-            dgvPayments.ReadOnly = true;
-            dgvPayments.RowHeadersVisible = false;
-            dgvPayments.RowTemplate.Height = 30;
-            dgvPayments.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPayments.Size = new Size(1432, 281);
-            dgvPayments.TabIndex = 1;
-            // 
-            // lblHistoryHelp
-            // 
-            lblHistoryHelp.AutoSize = true;
-            lblHistoryHelp.BackColor = Color.White;
-            lblHistoryHelp.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblHistoryHelp.ForeColor = Color.FromArgb(116, 145, 174);
-            lblHistoryHelp.Location = new Point(3, 55);
-            lblHistoryHelp.Name = "lblHistoryHelp";
-            lblHistoryHelp.Size = new Size(366, 20);
-            lblHistoryHelp.TabIndex = 1;
-            lblHistoryHelp.Text = "La cancelación conserva el movimiento para auditoría";
             // 
             // tlpHistoryHeader
             // 
@@ -980,7 +922,6 @@ namespace CISOFTNEW
             // 
             // flpHistoryHeaderAction
             // 
-            flpHistoryHeaderAction.Controls.Add(btnCancelarPago);
             flpHistoryHeaderAction.Controls.Add(btnDetalle);
             flpHistoryHeaderAction.Dock = DockStyle.Fill;
             flpHistoryHeaderAction.FlowDirection = FlowDirection.RightToLeft;
@@ -989,36 +930,74 @@ namespace CISOFTNEW
             flpHistoryHeaderAction.Size = new Size(710, 43);
             flpHistoryHeaderAction.TabIndex = 0;
             // 
-            // btnCancelarPago
-            // 
-            btnCancelarPago.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCancelarPago.BackColor = Color.White;
-            btnCancelarPago.BorderRadius = 10;
-            btnCancelarPago.CustomizableEdges = customizableEdges37;
-            btnCancelarPago.FillColor = Color.FromArgb(255, 240, 240);
-            btnCancelarPago.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            btnCancelarPago.ForeColor = Color.FromArgb(201, 53, 61);
-            btnCancelarPago.Location = new Point(442, 3);
-            btnCancelarPago.Name = "btnCancelarPago";
-            btnCancelarPago.ShadowDecoration.CustomizableEdges = customizableEdges38;
-            btnCancelarPago.Size = new Size(265, 34);
-            btnCancelarPago.TabIndex = 2;
-            btnCancelarPago.Text = "Cancelar pago seleccionado";
-            // 
             // btnDetalle
             // 
             btnDetalle.BackColor = Color.White;
             btnDetalle.BorderRadius = 10;
-            btnDetalle.CustomizableEdges = customizableEdges39;
+            btnDetalle.CustomizableEdges = customizableEdges35;
             btnDetalle.FillColor = Color.FromArgb(232, 241, 249);
             btnDetalle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnDetalle.ForeColor = Color.FromArgb(19, 64, 116);
-            btnDetalle.Location = new Point(295, 3);
+            btnDetalle.Location = new Point(566, 3);
             btnDetalle.Name = "btnDetalle";
-            btnDetalle.ShadowDecoration.CustomizableEdges = customizableEdges40;
+            btnDetalle.ShadowDecoration.CustomizableEdges = customizableEdges36;
             btnDetalle.Size = new Size(141, 36);
             btnDetalle.TabIndex = 22;
             btnDetalle.Text = "Ver Detalle";
+            btnDetalle.Click += btnDetalle_Click;
+            // 
+            // pnlHistoryGrid
+            // 
+            pnlHistoryGrid.BorderRadius = 8;
+            pnlHistoryGrid.Controls.Add(dgvHistorialPagos);
+            pnlHistoryGrid.CustomizableEdges = customizableEdges37;
+            pnlHistoryGrid.Dock = DockStyle.Fill;
+            pnlHistoryGrid.Location = new Point(3, 72);
+            pnlHistoryGrid.Name = "pnlHistoryGrid";
+            pnlHistoryGrid.ShadowDecoration.CustomizableEdges = customizableEdges38;
+            pnlHistoryGrid.Size = new Size(1432, 297);
+            pnlHistoryGrid.TabIndex = 3;
+            // 
+            // dgvHistorialPagos
+            // 
+            dgvHistorialPagos.AllowUserToAddRows = false;
+            dgvHistorialPagos.AllowUserToDeleteRows = false;
+            dgvHistorialPagos.AllowUserToResizeRows = false;
+            dgvHistorialPagos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvHistorialPagos.BackgroundColor = Color.White;
+            dgvHistorialPagos.BorderStyle = BorderStyle.None;
+            dgvHistorialPagos.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvHistorialPagos.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(16, 45, 77);
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dataGridViewCellStyle1.ForeColor = Color.White;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgvHistorialPagos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dgvHistorialPagos.ColumnHeadersHeight = 34;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = Color.White;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle2.ForeColor = Color.FromArgb(19, 64, 116);
+            dataGridViewCellStyle2.Padding = new Padding(4);
+            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(226, 236, 248);
+            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(19, 64, 116);
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+            dgvHistorialPagos.DefaultCellStyle = dataGridViewCellStyle2;
+            dgvHistorialPagos.Dock = DockStyle.Fill;
+            dgvHistorialPagos.EnableHeadersVisualStyles = false;
+            dgvHistorialPagos.Location = new Point(0, 0);
+            dgvHistorialPagos.MultiSelect = false;
+            dgvHistorialPagos.Name = "dgvHistorialPagos";
+            dgvHistorialPagos.ReadOnly = true;
+            dgvHistorialPagos.RowHeadersVisible = false;
+            dgvHistorialPagos.RowTemplate.Height = 30;
+            dgvHistorialPagos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvHistorialPagos.Size = new Size(1432, 297);
+            dgvHistorialPagos.TabIndex = 2;
+            dgvHistorialPagos.CellFormatting += dgvHistorialPagos_CellFormatting;
             // 
             // lblBreadcrumb
             // 
@@ -1060,13 +1039,13 @@ namespace CISOFTNEW
             // 
             btnExit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnExit.BorderRadius = 12;
-            btnExit.CustomizableEdges = customizableEdges43;
+            btnExit.CustomizableEdges = customizableEdges41;
             btnExit.FillColor = Color.White;
             btnExit.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnExit.ForeColor = Color.FromArgb(19, 64, 116);
             btnExit.Location = new Point(211, 3);
             btnExit.Name = "btnExit";
-            btnExit.ShadowDecoration.CustomizableEdges = customizableEdges44;
+            btnExit.ShadowDecoration.CustomizableEdges = customizableEdges42;
             btnExit.Size = new Size(180, 40);
             btnExit.TabIndex = 4;
             btnExit.Text = "Salir";
@@ -1087,9 +1066,9 @@ namespace CISOFTNEW
             tlpMain.Padding = new Padding(8);
             tlpMain.RowCount = 5;
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 111F));
-            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 94F));
-            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
-            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 189F));
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 78F));
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 120F));
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 197F));
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpMain.Size = new Size(1460, 900);
             tlpMain.TabIndex = 8;
@@ -1160,11 +1139,11 @@ namespace CISOFTNEW
             flpPaymentAction.ResumeLayout(false);
             pnlHistory.ResumeLayout(false);
             tlpHistory.ResumeLayout(false);
-            tlpHistory.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvPayments).EndInit();
             tlpHistoryHeader.ResumeLayout(false);
             tlpHistoryHeader.PerformLayout();
             flpHistoryHeaderAction.ResumeLayout(false);
+            pnlHistoryGrid.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvHistorialPagos).EndInit();
             tlpMain.ResumeLayout(false);
             tlpHeader.ResumeLayout(false);
             tlpHeaderLabels.ResumeLayout(false);
@@ -1272,8 +1251,6 @@ namespace CISOFTNEW
         private Guna2TextBox txtAmount;
         private Label lblPayDate;
         private Guna2DateTimePicker dtpPayDate;
-        private Label lblPayMethod;
-        private Guna2ComboBox cmbPayMethod;
         private Label lblDescription;
         private Guna2TextBox txtDescription;
         private Label lblBalanceAfterPayment;
@@ -1281,9 +1258,6 @@ namespace CISOFTNEW
         private Guna2Button btnLimpiar;
 
         private Label lblHistorySection;
-        private Label lblHistoryHelp;
-        private Guna2Button btnCancelarPago;
-        private DataGridView dgvPayments;
         private Label lblPaymentHelp;
         private Guna2Button btnDetalle;
         private TableLayoutPanel tlpMain;
@@ -1297,5 +1271,7 @@ namespace CISOFTNEW
         private TableLayoutPanel tlpHistoryHeader;
         private FlowLayoutPanel flpHistoryHeaderAction;
         private FlowLayoutPanel flpPaymentAction;
+        private Guna2Panel pnlHistoryGrid;
+        private DataGridView dgvHistorialPagos;
     }
 }
