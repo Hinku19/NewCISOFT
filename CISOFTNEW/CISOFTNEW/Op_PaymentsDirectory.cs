@@ -1,9 +1,5 @@
-<<<<<<< HEAD
-
-=======
 using CISOFTDataOperations.Database;
 using CISOFTDataOperations.Security;
->>>>>>> f321ed635b69d3fefbbb2a2c96a42c2c6127fc3b
 using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
