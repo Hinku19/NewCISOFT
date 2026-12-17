@@ -9,35 +9,66 @@ using CISOFTNEW.Servicios;
 namespace CISOFTNEW
 {
     /// <summary>Pantalla de inicio (dashboard) que se muestra dentro de FrmMain.
-    /// Los indicadores de alumnos y grupos activos se leen de la base; "Pendientes de pago"
-    /// todavía muestra "—". Los accesos (botones, tarjetas y filas) avisan con eventos
-    /// y FrmMain abre la pantalla que corresponde.</summary>
+    /// Diseño: inspo/bocetos de pantallas/rediseño1.png.
+    /// Los indicadores se leen de la base al mostrarse. "Pendientes de pago" es un botón: abre
+    /// FrmAdeudosPendientes y se pinta en amarillo cuando hay alumnos que deben.
+    /// Los accesos (botones, tarjetas y filas) avisan con eventos y FrmMain abre la pantalla
+    /// que corresponde.</summary>
     public partial class Inicio : UserControl
     {
-        // Colores del diseño (inspo/socoada_home_redesign.html)
-        private static readonly Color AzulOscuro = Color.FromArgb(11, 37, 69);       // #0B2545
-        private static readonly Color AzulPrimario = Color.FromArgb(19, 64, 116);    // #134074
-        private static readonly Color AzulSecundario = Color.FromArgb(19, 49, 92);   // #13315C
-        private static readonly Color AzulGris = Color.FromArgb(141, 169, 196);      // #8DA9C4
-        private static readonly Color AzulClaro = Color.FromArgb(220, 230, 239);     // #DCE6EF
-        private static readonly Color FondoClaro = Color.FromArgb(238, 244, 237);    // #EEF4ED
+        // ---------- Colores del diseño (rediseño1.png) ----------
+        private static readonly Color Fondo = Color.FromArgb(242, 244, 245);            // fondo gris claro de la pantalla
+        private static readonly Color TextoOscuro = Color.FromArgb(15, 30, 51);         // títulos y números
+        private static readonly Color TextoSecundario = Color.FromArgb(91, 102, 117);   // fecha, descripciones
+        private static readonly Color Marino = Color.FromArgb(22, 50, 92);              // botón "Nuevo alumno", íconos
+        private static readonly Color MarinoOscuro = Color.FromArgb(12, 33, 66);        // hover del botón
+        private static readonly Color Borde = Color.FromArgb(220, 226, 232);            // borde de las tarjetas
+        private static readonly Color BordeHover = Color.FromArgb(150, 172, 199);       // borde al pasar el mouse
+        private static readonly Color FondoHover = Color.FromArgb(247, 250, 253);       // tarjeta al pasar el mouse
+        private static readonly Color FondoFilaHover = Color.FromArgb(241, 245, 250);   // fila de Administración al pasar el mouse
+        private static readonly Color CuadroIcono = Color.FromArgb(230, 237, 245);      // cuadro azul claro de los íconos
+        private static readonly Color Flecha = Color.FromArgb(107, 119, 133);           // flecha ›
 
-        // Valores de los indicadores (alumnos y grupos se llenan desde la base al cargar)
+        // "Pendientes de pago" cuando hay alumnos que deben
+        private static readonly Color AmbarFondo = Color.FromArgb(255, 248, 235);
+        private static readonly Color AmbarBorde = Color.FromArgb(240, 217, 168);
+        private static readonly Color AmbarFondoHover = Color.FromArgb(255, 241, 214);
+        private static readonly Color AmbarBordeHover = Color.FromArgb(226, 182, 92);
+        private static readonly Color AmbarCuadro = Color.FromArgb(252, 233, 198);
+        private static readonly Color AmbarIcono = Color.FromArgb(138, 83, 0);
+        private static readonly Color AmbarInsignia = Color.FromArgb(252, 228, 174);
+        private static readonly Color AmbarInsigniaTexto = Color.FromArgb(122, 74, 0);
+
+        // Valores de los indicadores (se llenan desde la base al cargar)
         private Label lblActiveStudents = null!;
         private Label lblGroupsInProgress = null!;
         private Label lblPendingPayments = null!;
 
+        // Piezas de "Pendientes de pago" que cambian de color según haya adeudos
+        private PanelRedondeado _tarjetaPendientes = null!;
+        private PanelRedondeado _cuadroPendientes = null!;
+        private Label _iconoPendientes = null!;
+        private PanelRedondeado _insigniaPendientes = null!;
+        private Action<bool> _pintarPendientes = null!;
+        private bool _hayPendientes;
+
         // Fila de los indicadores en tlpInicio (su alto se calcula con las fuentes, ver AltoIndicadores)
         private const int FilaIndicadores = 2;
 
-        // Fuentes de las tarjetas de indicadores
-        private static readonly Font FuenteTituloIndicador = new Font("Segoe UI", 10.5F);
-        private static readonly Font FuenteValorIndicador = new Font("Segoe UI Semibold", 24F);
+        // Fuentes
+        private static readonly Font FuenteTituloIndicador = new Font("Segoe UI", 10F);
+        private static readonly Font FuenteValorIndicador = new Font("Segoe UI", 24F, FontStyle.Bold);
+        private static readonly Font FuenteTituloTarjeta = new Font("Segoe UI Semibold", 11.5F);
+        private static readonly Font FuenteDescripcion = new Font("Segoe UI", 9.5F);
+        private static readonly Font FuenteSeccion = new Font("Segoe UI", 13F, FontStyle.Bold);
+
+        // Tamaño de los cuadros de ícono de las tarjetas grandes
+        private const int LadoIcono = 48;
 
         // Plegar / mostrar los indicadores
         private Control _indicadores = null!;
         private Label lblResumenFlecha = null!;
-        private Label lblResumenAccion = null!;
+        private BotonRedondeado btnResumenAccion = null!;
         private bool _indicadoresVisibles = true;
 
         // Se recuerda entre sesiones, por usuario de Windows
@@ -46,9 +77,18 @@ namespace CISOFTNEW
             "CISOFTNEW",
             "inicio.config");
 
+        public event EventHandler? NuevoAlumnoClick;
+        public event EventHandler? RegistrarPagoClick;
+
+        /// <summary>Clic en una tarjeta de módulo, catálogo o fila de administración.
+        /// Manda el destino ("alumnos", "maestros", "pagos"...); FrmMain decide qué abrir.</summary>
+        public event Action<string>? AccesoClick;
+
         public Inicio(string nombreUsuario)
         {
             InitializeComponent();
+
+            BackColor = Fondo;
 
             tlpInicio.Controls.Add(
                 CrearEncabezado(nombreUsuario),
@@ -73,12 +113,12 @@ namespace CISOFTNEW
                 3);
 
             tlpInicio.Controls.Add(
-                CrearAcademic(),
+                CrearAcademico(),
                 0,
                 4);
 
             tlpInicio.Controls.Add(
-                CrearCatalogosYAdministracion(),
+                CrearAdministracionYCatalogos(),
                 0,
                 5);
 
@@ -105,27 +145,24 @@ namespace CISOFTNEW
         /// </summary>
         private float AltoIndicadores()
         {
-            int relleno = LogicalToDeviceUnits(14) * 2;      // Padding de arriba y abajo de la tarjeta
+            int relleno = LogicalToDeviceUnits(16) * 2;      // Padding de arriba y abajo de la tarjeta
             int separacion = LogicalToDeviceUnits(14);       // Margin inferior de la tabla
-            int holgura = LogicalToDeviceUnits(8);
+            int holgura = LogicalToDeviceUnits(10);
+
+            int contenido = Math.Max(
+                LogicalToDeviceUnits(LadoIcono),
+                FuenteTituloIndicador.Height + FuenteValorIndicador.Height);
 
             return relleno
-                + AltoTituloIndicador()
-                + FuenteValorIndicador.Height
+                + contenido
                 + holgura
                 + separacion;
-        }
-
-        private int AltoTituloIndicador()
-        {
-            return FuenteTituloIndicador.Height
-                + LogicalToDeviceUnits(8);
         }
 
         // ---------- Datos de los indicadores ----------
 
         /// <summary>Lee los alumnos y grupos activos con los mismos servicios
-        /// que usan las pantallas de Alumnos y Grupos.</summary>
+        /// que usan las pantallas de Alumnos y Grupos, y los alumnos con adeudo.</summary>
         private async Task CargarIndicadoresAsync()
         {
             // En segundo plano para no congelar la pantalla mientras responde la base
@@ -135,7 +172,8 @@ namespace CISOFTNEW
             Task<int?> grupos = Task.Run(
                 ContarGruposActivos);
 
-            Task<int?> deudores = Task.Run(ContarAlumnosConAdeudo);
+            Task<int?> deudores = Task.Run(
+                ContarAlumnosConAdeudo);
 
             MostrarValor(
                 lblActiveStudents,
@@ -145,7 +183,13 @@ namespace CISOFTNEW
                 lblGroupsInProgress,
                 await grupos);
 
-            MostrarValor(lblPendingPayments, await deudores);
+            int? pendientes = await deudores;
+
+            MostrarValor(
+                lblPendingPayments,
+                pendientes);
+
+            ActualizarPendientes(pendientes);
         }
 
         private static int? ContarAlumnosConAdeudo()
@@ -226,53 +270,94 @@ namespace CISOFTNEW
                 : "—";
         }
 
+        /// <summary>Con al menos un alumno que debe, la tarjeta se pinta en amarillo
+        /// con "Requiere atención"; con 0 (o sin conexión) se ve blanca como las demás.</summary>
+        private void ActualizarPendientes(int? valor)
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            _hayPendientes = valor > 0;
+
+            _insigniaPendientes.Visible = _hayPendientes;
+            _cuadroPendientes.BackColor = _hayPendientes ? AmbarCuadro : CuadroIcono;
+            _iconoPendientes.ForeColor = _hayPendientes ? AmbarIcono : Marino;
+
+            bool encima = _tarjetaPendientes.ClientRectangle.Contains(
+                _tarjetaPendientes.PointToClient(Cursor.Position));
+
+            _pintarPendientes(encima);
+        }
+
         // ---------- Resumen: título que pliega o muestra los indicadores ----------
 
         private Control CrearTituloResumen()
         {
+            TableLayoutPanel fila = CrearTabla(2);
+            fila.Margin = new Padding(0);
+            fila.ColumnStyles.Clear();
+            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            fila.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
             FlowLayoutPanel titulo = new FlowLayoutPanel();
-            titulo.Dock = DockStyle.Fill;
+            titulo.AutoSize = true;
+            titulo.Anchor = AnchorStyles.Left;
             titulo.Margin = new Padding(0);
             titulo.WrapContents = false;
             titulo.BackColor = Color.Transparent;
-            titulo.Cursor = Cursors.Hand;
 
             lblResumenFlecha = CrearIcono(
                 "E70E",
-                9F,
-                AzulPrimario);
+                10F,
+                TextoOscuro);
             lblResumenFlecha.AutoSize = false;
-            lblResumenFlecha.Size = new Size(22, 36);
+            lblResumenFlecha.Size = new Size(26, 36);
             lblResumenFlecha.Margin = new Padding(0);
             lblResumenFlecha.TextAlign = ContentAlignment.MiddleLeft;
 
-            Label lblTitulo = CrearTituloSeccion("Resumen");
-            lblTitulo.Dock = DockStyle.None;
+            Label lblTitulo = new Label();
             lblTitulo.AutoSize = false;
-            lblTitulo.Size = new Size(84, 36);
-
-            lblResumenAccion = new Label();
-            lblResumenAccion.AutoSize = false;
-            lblResumenAccion.Size = new Size(120, 36);
-            lblResumenAccion.Margin = new Padding(0);
-            lblResumenAccion.Font = new Font("Segoe UI", 9.5F);
-            lblResumenAccion.ForeColor = AzulGris;
-            lblResumenAccion.BackColor = Color.Transparent;
-            lblResumenAccion.TextAlign = ContentAlignment.MiddleLeft;
+            lblTitulo.Size = new Size(110, 36);
+            lblTitulo.Margin = new Padding(0);
+            lblTitulo.Text = "Resumen";
+            lblTitulo.Font = FuenteSeccion;
+            lblTitulo.ForeColor = TextoOscuro;
+            lblTitulo.BackColor = Color.Transparent;
+            lblTitulo.TextAlign = ContentAlignment.MiddleLeft;
 
             titulo.Controls.Add(lblResumenFlecha);
             titulo.Controls.Add(lblTitulo);
-            titulo.Controls.Add(lblResumenAccion);
 
-            // Clic en cualquier parte del título
-            foreach (Control control in new Control[] { titulo, lblResumenFlecha, lblTitulo, lblResumenAccion })
+            // Clic en la flecha o en "Resumen"
+            foreach (Control control in new Control[] { titulo, lblResumenFlecha, lblTitulo })
             {
                 control.Cursor = Cursors.Hand;
                 control.Click += (sender, e) =>
                     AlternarIndicadores();
             }
 
-            return titulo;
+            // Botón "Ocultar datos" / "Mostrar datos"
+            btnResumenAccion = new BotonRedondeado();
+            btnResumenAccion.Icono = "E890";
+            btnResumenAccion.Size = new Size(168, 44);
+            btnResumenAccion.Anchor = AnchorStyles.Right;
+            btnResumenAccion.Margin = new Padding(0);
+            btnResumenAccion.Radio = 10;
+            btnResumenAccion.BackColor = Color.White;
+            btnResumenAccion.ColorHover = FondoFilaHover;
+            btnResumenAccion.ForeColor = TextoOscuro;
+            btnResumenAccion.ColorBorde = Borde;
+            btnResumenAccion.GrosorBorde = 1F;
+            btnResumenAccion.Font = new Font("Segoe UI Semibold", 10F);
+            btnResumenAccion.Click += (sender, e) =>
+                AlternarIndicadores();
+
+            fila.Controls.Add(titulo, 0, 0);
+            fila.Controls.Add(btnResumenAccion, 1, 0);
+
+            return fila;
         }
 
         private void AlternarIndicadores()
@@ -297,7 +382,7 @@ namespace CISOFTNEW
             lblResumenFlecha.Text = char.ConvertFromUtf32(
                 _indicadoresVisibles ? 0xE70E : 0xE70D);
 
-            lblResumenAccion.Text = _indicadoresVisibles
+            btnResumenAccion.Text = _indicadoresVisibles
                 ? "Ocultar datos"
                 : "Mostrar datos";
         }
@@ -335,7 +420,6 @@ namespace CISOFTNEW
 
         // ---------- Encabezado: fecha, saludo y accesos rápidos ----------
 
-
         private Control CrearEncabezado(string nombreUsuario)
         {
             TableLayoutPanel encabezado = CrearTabla(2);
@@ -348,24 +432,27 @@ namespace CISOFTNEW
             Panel textos = new Panel();
             textos.Dock = DockStyle.Fill;
             textos.Margin = new Padding(0);
+            textos.BackColor = Color.Transparent;
 
             Label lblSaludo = new Label();
             lblSaludo.Dock = DockStyle.Fill;
             lblSaludo.Text = ObtenerSaludo() + ", " + nombreUsuario;
-            lblSaludo.Font = new Font("Segoe UI Semibold", 20F);
-            lblSaludo.ForeColor = AzulOscuro;
+            lblSaludo.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+            lblSaludo.ForeColor = TextoOscuro;
+            lblSaludo.BackColor = Color.Transparent;
             lblSaludo.TextAlign = ContentAlignment.TopLeft;
 
             Label lblFecha = new Label();
             lblFecha.Dock = DockStyle.Top;
             lblFecha.Height = 26;
-            // Fecha en español, p. ej. "Jueves, 16 de octubre"
+            // Fecha en español, p. ej. "Jueves, 17 de diciembre"
             string fecha = DateTime.Now.ToString(
                 "dddd, d 'de' MMMM",
                 new CultureInfo("es-MX"));
             lblFecha.Text = char.ToUpper(fecha[0]) + fecha.Substring(1);
-            lblFecha.Font = new Font("Segoe UI", 11F);
-            lblFecha.ForeColor = AzulPrimario;
+            lblFecha.Font = new Font("Segoe UI Semibold", 10F);
+            lblFecha.ForeColor = TextoSecundario;
+            lblFecha.BackColor = Color.Transparent;
             lblFecha.TextAlign = ContentAlignment.BottomLeft;
 
             // El de Dock Fill se agrega primero para que el de Dock Top quede arriba
@@ -378,30 +465,33 @@ namespace CISOFTNEW
             acciones.WrapContents = false;
             acciones.Anchor = AnchorStyles.Right;
             acciones.Margin = new Padding(0);
+            acciones.BackColor = Color.Transparent;
 
             BotonRedondeado btnNewStudent = new BotonRedondeado();
             btnNewStudent.Text = "Nuevo alumno";
-            btnNewStudent.Icono = "E710";
-            btnNewStudent.Size = new Size(170, 46);
+            btnNewStudent.Icono = "E8FA";
+            btnNewStudent.Size = new Size(206, 58);
+            btnNewStudent.Margin = new Padding(0, 0, 8, 0);
             btnNewStudent.Radio = 10;
-            btnNewStudent.BackColor = AzulPrimario;
-            btnNewStudent.ColorHover = AzulOscuro;
-            btnNewStudent.ForeColor = FondoClaro;
-            btnNewStudent.Font = new Font("Segoe UI Semibold", 10.5F);
-            btnNewStudent.Click += (s,e) => NuevoAlumnoClick?.Invoke(this, EventArgs.Empty);
+            btnNewStudent.BackColor = Marino;
+            btnNewStudent.ColorHover = MarinoOscuro;
+            btnNewStudent.ForeColor = Color.White;
+            btnNewStudent.Font = new Font("Segoe UI Semibold", 11F);
+            btnNewStudent.Click += (s, e) => NuevoAlumnoClick?.Invoke(this, EventArgs.Empty);
 
             BotonRedondeado btnRegisterPayment = new BotonRedondeado();
             btnRegisterPayment.Text = "Registrar pago";
             btnRegisterPayment.Icono = "E8C7";
-            btnRegisterPayment.Size = new Size(200, 46);
+            btnRegisterPayment.Size = new Size(206, 58);
+            btnRegisterPayment.Margin = new Padding(0);
             btnRegisterPayment.Radio = 10;
             btnRegisterPayment.BackColor = Color.White;
-            btnRegisterPayment.ColorHover = AzulClaro;
-            btnRegisterPayment.ForeColor = AzulPrimario;
-            btnRegisterPayment.ColorBorde = AzulPrimario;
+            btnRegisterPayment.ColorHover = FondoFilaHover;
+            btnRegisterPayment.ForeColor = Marino;
+            btnRegisterPayment.ColorBorde = Marino;
             btnRegisterPayment.GrosorBorde = 1F;
-            btnRegisterPayment.Font = new Font("Segoe UI Semibold", 10.5F);
-            btnRegisterPayment.Click += (s,e) => RegistrarPagoClick?.Invoke(this, EventArgs.Empty);
+            btnRegisterPayment.Font = new Font("Segoe UI Semibold", 11F);
+            btnRegisterPayment.Click += (s, e) => RegistrarPagoClick?.Invoke(this, EventArgs.Empty);
 
             acciones.Controls.Add(btnNewStudent);
             acciones.Controls.Add(btnRegisterPayment);
@@ -410,28 +500,6 @@ namespace CISOFTNEW
             encabezado.Controls.Add(acciones, 1, 0);
 
             return encabezado;
-        }
-
-        public event EventHandler? NuevoAlumnoClick;
-        public event EventHandler? RegistrarPagoClick;
-
-        /// <summary>Clic en una tarjeta de módulo, fila de catálogo o botón de administración.
-        /// Manda el destino ("alumnos", "maestros", "pagos"...); FrmMain decide qué abrir.</summary>
-        public event Action<string>? AccesoClick;
-
-        /// <summary>Conecta el clic del control y de todo lo que tiene adentro
-        /// (íconos y textos), para que responda donde sea que se haga clic.</summary>
-        private void ConectarAcceso(
-            Control control,
-            string destino)
-        {
-            control.Cursor = Cursors.Hand;
-            control.Click += (s, e) => AccesoClick?.Invoke(destino);
-
-            foreach (Control hijo in control.Controls)
-            {
-                ConectarAcceso(hijo, destino);
-            }
         }
 
         private static string ObtenerSaludo()
@@ -461,28 +529,39 @@ namespace CISOFTNEW
             lblGroupsInProgress = CrearValorIndicador();
             lblPendingPayments = CrearValorIndicador();
 
+            // Alumnos y grupos activos: solo informativos (sin clic ni hover)
             indicadores.Controls.Add(
-                CrearTarjetaIndicador("Alumnos activos", lblActiveStudents),
+                CrearTarjetaIndicador("Alumnos activos", "E716", lblActiveStudents, out _, out _),
                 0,
                 0);
 
             indicadores.Controls.Add(
-                CrearTarjetaIndicador("Grupos Activos", lblGroupsInProgress),
+                CrearTarjetaIndicador("Grupos activos", "E7BE", lblGroupsInProgress, out _, out _),
                 1,
                 0);
 
-            //indicadores.Controls.Add(
-            //    CrearTarjetaIndicador("Pendientes de pago", lblPendingPayments),
-            //    2,
-            //    0);
-            Control tarjetaPendientes = CrearTarjetaIndicador(
-            "Pendientes de pago",
-             lblPendingPayments);
+            // Pendientes de pago: es un botón; abre la ventana de adeudos
+            _tarjetaPendientes = CrearTarjetaIndicador(
+                "Pendientes de pago",
+                "E7BA",
+                lblPendingPayments,
+                out _cuadroPendientes,
+                out _iconoPendientes);
 
-            ConectarClick(tarjetaPendientes, AbrirAdeudosPendientes);
+            _insigniaPendientes = CrearInsignia("Requiere atención");
+            _insigniaPendientes.Visible = false;
+            lblPendingPayments.Parent!.Controls.Add(_insigniaPendientes);
+
+            ConectarClick(_tarjetaPendientes, AbrirAdeudosPendientes);
+
+            _pintarPendientes = ConectarHover(
+                _tarjetaPendientes,
+                () => _hayPendientes
+                    ? (AmbarFondo, AmbarBorde, AmbarFondoHover, AmbarBordeHover)
+                    : (Color.White, Borde, FondoHover, BordeHover));
 
             indicadores.Controls.Add(
-                tarjetaPendientes,
+                _tarjetaPendientes,
                 2,
                 0);
 
@@ -491,6 +570,7 @@ namespace CISOFTNEW
             return indicadores;
         }
 
+        /// <summary>Pone la manita y el clic en el control y en todo lo que tiene adentro.</summary>
         private void ConectarClick(Control control, EventHandler evento)
         {
             control.Cursor = Cursors.Hand;
@@ -500,7 +580,7 @@ namespace CISOFTNEW
                 ConectarClick(hijo, evento);
         }
 
-        private void AbrirAdeudosPendientes(object sender, EventArgs e)
+        private void AbrirAdeudosPendientes(object? sender, EventArgs e)
         {
             using (var ventana = new FrmAdeudosPendientes())
             {
@@ -512,60 +592,107 @@ namespace CISOFTNEW
         {
             Label valor = new Label();
 
-            valor.Dock = DockStyle.Fill;
+            valor.AutoSize = true;
+            valor.Margin = new Padding(0);
             valor.Text = "—";
             valor.Font = FuenteValorIndicador;
-            valor.ForeColor = AzulOscuro;
+            valor.ForeColor = TextoOscuro;
             valor.BackColor = Color.Transparent;
-            valor.TextAlign = ContentAlignment.MiddleLeft;
 
             return valor;
         }
 
+        /// <summary>Tarjeta de indicador: cuadro con ícono, título y número.</summary>
         private PanelRedondeado CrearTarjetaIndicador(
             string titulo,
-            Label valor)
+            string icono,
+            Label valor,
+            out PanelRedondeado cuadro,
+            out Label lblIcono)
         {
             PanelRedondeado tarjeta = CrearTarjeta();
+            tarjeta.Padding = new Padding(22, 16, 18, 16);
+
+            cuadro = CrearCuadroIcono(icono, LadoIcono, 15F, out lblIcono);
 
             Label lblTitulo = new Label();
-            lblTitulo.Dock = DockStyle.Top;
-            lblTitulo.Height = AltoTituloIndicador();
+            lblTitulo.AutoSize = true;
+            lblTitulo.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            lblTitulo.Margin = new Padding(0);
             lblTitulo.Text = titulo;
             lblTitulo.Font = FuenteTituloIndicador;
-            lblTitulo.ForeColor = AzulPrimario;
+            lblTitulo.ForeColor = TextoSecundario;
             lblTitulo.BackColor = Color.Transparent;
 
-            tarjeta.Controls.Add(valor);
-            tarjeta.Controls.Add(lblTitulo);
+            // Número + insignia ("Requiere atención") en la misma línea
+            FlowLayoutPanel linea = new FlowLayoutPanel();
+            linea.AutoSize = true;
+            linea.Anchor = AnchorStyles.Left | AnchorStyles.Top;
+            linea.Margin = new Padding(0);
+            linea.WrapContents = false;
+            linea.BackColor = Color.Transparent;
+            linea.Controls.Add(valor);
+
+            tarjeta.Controls.Add(
+                CrearFilaConIcono(
+                    cuadro,
+                    CrearTextos(lblTitulo, linea),
+                    conFlecha: false));
 
             return tarjeta;
         }
 
-        // ---------- Academic ----------
-
-        private Control CrearAcademic()
+        /// <summary>Etiqueta redondeada amarilla junto al número de "Pendientes de pago".</summary>
+        private static PanelRedondeado CrearInsignia(string texto)
         {
-            TableLayoutPanel academic = CrearTabla(3);
+            Font fuente = new Font("Segoe UI Semibold", 9F);
+            Size medida = TextRenderer.MeasureText(texto, fuente);
 
-            academic.Controls.Add(
+            PanelRedondeado insignia = new PanelRedondeado();
+            insignia.Radio = 11;
+            insignia.Padding = new Padding(0);
+            insignia.BackColor = AmbarInsignia;
+            insignia.Size = new Size(medida.Width + 18, medida.Height + 8);
+            // Centrada a la altura del número
+            insignia.Margin = new Padding(12, 13, 0, 0);
+
+            Label lbl = new Label();
+            lbl.Dock = DockStyle.Fill;
+            lbl.Text = texto;
+            lbl.Font = fuente;
+            lbl.ForeColor = AmbarInsigniaTexto;
+            lbl.BackColor = Color.Transparent;
+            lbl.TextAlign = ContentAlignment.MiddleCenter;
+
+            insignia.Controls.Add(lbl);
+
+            return insignia;
+        }
+
+        // ---------- Académico ----------
+
+        private Control CrearAcademico()
+        {
+            TableLayoutPanel academico = CrearTabla(3);
+
+            academico.Controls.Add(
                 CrearTarjetaModulo("Alumnos", "Registro y seguimiento", "E716", "alumnos"),
                 0,
                 0);
 
-            academic.Controls.Add(
+            academico.Controls.Add(
                 CrearTarjetaModulo("Maestros", "Personal y horarios", "E77B", "maestros"),
                 1,
                 0);
 
-            academic.Controls.Add(
+            academico.Controls.Add(
                 CrearTarjetaModulo("Grupos", "Grupos y clases", "E7BE", "grupos"),
                 2,
                 0);
 
-            AjustarSeparacion(academic);
+            AjustarSeparacion(academico);
 
-            return academic;
+            return academico;
         }
 
         private PanelRedondeado CrearTarjetaModulo(
@@ -575,197 +702,279 @@ namespace CISOFTNEW
             string destino)
         {
             PanelRedondeado tarjeta = CrearTarjeta();
-            tarjeta.Cursor = Cursors.Hand;
+            tarjeta.Padding = new Padding(20, 12, 20, 12);
 
-            // Cuadro azul claro con el ícono
-            PanelRedondeado cuadroIcono = new PanelRedondeado();
-            cuadroIcono.Size = new Size(44, 44);
-            cuadroIcono.Location = new Point(18, 16);
-            cuadroIcono.Radio = 10;
-            cuadroIcono.Padding = new Padding(0);
-            cuadroIcono.BackColor = AzulClaro;
-
-            Label lblIcono = CrearIcono(icono, 18F, AzulPrimario);
-            lblIcono.Dock = DockStyle.Fill;
-            lblIcono.TextAlign = ContentAlignment.MiddleCenter;
-            cuadroIcono.Controls.Add(lblIcono);
-
-            Label lblTitulo = new Label();
-            lblTitulo.AutoSize = true;
-            lblTitulo.Location = new Point(76, 14);
-            lblTitulo.Text = titulo;
-            lblTitulo.Font = new Font("Segoe UI Semibold", 12F);
-            lblTitulo.ForeColor = AzulOscuro;
-            lblTitulo.BackColor = Color.Transparent;
-
-            Label lblDescripcion = new Label();
-            lblDescripcion.AutoSize = true;
-            lblDescripcion.Location = new Point(77, 38);
-            lblDescripcion.Text = descripcion;
-            lblDescripcion.Font = new Font("Segoe UI", 10F);
-            lblDescripcion.ForeColor = AzulSecundario;
-            lblDescripcion.BackColor = Color.Transparent;
-
-            tarjeta.Controls.Add(cuadroIcono);
-            tarjeta.Controls.Add(lblTitulo);
-            tarjeta.Controls.Add(lblDescripcion);
+            tarjeta.Controls.Add(
+                CrearFilaConIcono(
+                    CrearCuadroIcono(icono, LadoIcono, 15F, out _),
+                    CrearTextos(titulo, descripcion),
+                    conFlecha: true));
 
             ConectarAcceso(tarjeta, destino);
+            ConectarHover(tarjeta, () => (Color.White, Borde, FondoHover, BordeHover));
 
             return tarjeta;
         }
 
-        // ---------- Catalogs + Administration ----------
+        // ---------- Administración + Catálogos ----------
 
-        private Control CrearCatalogosYAdministracion()
+        private Control CrearAdministracionYCatalogos()
         {
             TableLayoutPanel inferior = CrearTabla(2);
 
             inferior.ColumnStyles.Clear();
-            inferior.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
             inferior.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            inferior.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
 
             inferior.RowCount = 2;
             inferior.RowStyles.Clear();
-            inferior.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            inferior.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             inferior.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            Control catalogos = CrearCatalogos();
-            catalogos.Margin = new Padding(0, 0, 14, 0);
+            Control administracion = CrearAdministracion();
+            administracion.Margin = new Padding(0, 0, 24, 0);
 
-            inferior.Controls.Add(CrearTituloSeccion("Catálogos"), 0, 0);
-            inferior.Controls.Add(CrearTituloSeccion("Administración"), 1, 0);
-            inferior.Controls.Add(catalogos, 0, 1);
-            inferior.Controls.Add(CrearAdministracion(), 1, 1);
+            Control tituloAdministracion = CrearTituloSeccion("Administración");
+            tituloAdministracion.Margin = new Padding(0, 0, 24, 0);
+
+            inferior.Controls.Add(tituloAdministracion, 0, 0);
+            inferior.Controls.Add(CrearTituloCatalogos(), 1, 0);
+            inferior.Controls.Add(administracion, 0, 1);
+            inferior.Controls.Add(CrearCatalogos(), 1, 1);
 
             return inferior;
         }
 
-        private Control CrearCatalogos()
+        /// <summary>Una tarjeta con dos filas (Pagos y Reportes) separadas por una línea.</summary>
+        private Control CrearAdministracion()
         {
             PanelRedondeado tarjeta = CrearTarjeta();
-            tarjeta.Padding = new Padding(18, 6, 18, 6);
+            tarjeta.Dock = DockStyle.Top;
+            tarjeta.Height = 156;
+            tarjeta.Padding = new Padding(4);
 
-            TableLayoutPanel lista = new TableLayoutPanel();
-            lista.Dock = DockStyle.Fill;
-            lista.BackColor = Color.Transparent;
-            lista.ColumnCount = 1;
-            lista.RowCount = 4;
-            lista.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            lista.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            lista.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            lista.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
-            lista.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            TableLayoutPanel filas = new TableLayoutPanel();
+            filas.Dock = DockStyle.Fill;
+            filas.Margin = new Padding(0);
+            filas.BackColor = Color.Transparent;
+            filas.ColumnCount = 1;
+            filas.RowCount = 3;
+            filas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            filas.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            filas.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
+            filas.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
-            lista.Controls.Add(CrearFilaCatalogo("Niveles", "E9D2", true, "niveles"), 0, 0);
-            // lista.Controls.Add(CrearFilaCatalogo("Etapas", "E7C1", true), 0, 1);
-            lista.Controls.Add(CrearFilaCatalogo("Libros", "E8F1", true, "libros"), 0, 1);
-            lista.Controls.Add(CrearFilaCatalogo("Tipos de estudiante", "E8EC", true, "tiposEstudiante"), 0, 2);
-            lista.Controls.Add(CrearFilaCatalogo("Tipos de sangre", "E95E", false, "tiposSangre"), 0, 3);
+            Panel separador = new Panel();
+            separador.Dock = DockStyle.Fill;
+            separador.Margin = new Padding(0);
+            separador.BackColor = Borde;
 
-            tarjeta.Controls.Add(lista);
+            filas.Controls.Add(CrearFilaAdministracion("Pagos", "Consulta e historial de pagos", "E8C7", "pagos"), 0, 0);
+            filas.Controls.Add(separador, 0, 1);
+            filas.Controls.Add(CrearFilaAdministracion("Reportes", "Informes del sistema", "E9F9", "reportes"), 0, 2);
 
-            return tarjeta;
+            tarjeta.Controls.Add(filas);
+
+            // Se envuelve para que la tarjeta quede con su alto y no se estire a toda la celda
+            Panel contenedor = new Panel();
+            contenedor.Dock = DockStyle.Fill;
+            contenedor.Margin = new Padding(0);
+            contenedor.BackColor = Color.Transparent;
+            contenedor.Controls.Add(tarjeta);
+
+            return contenedor;
         }
 
-        private Panel CrearFilaCatalogo(
-            string texto,
+        private PanelRedondeado CrearFilaAdministracion(
+            string titulo,
+            string descripcion,
             string icono,
-            bool conSeparador,
             string destino)
         {
-            Panel fila = new Panel();
+            PanelRedondeado fila = new PanelRedondeado();
             fila.Dock = DockStyle.Fill;
             fila.Margin = new Padding(0);
-            fila.BackColor = Color.Transparent;
-            fila.Cursor = Cursors.Hand;
+            fila.Radio = 10;
+            fila.Padding = new Padding(16, 6, 16, 6);
+            fila.BackColor = Color.White;
 
-            Label lblIcono = CrearIcono(icono, 14F, AzulPrimario);
-            lblIcono.Dock = DockStyle.Left;
-            lblIcono.Width = 36;
-            lblIcono.TextAlign = ContentAlignment.MiddleLeft;
-
-            Label lblFlecha = CrearIcono("E76C", 10F, AzulGris);
-            lblFlecha.Dock = DockStyle.Right;
-            lblFlecha.Width = 24;
-            lblFlecha.TextAlign = ContentAlignment.MiddleRight;
-
-            Label lblTexto = new Label();
-            lblTexto.Dock = DockStyle.Fill;
-            lblTexto.Text = texto;
-            lblTexto.Font = new Font("Segoe UI", 11.5F);
-            lblTexto.ForeColor = AzulOscuro;
-            lblTexto.BackColor = Color.Transparent;
-            lblTexto.TextAlign = ContentAlignment.MiddleLeft;
-
-            // El de Dock Fill se agrega primero para que los de los lados se acomoden antes
-            fila.Controls.Add(lblTexto);
-            fila.Controls.Add(lblIcono);
-            fila.Controls.Add(lblFlecha);
-
-            if (conSeparador)
-            {
-                Panel separador = new Panel();
-                separador.Dock = DockStyle.Bottom;
-                separador.Height = 1;
-                separador.BackColor = AzulClaro;
-
-                fila.Controls.Add(separador);
-            }
+            fila.Controls.Add(
+                CrearFilaConIcono(
+                    CrearCuadroIcono(icono, 42, 13F, out _),
+                    CrearTextos(titulo, descripcion),
+                    conFlecha: true));
 
             ConectarAcceso(fila, destino);
+            ConectarHover(fila, () => (Color.White, Color.Transparent, FondoFilaHover, Color.Transparent));
 
             return fila;
         }
 
-        private Control CrearAdministracion()
+        /// <summary>"Catálogos · configuración".</summary>
+        private static Control CrearTituloCatalogos()
         {
-            TableLayoutPanel administracion = new TableLayoutPanel();
-            administracion.Dock = DockStyle.Fill;
-            administracion.Margin = new Padding(0);
-            administracion.BackColor = Color.Transparent;
-            administracion.ColumnCount = 1;
-            administracion.RowCount = 3;
-            administracion.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            administracion.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
-            administracion.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
-            administracion.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            FlowLayoutPanel titulo = new FlowLayoutPanel();
+            titulo.Dock = DockStyle.Fill;
+            titulo.Margin = new Padding(0);
+            titulo.WrapContents = false;
+            titulo.BackColor = Color.Transparent;
 
-            administracion.Controls.Add(
-                CrearBotonAdministracion("Pagos", "E8C7", AzulPrimario, "pagos"),
-                0,
-                0);
+            Label lblTitulo = CrearTituloSeccion("Catálogos");
+            lblTitulo.Dock = DockStyle.None;
+            lblTitulo.AutoSize = true;
+            lblTitulo.Margin = new Padding(0, 10, 0, 0);
 
-            administracion.Controls.Add(
-                CrearBotonAdministracion("Reportes", "E9F9", AzulSecundario, "reportes"),
-                0,
-                1);
+            Label lblNota = new Label();
+            lblNota.AutoSize = true;
+            lblNota.Margin = new Padding(0, 15, 0, 0);
+            lblNota.Text = "· configuración";
+            lblNota.Font = new Font("Segoe UI Semibold", 9.5F);
+            lblNota.ForeColor = TextoSecundario;
+            lblNota.BackColor = Color.Transparent;
 
-            return administracion;
+            titulo.Controls.Add(lblTitulo);
+            titulo.Controls.Add(lblNota);
+
+            return titulo;
         }
 
-        private BotonRedondeado CrearBotonAdministracion(
+        /// <summary>Cuatro tarjetas chicas en dos filas.</summary>
+        private Control CrearCatalogos()
+        {
+            TableLayoutPanel lista = new TableLayoutPanel();
+            lista.Dock = DockStyle.Top;
+            lista.Height = 140;
+            lista.Margin = new Padding(0);
+            lista.BackColor = Color.Transparent;
+            lista.ColumnCount = 2;
+            lista.RowCount = 2;
+            lista.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            lista.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            lista.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            lista.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+            lista.Controls.Add(CrearTarjetaCatalogo("Niveles", "E9D2", "niveles"), 0, 0);
+            lista.Controls.Add(CrearTarjetaCatalogo("Libros", "E8F1", "libros"), 1, 0);
+            lista.Controls.Add(CrearTarjetaCatalogo("Tipos de estudiante", "E8EC", "tiposEstudiante"), 0, 1);
+            lista.Controls.Add(CrearTarjetaCatalogo("Tipos de sangre", "E95E", "tiposSangre"), 1, 1);
+
+            // Separación entre tarjetas: a la derecha de la 1.ª columna y abajo de la 1.ª fila
+            foreach (Control tarjeta in lista.Controls)
+            {
+                tarjeta.Margin = new Padding(
+                    0,
+                    0,
+                    lista.GetColumn(tarjeta) == 0 ? 12 : 0,
+                    lista.GetRow(tarjeta) == 0 ? 12 : 0);
+            }
+
+            Panel contenedor = new Panel();
+            contenedor.Dock = DockStyle.Fill;
+            contenedor.Margin = new Padding(0);
+            contenedor.BackColor = Color.Transparent;
+            contenedor.Controls.Add(lista);
+
+            return contenedor;
+        }
+
+        private PanelRedondeado CrearTarjetaCatalogo(
             string texto,
             string icono,
-            Color color,
             string destino)
         {
-            BotonRedondeado boton = new BotonRedondeado();
+            PanelRedondeado tarjeta = CrearTarjeta();
+            tarjeta.Radio = 12;
+            tarjeta.Padding = new Padding(16, 8, 16, 8);
 
-            boton.Dock = DockStyle.Fill;
-            boton.Margin = new Padding(0, 0, 0, 8);
-            boton.Text = texto;
-            boton.Icono = icono;
-            boton.Alineacion = HorizontalAlignment.Left;
-            boton.Radio = 12;
-            boton.BackColor = color;
-            boton.ColorHover = AzulOscuro;
-            boton.ForeColor = FondoClaro;
-            boton.Font = new Font("Segoe UI Semibold", 11.5F);
+            Label lblTexto = new Label();
+            lblTexto.AutoSize = true;
+            lblTexto.Anchor = AnchorStyles.Left;
+            lblTexto.Margin = new Padding(0);
+            lblTexto.Text = texto;
+            lblTexto.Font = new Font("Segoe UI Semibold", 11F);
+            lblTexto.ForeColor = TextoOscuro;
+            lblTexto.BackColor = Color.Transparent;
 
-            ConectarAcceso(boton, destino);
+            tarjeta.Controls.Add(
+                CrearFilaConIcono(
+                    CrearCuadroIcono(icono, 36, 12F, out _),
+                    lblTexto,
+                    conFlecha: true));
 
-            return boton;
+            ConectarAcceso(tarjeta, destino);
+            ConectarHover(tarjeta, () => (Color.White, Borde, FondoHover, BordeHover));
+
+            return tarjeta;
+        }
+
+        // ---------- Clic y hover ----------
+
+        /// <summary>Conecta el clic del control y de todo lo que tiene adentro
+        /// (íconos y textos), para que responda donde sea que se haga clic.</summary>
+        private void ConectarAcceso(
+            Control control,
+            string destino)
+        {
+            control.Cursor = Cursors.Hand;
+            control.Click += (s, e) => AccesoClick?.Invoke(destino);
+
+            foreach (Control hijo in control.Controls)
+            {
+                ConectarAcceso(hijo, destino);
+            }
+        }
+
+        /// <summary>
+        /// Cambia fondo y borde de la tarjeta mientras el mouse está encima, también sobre sus
+        /// íconos y textos (cada uno avisa su propia entrada y salida). Los colores se piden cada vez,
+        /// por eso "Pendientes de pago" puede cambiarlos al saber si hay adeudos.
+        /// Regresa la función que pinta la tarjeta (true = mouse encima).
+        /// </summary>
+        private static Action<bool> ConectarHover(
+            PanelRedondeado tarjeta,
+            Func<(Color Fondo, Color Borde, Color FondoHover, Color BordeHover)> colores)
+        {
+            void Pintar(bool encima)
+            {
+                if (tarjeta.IsDisposed)
+                {
+                    return;
+                }
+
+                var c = colores();
+                tarjeta.BackColor = encima ? c.FondoHover : c.Fondo;
+                tarjeta.ColorBorde = encima ? c.BordeHover : c.Borde;
+
+                // Los hijos (cuadro del ícono, textos) toman el fondo de la tarjeta al repintarse
+                tarjeta.Invalidate(true);
+            }
+
+            void Enganchar(Control control)
+            {
+                control.MouseEnter += (s, e) => Pintar(true);
+
+                control.MouseLeave += (s, e) =>
+                {
+                    // Al pasar de la tarjeta a un texto de adentro también hay MouseLeave: se ignora
+                    if (tarjeta.IsDisposed
+                        || tarjeta.ClientRectangle.Contains(tarjeta.PointToClient(Cursor.Position)))
+                    {
+                        return;
+                    }
+
+                    Pintar(false);
+                };
+
+                foreach (Control hijo in control.Controls)
+                {
+                    Enganchar(hijo);
+                }
+            }
+
+            Enganchar(tarjeta);
+            Pintar(false);
+
+            return Pintar;
         }
 
         // ---------- Piezas reutilizables ----------
@@ -801,10 +1010,11 @@ namespace CISOFTNEW
 
                 control.Margin = esUltima
                     ? new Padding(0)
-                    : new Padding(0, 0, 14, 0);
+                    : new Padding(0, 0, 16, 0);
             }
         }
 
+        /// <summary>Tarjeta blanca con borde gris claro.</summary>
         private static PanelRedondeado CrearTarjeta()
         {
             PanelRedondeado tarjeta = new PanelRedondeado();
@@ -813,8 +1023,113 @@ namespace CISOFTNEW
             tarjeta.Radio = 14;
             tarjeta.Padding = new Padding(18, 14, 18, 14);
             tarjeta.BackColor = Color.White;
+            tarjeta.ColorBorde = Borde;
+            tarjeta.GrosorBorde = 1F;
 
             return tarjeta;
+        }
+
+        /// <summary>Cuadro redondeado azul claro con un ícono al centro.</summary>
+        private static PanelRedondeado CrearCuadroIcono(
+            string icono,
+            int lado,
+            float tamanoIcono,
+            out Label lblIcono)
+        {
+            PanelRedondeado cuadro = new PanelRedondeado();
+            cuadro.Size = new Size(lado, lado);
+            cuadro.Radio = 10;
+            cuadro.Padding = new Padding(0);
+            cuadro.Anchor = AnchorStyles.Left;
+            cuadro.BackColor = CuadroIcono;
+
+            lblIcono = CrearIcono(icono, tamanoIcono, Marino);
+            lblIcono.Dock = DockStyle.Fill;
+            lblIcono.TextAlign = ContentAlignment.MiddleCenter;
+            cuadro.Controls.Add(lblIcono);
+
+            return cuadro;
+        }
+
+        /// <summary>Ícono a la izquierda, textos al centro y, si se pide, la flecha › a la derecha.</summary>
+        private static TableLayoutPanel CrearFilaConIcono(
+            Control cuadro,
+            Control textos,
+            bool conFlecha)
+        {
+            TableLayoutPanel fila = new TableLayoutPanel();
+            fila.Dock = DockStyle.Fill;
+            fila.Margin = new Padding(0);
+            fila.BackColor = Color.Transparent;
+            fila.ColumnCount = 3;
+            fila.RowCount = 1;
+            fila.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            fila.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            fila.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            cuadro.Margin = new Padding(0, 0, 16, 0);
+
+            fila.Controls.Add(cuadro, 0, 0);
+            fila.Controls.Add(textos, 1, 0);
+
+            if (conFlecha)
+            {
+                Label lblFlecha = CrearIcono("E76C", 11F, Flecha);
+                lblFlecha.AutoSize = true;
+                lblFlecha.Anchor = AnchorStyles.Right;
+                lblFlecha.Margin = new Padding(8, 0, 0, 0);
+
+                fila.Controls.Add(lblFlecha, 2, 0);
+            }
+
+            return fila;
+        }
+
+        /// <summary>Título arriba y descripción abajo, centrados a la altura del ícono.</summary>
+        private static Control CrearTextos(
+            string titulo,
+            string descripcion)
+        {
+            Label lblTitulo = new Label();
+            lblTitulo.AutoSize = true;
+            lblTitulo.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            lblTitulo.Margin = new Padding(0);
+            lblTitulo.Text = titulo;
+            lblTitulo.Font = FuenteTituloTarjeta;
+            lblTitulo.ForeColor = TextoOscuro;
+            lblTitulo.BackColor = Color.Transparent;
+
+            Label lblDescripcion = new Label();
+            lblDescripcion.AutoSize = true;
+            lblDescripcion.Anchor = AnchorStyles.Left | AnchorStyles.Top;
+            lblDescripcion.Margin = new Padding(0);
+            lblDescripcion.Text = descripcion;
+            lblDescripcion.Font = FuenteDescripcion;
+            lblDescripcion.ForeColor = TextoSecundario;
+            lblDescripcion.BackColor = Color.Transparent;
+
+            return CrearTextos(lblTitulo, lblDescripcion);
+        }
+
+        private static Control CrearTextos(
+            Control arriba,
+            Control abajo)
+        {
+            TableLayoutPanel textos = new TableLayoutPanel();
+            textos.Dock = DockStyle.Fill;
+            textos.Margin = new Padding(0);
+            textos.BackColor = Color.Transparent;
+            textos.ColumnCount = 1;
+            textos.RowCount = 2;
+            textos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            textos.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            textos.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+            textos.Controls.Add(arriba, 0, 0);
+            textos.Controls.Add(abajo, 0, 1);
+
+            return textos;
         }
 
         private static Label CrearTituloSeccion(string texto)
@@ -824,8 +1139,8 @@ namespace CISOFTNEW
             titulo.Dock = DockStyle.Fill;
             titulo.Margin = new Padding(0);
             titulo.Text = texto;
-            titulo.Font = new Font("Segoe UI Semibold", 11F);
-            titulo.ForeColor = AzulPrimario;
+            titulo.Font = FuenteSeccion;
+            titulo.ForeColor = TextoOscuro;
             titulo.BackColor = Color.Transparent;
             titulo.TextAlign = ContentAlignment.MiddleLeft;
 

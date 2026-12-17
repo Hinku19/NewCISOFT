@@ -39,13 +39,13 @@ namespace CISOFTNEW
             tlpInicio.Location = new Point(32, 24);
             tlpInicio.Name = "tlpInicio";
             tlpInicio.RowCount = 6;
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));   // Encabezado
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));   // Título "Resumen" (pliega los indicadores)
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));  // Indicadores (0 cuando están ocultos)
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));   // Título "Academic"
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));   // Tarjetas Academic
-            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 240F));  // Catalogs + Administration
-            tlpInicio.Size = new Size(1000, 602);
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 82F));   // Encabezado: fecha, saludo y botones
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));   // "Resumen" y botón "Ocultar datos"
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));  // Indicadores (0 cuando están ocultos; ver AltoIndicadores)
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));   // Título "Académico"
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F));  // Tarjetas de Académico
+            tlpInicio.RowStyles.Add(new RowStyle(SizeType.Absolute, 214F));  // Administración + Catálogos
+            tlpInicio.Size = new Size(1000, 610);
             tlpInicio.TabIndex = 0;
             //
             // Inicio
@@ -53,7 +53,7 @@ namespace CISOFTNEW
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;
-            BackColor = Color.FromArgb(238, 244, 237);
+            BackColor = Color.FromArgb(242, 244, 245);
             Controls.Add(tlpInicio);
             Name = "Inicio";
             Padding = new Padding(32, 24, 32, 24);
