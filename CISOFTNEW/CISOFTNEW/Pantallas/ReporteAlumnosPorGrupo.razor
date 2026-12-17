@@ -349,13 +349,11 @@
                 ? $"Alumnos del grupo {lista[0].Curso}"
                 : $"Alumnos por grupo {etapa}";
 
-            string ruta = await Task.Run(() => Exportar.GuardarCSV(nombre, encabezados, filas));
+            // El archivo se abre solo; no se muestra dónde quedó
+            await Task.Run(() => Exportar.GuardarCSV(nombre, encabezados, filas));
 
-            int total = lista.Sum(g => g.Alumnos.Count);
-            mensaje = $"Archivo guardado en {ruta} ({total} {(total == 1 ? "alumno" : "alumnos")})";
             if (sinAlumnos.Count > 0)
-                mensaje += $". No se incluyeron por no tener alumnos activos: {string.Join(", ", sinAlumnos)}";
-            mensaje += ".";
+                mensaje = $"No se incluyeron por no tener alumnos activos: {string.Join(", ", sinAlumnos)}.";
         }
         catch (Exception ex)
         {

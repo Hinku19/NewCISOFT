@@ -110,12 +110,18 @@
 
     <div class="campo" style="width: 150px">
         <label for="desde">Desde</label>
-        <input id="desde" type="date" class="control" @bind="desde" @bind:after="Cargar" />
+        @* min/max: el calendario no deja elegir después de "Hasta" ni días que aún no llegan *@
+        <input id="desde" type="date" class="control"
+               max="@Iso(hasta)"
+               @bind="desde" @bind:after="CambiarDesde" />
     </div>
 
     <div class="campo" style="width: 150px">
         <label for="hasta">Hasta</label>
-        <input id="hasta" type="date" class="control" @bind="hasta" @bind:after="Cargar" />
+        @* min/max: el calendario no deja elegir antes de "Desde" ni días que aún no llegan *@
+        <input id="hasta" type="date" class="control"
+               min="@Iso(desde)" max="@Iso(DateTime.Today)"
+               @bind="hasta" @bind:after="CambiarHasta" />
     </div>
 
     <div class="campo" style="width: 140px">
@@ -127,12 +133,6 @@
         </select>
     </div>
 
-    @if (desde is not null || hasta is not null)
-    {
-        <button type="button" class="btn btn-secundario" title="Quitar el rango de fechas" @onclick="QuitarFechas">
-            Quitar fechas
-        </button>
-    }
 </section>
 
 @if (mensaje is not null)
@@ -226,8 +226,9 @@
     private List<Alumno> sugerencias = new();
     private Alumno? elegido;
 
-    private DateTime? desde;
-    private DateTime? hasta;
+    // Abren en el día de hoy; siempre tienen fecha (ver CambiarDesde y CambiarHasta)
+    private DateTime desde = DateTime.Today;
+    private DateTime hasta = DateTime.Today;
     private string estatus = "";   // "" = todos, "1" = aplicados, "0" = cancelados
 
     private List<PagoReporte> pagos = new();
@@ -333,10 +334,33 @@
         Cargar();
     }
 
-    private void QuitarFechas()
+    /// <summary>Formato que piden min y max de un input date ("2026-12-17").</summary>
+    private static string Iso(DateTime fecha) => fecha.ToString("yyyy-MM-dd");
+
+    /// <summary>
+    /// El calendario ya bloquea las fechas fuera de rango, pero escribiéndolas a mano sí entran:
+    /// aquí se corrigen. Vacía o futura = hoy; después de "Hasta" = se queda igual a "Hasta".
+    /// </summary>
+    private void CambiarDesde()
     {
-        desde = null;
-        hasta = null;
+        if (desde == default || desde > DateTime.Today)
+            desde = DateTime.Today;
+
+        if (desde > hasta)
+            desde = hasta;
+
+        Cargar();
+    }
+
+    /// <summary>Vacía o futura = hoy; antes de "Desde" = se queda igual a "Desde".</summary>
+    private void CambiarHasta()
+    {
+        if (hasta == default || hasta > DateTime.Today)
+            hasta = DateTime.Today;
+
+        if (hasta < desde)
+            hasta = desde;
+
         Cargar();
     }
 
@@ -358,12 +382,6 @@
 
         if (FaltaElegir is not null || (alcance != "alumno" && Periodo is null))
             return;
-
-        if (desde is not null && hasta is not null && hasta < desde)
-        {
-            mensaje = "La fecha \"Hasta\" no puede ser antes de \"Desde\".";
-            return;
-        }
 
         try
         {
@@ -388,8 +406,9 @@
         if (alcance == "grupo" && GrupoElegido is not null)
             partes.Add($"Grupo {GrupoElegido.Nombre}");
 
-        if (desde is not null || hasta is not null)
-            partes.Add($"Fechas {desde?.ToString("dd/MM/yyyy") ?? "inicio"} a {hasta?.ToString("dd/MM/yyyy") ?? "hoy"}");
+        partes.Add(desde == hasta
+            ? $"Fecha {desde:dd/MM/yyyy}"
+            : $"Fechas {desde:dd/MM/yyyy} a {hasta:dd/MM/yyyy}");
 
         if (estatus != "")
             partes.Add(estatus == "1" ? "Solo aplicados" : "Solo cancelados");
@@ -459,9 +478,8 @@
             }).ToList();
 
             string nombre = NombreArchivo();
-            string ruta = await Task.Run(() => Exportar.GuardarCSV(nombre, encabezados, filas));
-
-            mensaje = $"Archivo guardado en {ruta} ({pagos.Count} {(pagos.Count == 1 ? "abono" : "abonos")}).";
+            // El archivo se abre solo; no se muestra dónde quedó
+            await Task.Run(() => Exportar.GuardarCSV(nombre, encabezados, filas));
         }
         catch (Exception ex)
         {
