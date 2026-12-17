@@ -55,22 +55,12 @@
                         <span class="insignia alerta">@avisoStg</span>
                     }
                 }
-                else
-                {
-                    <span class="ayuda">
-                        No es la matrícula. Opcional: con este número se rellenan identidad, contacto,
-                        domicilio y datos médicos. También puedes capturar a mano.
-                    </span>
-                }
             </div>
         }
         else
         {
             <div class="alta-stg-buscar">
                 <input id="stg" class="control" readonly value="@alumno.NoClienteStg" />
-            </div>
-            <div class="alta-stg-estado">
-                <span class="ayuda">Cliente del sistema STG (no es la matrícula). Ya no se cambia desde aquí.</span>
             </div>
         }
     </section>
@@ -139,7 +129,6 @@
     <div class="alta-sec" role="group" aria-labelledby="h-contacto">
         <div class="alta-sec-titulo">
             <h3 id="h-contacto">Contacto</h3>
-            <span class="ayuda">Al menos un teléfono o celular.</span>
         </div>
         <div class="rejilla rejilla-4">
             <div class="campo span-2">
@@ -278,7 +267,7 @@
             <div class="campo">
                 <label for="tipo">Tipo de inscripción</label>
                 <input id="tipo" class="control" readonly value="@SoloLectura(alumno.Tipo, "Se asigna en la inscripción")" />
-                <span class="ayuda">Viene de Inscripciones. No viene de STG.</span>
+                <span class="ayuda">Viene de Inscripciones.</span>
             </div>
             <div class="campo">
                 <label for="grupo">Grupo</label>

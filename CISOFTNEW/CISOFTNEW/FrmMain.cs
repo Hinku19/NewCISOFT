@@ -638,8 +638,37 @@ namespace CISOFTNEW
 
         private void MostrarDashboard()
         {
-            MostrarControl(
-                new Inicio(_session.UserName));
+            Inicio inicio = new Inicio(_session.UserName);
+
+            // BeginInvoke: el cambio de pantalla espera a que termine el clic,
+            // porque MostrarControl libera (Dispose) el Inicio que tiene el botón.
+            inicio.NuevoAlumnoClick += (s, e) =>
+                BeginInvoke(new Action(() => MostrarControl(new PantallaBlazor("/alumnos/nuevo"))));
+
+            inicio.RegistrarPagoClick += (s, e) =>
+                BeginInvoke(new Action(() => AbrirPagos()));
+
+            inicio.AccesoClick += destino =>
+                BeginInvoke(new Action(() => AbrirAcceso(destino)));
+
+            MostrarControl(inicio);
+        }
+
+        /// <summary>Abre la pantalla de un acceso del Inicio (tarjetas, catálogos y administración).</summary>
+        private void AbrirAcceso(string destino)
+        {
+            switch (destino)
+            {
+                case "alumnos": AbrirStudents(); break;
+                case "maestros": AbrirTeachers(); break;
+                case "grupos": AbrirGrupos(); break;
+                case "niveles": AbrirLevels(); break;
+                case "libros": AbrirBooks(); break;
+                case "tiposEstudiante": AbrirTiposEstudiante(); break;
+                case "tiposSangre": AbrirTiposSangre(); break;
+                case "pagos": AbrirPagos(); break;
+                case "reportes": AbrirReportes(); break;
+            }
         }
 
         private void FrmMain_FormClosing(object sender, FormClosingEventArgs e)

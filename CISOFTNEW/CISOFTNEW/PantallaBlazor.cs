@@ -47,6 +47,7 @@ namespace CISOFTNEW
             servicios.AddSingleton<ServicioEvaluaciones>();
             servicios.AddSingleton<ServicioReportes>();
             servicios.AddSingleton<ServicioExportar>();
+            servicios.AddSingleton<ServicioPagos>();
 
             return servicios.BuildServiceProvider();
         }

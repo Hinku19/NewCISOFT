@@ -69,6 +69,14 @@ namespace CISOFTNEW.Servicios
                 "E734",
                 "/reportes/asistencia-calificacion-perfecta"),
 
+            new Reporte(
+                "pagos",
+                "Reporte de pagos",
+                "Abonos aplicados y cancelados de un periodo, de un grupo o el historial de un alumno, con factura, importe, fecha y estatus. Filtra por fechas y estatus. En PDF o en Excel.",
+                "Pagos",
+                "E8C7",
+                "/reportes/pagos"),
+
         };
 
         public IReadOnlyList<string> Categorias =>

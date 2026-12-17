@@ -10,7 +10,8 @@ namespace CISOFTNEW
 {
     /// <summary>Pantalla de inicio (dashboard) que se muestra dentro de FrmMain.
     /// Los indicadores de alumnos y grupos activos se leen de la base; "Pendientes de pago"
-    /// todavía muestra "—" y los clics de las tarjetas no hacen nada.</summary>
+    /// todavía muestra "—". Los accesos (botones, tarjetas y filas) avisan con eventos
+    /// y FrmMain abre la pantalla que corresponde.</summary>
     public partial class Inicio : UserControl
     {
         // Colores del diseño (inspo/socoada_home_redesign.html)
@@ -316,6 +317,7 @@ namespace CISOFTNEW
 
         // ---------- Encabezado: fecha, saludo y accesos rápidos ----------
 
+
         private Control CrearEncabezado(string nombreUsuario)
         {
             TableLayoutPanel encabezado = CrearTabla(2);
@@ -368,6 +370,7 @@ namespace CISOFTNEW
             btnNewStudent.ColorHover = AzulOscuro;
             btnNewStudent.ForeColor = FondoClaro;
             btnNewStudent.Font = new Font("Segoe UI Semibold", 10.5F);
+            btnNewStudent.Click += (s,e) => NuevoAlumnoClick?.Invoke(this, EventArgs.Empty);
 
             BotonRedondeado btnRegisterPayment = new BotonRedondeado();
             btnRegisterPayment.Text = "Registrar pago";
@@ -380,6 +383,7 @@ namespace CISOFTNEW
             btnRegisterPayment.ColorBorde = AzulPrimario;
             btnRegisterPayment.GrosorBorde = 1F;
             btnRegisterPayment.Font = new Font("Segoe UI Semibold", 10.5F);
+            btnRegisterPayment.Click += (s,e) => RegistrarPagoClick?.Invoke(this, EventArgs.Empty);
 
             acciones.Controls.Add(btnNewStudent);
             acciones.Controls.Add(btnRegisterPayment);
@@ -388,6 +392,28 @@ namespace CISOFTNEW
             encabezado.Controls.Add(acciones, 1, 0);
 
             return encabezado;
+        }
+
+        public event EventHandler? NuevoAlumnoClick;
+        public event EventHandler? RegistrarPagoClick;
+
+        /// <summary>Clic en una tarjeta de módulo, fila de catálogo o botón de administración.
+        /// Manda el destino ("alumnos", "maestros", "pagos"...); FrmMain decide qué abrir.</summary>
+        public event Action<string>? AccesoClick;
+
+        /// <summary>Conecta el clic del control y de todo lo que tiene adentro
+        /// (íconos y textos), para que responda donde sea que se haga clic.</summary>
+        private void ConectarAcceso(
+            Control control,
+            string destino)
+        {
+            control.Cursor = Cursors.Hand;
+            control.Click += (s, e) => AccesoClick?.Invoke(destino);
+
+            foreach (Control hijo in control.Controls)
+            {
+                ConectarAcceso(hijo, destino);
+            }
         }
 
         private static string ObtenerSaludo()
@@ -478,17 +504,17 @@ namespace CISOFTNEW
             TableLayoutPanel academic = CrearTabla(3);
 
             academic.Controls.Add(
-                CrearTarjetaModulo("Alumnos", "Registro y seguimiento", "E716"),
+                CrearTarjetaModulo("Alumnos", "Registro y seguimiento", "E716", "alumnos"),
                 0,
                 0);
 
             academic.Controls.Add(
-                CrearTarjetaModulo("Maestros", "Personal y horarios", "E77B"),
+                CrearTarjetaModulo("Maestros", "Personal y horarios", "E77B", "maestros"),
                 1,
                 0);
 
             academic.Controls.Add(
-                CrearTarjetaModulo("Grupos", "Grupos y clases", "E7BE"),
+                CrearTarjetaModulo("Grupos", "Grupos y clases", "E7BE", "grupos"),
                 2,
                 0);
 
@@ -500,7 +526,8 @@ namespace CISOFTNEW
         private PanelRedondeado CrearTarjetaModulo(
             string titulo,
             string descripcion,
-            string icono)
+            string icono,
+            string destino)
         {
             PanelRedondeado tarjeta = CrearTarjeta();
             tarjeta.Cursor = Cursors.Hand;
@@ -537,6 +564,8 @@ namespace CISOFTNEW
             tarjeta.Controls.Add(cuadroIcono);
             tarjeta.Controls.Add(lblTitulo);
             tarjeta.Controls.Add(lblDescripcion);
+
+            ConectarAcceso(tarjeta, destino);
 
             return tarjeta;
         }
@@ -583,11 +612,11 @@ namespace CISOFTNEW
             lista.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             lista.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
 
-            lista.Controls.Add(CrearFilaCatalogo("Niveles", "E9D2", true), 0, 0);
+            lista.Controls.Add(CrearFilaCatalogo("Niveles", "E9D2", true, "niveles"), 0, 0);
             // lista.Controls.Add(CrearFilaCatalogo("Etapas", "E7C1", true), 0, 1);
-            lista.Controls.Add(CrearFilaCatalogo("Libros", "E8F1", true), 0, 1);
-            lista.Controls.Add(CrearFilaCatalogo("Tipos de estudiante", "E8EC", true), 0, 2);
-            lista.Controls.Add(CrearFilaCatalogo("Tipos de sangre", "E95E", false), 0, 3);
+            lista.Controls.Add(CrearFilaCatalogo("Libros", "E8F1", true, "libros"), 0, 1);
+            lista.Controls.Add(CrearFilaCatalogo("Tipos de estudiante", "E8EC", true, "tiposEstudiante"), 0, 2);
+            lista.Controls.Add(CrearFilaCatalogo("Tipos de sangre", "E95E", false, "tiposSangre"), 0, 3);
 
             tarjeta.Controls.Add(lista);
 
@@ -597,7 +626,8 @@ namespace CISOFTNEW
         private Panel CrearFilaCatalogo(
             string texto,
             string icono,
-            bool conSeparador)
+            bool conSeparador,
+            string destino)
         {
             Panel fila = new Panel();
             fila.Dock = DockStyle.Fill;
@@ -638,6 +668,8 @@ namespace CISOFTNEW
                 fila.Controls.Add(separador);
             }
 
+            ConectarAcceso(fila, destino);
+
             return fila;
         }
 
@@ -655,12 +687,12 @@ namespace CISOFTNEW
             administracion.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             administracion.Controls.Add(
-                CrearBotonAdministracion("Pagos", "E8C7", AzulPrimario),
+                CrearBotonAdministracion("Pagos", "E8C7", AzulPrimario, "pagos"),
                 0,
                 0);
 
             administracion.Controls.Add(
-                CrearBotonAdministracion("Reportes", "E9F9", AzulSecundario),
+                CrearBotonAdministracion("Reportes", "E9F9", AzulSecundario, "reportes"),
                 0,
                 1);
 
@@ -670,7 +702,8 @@ namespace CISOFTNEW
         private BotonRedondeado CrearBotonAdministracion(
             string texto,
             string icono,
-            Color color)
+            Color color,
+            string destino)
         {
             BotonRedondeado boton = new BotonRedondeado();
 
@@ -684,6 +717,8 @@ namespace CISOFTNEW
             boton.ColorHover = AzulOscuro;
             boton.ForeColor = FondoClaro;
             boton.Font = new Font("Segoe UI Semibold", 11.5F);
+
+            ConectarAcceso(boton, destino);
 
             return boton;
         }

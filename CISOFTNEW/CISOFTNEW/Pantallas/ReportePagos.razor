@@ -1,0 +1,484 @@
+@page "/reportes/pagos"
+@using System.Globalization
+@using CISOFTNEW.Servicios.Pdf
+@inject ServicioPagos Pagos
+@inject ServicioGrupos Grupos
+@inject ServicioAlumnos Alumnos
+@inject ServicioExportar Exportar
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="/reportes">Reportes</a> / Pagos</div>
+        <h1>Reporte de pagos</h1>
+        <p class="subtitulo">
+            Abonos aplicados y cancelados por periodo, grupo o alumno, con factura, importe, fecha y estatus.
+            @if (alcance == "alumno")
+            {
+                <span class="insignia activo">Por alumno · historial completo</span>
+            }
+        </p>
+    </div>
+    <div class="acciones no-imprimir">
+        <button type="button" class="btn btn-secundario"
+                disabled="@(pagos.Count == 0 || generando)"
+                title="Un renglón por abono, para filtrar y ordenar en Excel"
+                @onclick="GenerarExcel">
+            <span class="ico" aria-hidden="true">&#xE9F9;</span> Exportar a Excel
+        </button>
+        <button type="button" class="btn btn-primario"
+                disabled="@(pagos.Count == 0 || generando)"
+                @onclick="GenerarPdf">
+            <span class="ico" aria-hidden="true">&#xEA90;</span> @(generando ? "Generando…" : "Generar PDF")
+        </button>
+    </div>
+</header>
+
+<section class="tarjeta filtros compactos" style="flex-wrap: wrap" aria-label="Filtros del reporte">
+    <div class="campo" style="width: 170px">
+        <label for="alcance">Mostrar</label>
+        <select id="alcance" class="control" @bind="alcance" @bind:after="CambiarAlcance">
+            <option value="todos">Todos los alumnos</option>
+            <option value="grupo">Por grupo</option>
+            <option value="alumno">Por alumno</option>
+        </select>
+    </div>
+
+    @if (alcance != "alumno")
+    {
+        <div class="campo" style="width: 180px">
+            <label for="periodo">Periodo</label>
+            <select id="periodo" class="control" @bind="periodoId" @bind:after="CambiarPeriodo">
+                @foreach (var p in periodos)
+                {
+                    <option value="@p.Id">@p.Codigo · @p.Estado</option>
+                }
+            </select>
+        </div>
+    }
+
+    @if (alcance == "grupo")
+    {
+        <div class="campo" style="width: 300px">
+            <label for="grupo">Grupo</label>
+            <select id="grupo" class="control" @bind="grupoId" @bind:after="Cargar">
+                <option value="0">Elige un grupo</option>
+                @foreach (var g in grupos)
+                {
+                    <option value="@g.Id">@TextoGrupo(g)</option>
+                }
+            </select>
+        </div>
+    }
+
+    @if (alcance == "alumno")
+    {
+        <div class="campo" style="flex: 1; min-width: 260px; position: relative">
+            <label for="buscar">Alumno</label>
+            @if (elegido is null)
+            {
+                <input id="buscar" type="search" class="control" autocomplete="off"
+                       placeholder="Escribe matrícula o nombre"
+                       @bind="busqueda" @bind:event="oninput" @bind:after="BuscarAlumnos" />
+                @if (sugerencias.Count > 0)
+                {
+                    <div class="tarjeta" role="listbox"
+                         style="position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin-top: 4px; padding: 4px; max-height: 260px; overflow-y: auto">
+                        @foreach (var a in sugerencias)
+                        {
+                            var alumno = a;
+                            <button type="button" class="btn" role="option"
+                                    style="display: block; width: 100%; text-align: left; height: auto; padding: 6px 10px"
+                                    @onclick="() => ElegirAlumno(alumno)">
+                                <strong>@alumno.Matricula</strong> · @alumno.NombreCompleto
+                            </button>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="control" style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                    <span><strong>@elegido.Matricula</strong> · @elegido.NombreCompleto</span>
+                    <button type="button" class="btn btn-icono" title="Elegir otro alumno"
+                            aria-label="Quitar alumno elegido" @onclick="QuitarAlumno">
+                        <span class="ico" aria-hidden="true">&#xE711;</span>
+                    </button>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="campo" style="width: 150px">
+        <label for="desde">Desde</label>
+        <input id="desde" type="date" class="control" @bind="desde" @bind:after="Cargar" />
+    </div>
+
+    <div class="campo" style="width: 150px">
+        <label for="hasta">Hasta</label>
+        <input id="hasta" type="date" class="control" @bind="hasta" @bind:after="Cargar" />
+    </div>
+
+    <div class="campo" style="width: 140px">
+        <label for="estatus">Estatus</label>
+        <select id="estatus" class="control" @bind="estatus" @bind:after="Cargar">
+            <option value="">Todos</option>
+            <option value="1">Aplicados</option>
+            <option value="0">Cancelados</option>
+        </select>
+    </div>
+
+    @if (desde is not null || hasta is not null)
+    {
+        <button type="button" class="btn btn-secundario" title="Quitar el rango de fechas" @onclick="QuitarFechas">
+            Quitar fechas
+        </button>
+    }
+</section>
+
+@if (mensaje is not null)
+{
+    <div class="vacio" role="alert">@mensaje</div>
+}
+
+<section class="tarjeta tabla-contenedor" aria-label="Vista previa">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudieron cargar los pagos. @errorCarga</div>
+    }
+    else if (FaltaElegir is not null)
+    {
+        <div class="vacio">@FaltaElegir</div>
+    }
+    else if (pagos.Count == 0)
+    {
+        <div class="vacio">No hay pagos con estos filtros.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Id del alumno</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Id de inscripción</th>
+                    @if (alcance == "alumno")
+                    {
+                        <th scope="col">Periodo</th>
+                    }
+                    <th scope="col">Factura</th>
+                    <th scope="col" style="text-align: right">Pago</th>
+                    <th scope="col">Fecha de pago</th>
+                    <th scope="col">Estatus</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in PaginaActual)
+                {
+                    <tr>
+                        <td>@p.Matricula</td>
+                        <td>@p.Nombre</td>
+                        <td class="texto-sec">@p.InscripcionId</td>
+                        @if (alcance == "alumno")
+                        {
+                            <td class="texto-sec">@p.Periodo</td>
+                        }
+                        <td>@p.Factura</td>
+                        <td style="text-align: right">@PagosPdf.Dinero(p.Importe)</td>
+                        <td class="texto-sec">@p.Fecha?.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="insignia @(p.Aplicado ? "activo" : "inactivo")">@p.Estatus</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@Resumen</span>
+        <nav class="paginacion" aria-label="Paginación">
+            <button type="button" class="btn btn-icono" aria-label="Página anterior"
+                    disabled="@(pagina <= 1)" @onclick="() => pagina--">
+                <span class="ico" aria-hidden="true">&#xE76B;</span>
+            </button>
+            <span>Página @pagina de @TotalPaginas</span>
+            <button type="button" class="btn btn-icono" aria-label="Página siguiente"
+                    disabled="@(pagina >= TotalPaginas)" @onclick="() => pagina++">
+                <span class="ico" aria-hidden="true">&#xE76C;</span>
+            </button>
+        </nav>
+    </div>
+</section>
+
+@code {
+    private const int TamanoPagina = 15;
+
+    // "todos" (del periodo), "grupo" o "alumno" (su historial completo, de todos los periodos)
+    private string alcance = "todos";
+
+    private List<PeriodoEscolar> periodos = new();
+    private int periodoId;
+    private List<Grupo> grupos = new();
+    private int grupoId;
+
+    private bool alumnosCargados;
+    private string busqueda = "";
+    private List<Alumno> sugerencias = new();
+    private Alumno? elegido;
+
+    private DateTime? desde;
+    private DateTime? hasta;
+    private string estatus = "";   // "" = todos, "1" = aplicados, "0" = cancelados
+
+    private List<PagoReporte> pagos = new();
+    private int pagina = 1;
+    private string? errorCarga;
+    private string? mensaje;
+    private bool generando;
+
+    private PeriodoEscolar? Periodo => periodos.FirstOrDefault(p => p.Id == periodoId);
+    private Grupo? GrupoElegido => grupos.FirstOrDefault(g => g.Id == grupoId);
+
+    /// <summary>Qué falta elegir para poder mostrar pagos; null = nada.</summary>
+    private string? FaltaElegir =>
+        alcance == "grupo" && grupoId == 0 ? "Elige un grupo para ver sus pagos."
+        : alcance == "alumno" && elegido is null ? "Busca y elige un alumno para ver su historial de pagos."
+        : null;
+
+    private static string TextoGrupo(Grupo g) =>
+        $"{(g.Codigo > 0 ? $"{g.Codigo} · {g.Nombre}" : g.Nombre)} · {g.Maestro}";
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            periodos = Grupos.Periodos();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+            return;
+        }
+
+        // Abre en el periodo activo (o el más reciente)
+        periodoId = (Grupos.PeriodoActivo ?? periodos.FirstOrDefault())?.Id ?? 0;
+        CambiarPeriodo();
+    }
+
+    private void CambiarAlcance()
+    {
+        grupoId = 0;
+        elegido = null;
+        busqueda = "";
+        sugerencias = new();
+
+        if (alcance == "alumno" && !alumnosCargados)
+        {
+            try
+            {
+                Alumnos.CargarAlumnos();
+                alumnosCargados = true;
+            }
+            catch (Exception ex)
+            {
+                mensaje = $"No se pudo cargar la lista de alumnos. {ex.Message}";
+            }
+        }
+
+        Cargar();
+    }
+
+    private void CambiarPeriodo()
+    {
+        grupoId = 0;
+        grupos = new();
+
+        if (Periodo is not null)
+        {
+            try
+            {
+                grupos = Grupos.GruposDelPeriodo(Periodo.Id)
+                    .OrderBy(g => g.Codigo)
+                    .ThenBy(g => g.Nombre)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                errorCarga = ex.Message;
+            }
+        }
+
+        Cargar();
+    }
+
+    private void BuscarAlumnos()
+    {
+        var q = busqueda.Trim();
+        sugerencias = q.Length < 2
+            ? new()
+            : Alumnos.Buscar(q, "", "", "").Take(10).ToList();
+    }
+
+    private void ElegirAlumno(Alumno a)
+    {
+        elegido = a;
+        busqueda = "";
+        sugerencias = new();
+        Cargar();
+    }
+
+    private void QuitarAlumno()
+    {
+        elegido = null;
+        Cargar();
+    }
+
+    private void QuitarFechas()
+    {
+        desde = null;
+        hasta = null;
+        Cargar();
+    }
+
+    /// <summary>Filtros que se mandan al SP. Por alumno no se filtra por periodo: es su historial.</summary>
+    private FiltroPagos Filtro() => new(
+        alcance == "alumno" ? null : Periodo?.Id,
+        alcance == "grupo" && grupoId != 0 ? grupoId : null,
+        alcance == "alumno" && int.TryParse(elegido?.Matricula, out int matricula) ? matricula : null,
+        desde,
+        hasta,
+        estatus == "" ? null : estatus == "1");
+
+    private void Cargar()
+    {
+        mensaje = null;
+        errorCarga = null;
+        pagos = new();
+        pagina = 1;
+
+        if (FaltaElegir is not null || (alcance != "alumno" && Periodo is null))
+            return;
+
+        if (desde is not null && hasta is not null && hasta < desde)
+        {
+            mensaje = "La fecha \"Hasta\" no puede ser antes de \"Desde\".";
+            return;
+        }
+
+        try
+        {
+            pagos = Pagos.Reporte(Filtro());
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+        }
+    }
+
+    /// <summary>Lo elegido en palabras, para el PDF y el nombre del archivo.</summary>
+    private string TextoFiltros()
+    {
+        var partes = new List<string>();
+
+        if (alcance == "alumno" && elegido is not null)
+            partes.Add($"Alumno {elegido.Matricula} · historial completo");
+        else if (Periodo is not null)
+            partes.Add($"Periodo {Periodo.Codigo}");
+
+        if (alcance == "grupo" && GrupoElegido is not null)
+            partes.Add($"Grupo {GrupoElegido.Nombre}");
+
+        if (desde is not null || hasta is not null)
+            partes.Add($"Fechas {desde?.ToString("dd/MM/yyyy") ?? "inicio"} a {hasta?.ToString("dd/MM/yyyy") ?? "hoy"}");
+
+        if (estatus != "")
+            partes.Add(estatus == "1" ? "Solo aplicados" : "Solo cancelados");
+
+        return string.Join(" · ", partes);
+    }
+
+    private string NombreArchivo() =>
+        alcance == "alumno" && elegido is not null ? $"Pagos del alumno {elegido.Matricula}"
+        : alcance == "grupo" && GrupoElegido is not null ? $"Pagos del grupo {GrupoElegido.Nombre}"
+        : $"Pagos del periodo {Periodo?.Codigo}";
+
+    private async Task GenerarPdf()
+    {
+        if (pagos.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();   // que se vea "Generando…" antes de armar el PDF
+
+        try
+        {
+            var documento = new PagosPdf(pagos, TextoFiltros(), DateTime.Now);
+            string nombre = NombreArchivo();
+            await Task.Run(() => Exportar.GuardarPDF(nombre, documento));
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el PDF. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    /// <summary>Los mismos abonos en un CSV (se abre en Excel), con periodo y grupo para filtrar.</summary>
+    private async Task GenerarExcel()
+    {
+        if (pagos.Count == 0)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();
+
+        try
+        {
+            var encabezados = new[]
+            {
+                "Id del alumno", "Nombre", "Id de inscripción", "Periodo", "Grupo",
+                "Factura", "Pago", "Fecha de pago", "Estatus"
+            };
+
+            var filas = pagos.Select(p => (IEnumerable<object?>)new object?[]
+            {
+                p.Matricula,
+                p.Nombre,
+                p.InscripcionId,
+                p.Periodo,
+                p.Grupo,
+                p.Factura,
+                p.Importe.ToString("0.00", CultureInfo.InvariantCulture),
+                p.Fecha?.ToString("dd/MM/yyyy"),
+                p.Estatus
+            }).ToList();
+
+            string nombre = NombreArchivo();
+            string ruta = await Task.Run(() => Exportar.GuardarCSV(nombre, encabezados, filas));
+
+            mensaje = $"Archivo guardado en {ruta} ({pagos.Count} {(pagos.Count == 1 ? "abono" : "abonos")}).";
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo exportar. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    private int TotalPaginas => Math.Max(1, (int)Math.Ceiling(pagos.Count / (double)TamanoPagina));
+
+    private IEnumerable<PagoReporte> PaginaActual =>
+        pagos.Skip((pagina - 1) * TamanoPagina).Take(TamanoPagina);
+
+    private string Resumen => pagos.Count == 0
+        ? "Sin resultados"
+        : $"Mostrando {(pagina - 1) * TamanoPagina + 1}–{Math.Min(pagina * TamanoPagina, pagos.Count)} de {pagos.Count} abonos";
+}
