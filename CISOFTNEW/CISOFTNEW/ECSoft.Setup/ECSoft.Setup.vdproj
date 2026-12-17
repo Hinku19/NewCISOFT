@@ -37,7 +37,7 @@
         "DisplayName" = "8:Release"
         "IsDebugOnly" = "11:FALSE"
         "IsReleaseOnly" = "11:TRUE"
-        "OutputFilename" = "8:Release\\ECSoft.Setup.msi"
+        "OutputFilename" = "8:Release\\ECSoft.msi"
         "PackageFilesAs" = "3:2"
         "PackageFileSize" = "3:-2147483648"
         "CabType" = "3:1"
@@ -64,6 +64,16 @@
         {
             "LaunchCondition"
             {
+                "{A06ECF26-33A3-4562-8140-9B0E340D4F24}:_B4D9ECD387E44925B3EC07229429B261"
+                {
+                "Name" = "8:.NET Core"
+                "Message" = "8:[VSDNETCOREMSG]"
+                "AllowLaterVersions" = "11:FALSE"
+                "InstallUrl" = "8:https://dotnet.microsoft.com/download/dotnet-core/[NetCoreVerMajorDotMinor]"
+                "IsNETCore" = "11:TRUE"
+                "Architecture" = "2:0"
+                "Runtime" = "2:0"
+                }
             }
         }
         "File"
@@ -98,7 +108,7 @@
             }
             "{3C67513D-01DD-4637-8A68-80971EB9504F}:_76162CCD6EA349DAA7ED511B4F1A5E40"
             {
-            "DefaultLocation" = "8:[ProgramFilesFolder][Manufacturer]\\[ProductName]"
+            "DefaultLocation" = "8:[ProgramFilesFolder]ECSoft"
             "Name" = "8:#1925"
             "AlwaysCreate" = "11:FALSE"
             "Condition" = "8:"
@@ -125,7 +135,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:ECSoft.Setup"
         "ProductCode" = "8:{6FB1C07E-E2E2-45C8-A0AE-E99FDD377E3D}"
-        "PackageCode" = "8:{D2DAE7F2-F387-481A-9720-9859EB137522}"
+        "PackageCode" = "8:{B3650A50-688A-4935-843F-C6093A067BA2}"
         "UpgradeCode" = "8:{E7FD351D-82A6-4581-A4A1-8661A730AE7A}"
         "AspNetVersion" = "8:2.0.50727.0"
         "RestartWWWService" = "11:FALSE"
@@ -646,7 +656,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_4F3AF9A84D4149CE8C141393A196ED69"
             {
-            "SourcePath" = "8:"
+            "SourcePath" = "8:..\\obj\\Release\\net10.0-windows\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_76162CCD6EA349DAA7ED511B4F1A5E40"

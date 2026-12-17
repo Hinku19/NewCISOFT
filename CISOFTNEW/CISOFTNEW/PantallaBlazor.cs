@@ -21,7 +21,8 @@ namespace CISOFTNEW
 
             blazor.Dock = DockStyle.Fill;
             blazor.HostPage = @"wwwroot\index.html";
-            blazor.StartPath = rutaInicial;
+            //blazor.StartPath = rutaInicial;
+            blazor.StartPath = (rutaInicial ?? string.Empty).Trim().Trim('/');
             blazor.Services = Servicios;
             blazor.RootComponents.Add<App>("#app");
 
