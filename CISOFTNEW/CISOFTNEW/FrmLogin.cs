@@ -12,6 +12,8 @@ namespace CISOFTNEW
         {
             InitializeComponent();
 
+            MostrarServidorConfigurado();
+
             CentrarPanelLogin();
 
             RedondearPanel(pnlLogin, 20);
@@ -222,6 +224,26 @@ namespace CISOFTNEW
             if (e.KeyChar == (char)Keys.Enter)
             {
                 btnLogin.Focus();
+            }
+        }
+
+        private void MostrarServidorConfigurado()
+        {
+            try
+            {
+                using (var conexion =
+                    CISOFTDataOperations.Database.Connection.NewCiSoft())
+                {
+                    var configuracion =
+                        new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(
+                            conexion.ConnectionString);
+
+                    lblServidor.Text = "Servidor: " + configuracion.DataSource;
+                }
+            }
+            catch
+            {
+                lblServidor.Text = "Servidor: No disponible";
             }
         }
     }
