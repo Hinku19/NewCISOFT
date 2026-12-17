@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmLogin));
             pnlLogin = new Panel();
+            lblServidor = new Label();
             btnExit = new Button();
             btnLogin = new Button();
             txtPassword = new TextBox();
@@ -45,6 +46,7 @@
             // 
             pnlLogin.BackColor = Color.FromArgb(238, 244, 237);
             pnlLogin.BorderStyle = BorderStyle.FixedSingle;
+            pnlLogin.Controls.Add(lblServidor);
             pnlLogin.Controls.Add(btnExit);
             pnlLogin.Controls.Add(btnLogin);
             pnlLogin.Controls.Add(txtPassword);
@@ -54,8 +56,19 @@
             pnlLogin.Controls.Add(pictureBox1);
             pnlLogin.Location = new Point(699, 57);
             pnlLogin.Name = "pnlLogin";
-            pnlLogin.Size = new Size(380, 511);
+            pnlLogin.Size = new Size(380, 559);
             pnlLogin.TabIndex = 0;
+            // 
+            // lblServidor
+            // 
+            lblServidor.AutoSize = true;
+            lblServidor.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold | FontStyle.Italic);
+            lblServidor.ForeColor = Color.DarkGray;
+            lblServidor.Location = new Point(20, 525);
+            lblServidor.Name = "lblServidor";
+            lblServidor.Size = new Size(46, 19);
+            lblServidor.TabIndex = 8;
+            lblServidor.Text = "label1";
             // 
             // btnExit
             // 
@@ -174,5 +187,6 @@
         private TextBox txtPassword;
         private Button btnExit;
         private Button btnLogin;
+        private Label lblServidor;
     }
 }
