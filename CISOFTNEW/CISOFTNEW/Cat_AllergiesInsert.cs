@@ -72,8 +72,16 @@ namespace CISOFTNEW
 
         private GraphicsPath CrearRectanguloRedondeado(Rectangle rect, int radio)
         {
-            int diametro = radio * 2;
             GraphicsPath path = new GraphicsPath();
+
+            // Panel demasiado chico para redondear (radio 0): AddArc no acepta tamano 0
+            if (radio <= 0)
+            {
+                path.AddRectangle(rect);
+                return path;
+            }
+
+            int diametro = radio * 2;
 
             path.AddArc(rect.X, rect.Y, diametro, diametro, 180, 90);
             path.AddArc(rect.Right - diametro, rect.Y, diametro, diametro, 270, 90);
