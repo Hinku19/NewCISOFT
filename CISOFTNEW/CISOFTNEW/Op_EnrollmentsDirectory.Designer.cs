@@ -246,7 +246,7 @@
             // 
             pnlBottomAction.BackColor = Color.White;
             pnlBottomAction.BorderColor = Color.Transparent;
-            pnlBottomAction.BorderRadius = 16;
+            pnlBottomAction.BorderRadius = 10;
             pnlBottomAction.Controls.Add(tlpActionBottom);
             pnlBottomAction.CustomizableEdges = customizableEdges7;
             pnlBottomAction.Dock = DockStyle.Fill;
@@ -494,7 +494,7 @@
             // pnlResumenInscripcion
             // 
             pnlResumenInscripcion.BackColor = Color.FromArgb(19, 64, 116);
-            pnlResumenInscripcion.BorderRadius = 16;
+            pnlResumenInscripcion.BorderRadius = 10;
             pnlResumenInscripcion.Controls.Add(tlpResumenInscripcion);
             pnlResumenInscripcion.CustomizableEdges = customizableEdges17;
             pnlResumenInscripcion.Dock = DockStyle.Fill;
@@ -664,7 +664,7 @@
             // pnlDatosGenerales
             // 
             pnlDatosGenerales.BackColor = Color.White;
-            pnlDatosGenerales.BorderRadius = 16;
+            pnlDatosGenerales.BorderRadius = 10;
             pnlDatosGenerales.Controls.Add(tlpDatosInscripcion);
             pnlDatosGenerales.CustomizableEdges = customizableEdges69;
             pnlDatosGenerales.Dock = DockStyle.Fill;
