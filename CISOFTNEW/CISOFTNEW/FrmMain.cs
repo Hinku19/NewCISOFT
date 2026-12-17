@@ -44,6 +44,12 @@ namespace CISOFTNEW
 
             CargarLogo();
 
+            foreach (Control control in new Control[] { picLogo, pnlLogoFondo })
+            {
+                control.Cursor = Cursors.Hand;
+                control.Click += (sender, e) => MostrarDashboard();
+            }
+
             ConfigurarSidebar();
 
             AplicarEstadoBarra();
