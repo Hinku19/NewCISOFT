@@ -222,51 +222,77 @@ namespace CISOFTNEW
 
         private void CargarDatosMaestro(int employeeId)
         {
-            const string sql = @"SELECT T.FirstName, T.PaternalSurname, T.MaternalSurname, T.Sex, T.CURP, T.Email, T.PersonalPhone, T.EmergencyPhone, T.Address,
-                               T.ExtNumber, T.IntNumber, SC.NombreDelAsentamiento AS 'Colonia', T.ZipCode, SM.Descripcion AS 'Municipio', T.BirthDate, T.IsActive, T.EmployeeId
-                               FROM dbo.Teachers T CROSS APPLY (SELECT LTRIM(RTRIM(CONVERT(VARCHAR(50), T.Neighborhood))) AS NeighborhoodTrimmed) AS N,
-	                           dbo.SAT_Colonia SC, dbo.SAT_Municipio SM, dbo.SAT_Estado SE
-                               WHERE T.EmployeeId = @EmployeeId and CASE WHEN N.NeighborhoodTrimmed = '' THEN '' WHEN PATINDEX('%[^0]%', N.NeighborhoodTrimmed) = 0 THEN '0'
-                               ELSE SUBSTRING(N.NeighborhoodTrimmed, PATINDEX('%[^0]%', N.NeighborhoodTrimmed), LEN(N.NeighborhoodTrimmed)) END = LTRIM(RTRIM(CONVERT(VARCHAR(50), SC.SATcColonia)))
-                               and SC.SATcCodigoPostal = T.ZipCode and SM.SATcMunicipio = T.City and SM.SATcEstado = SE.SATcEstado and T.Estado = SE.SATcEstado";
-
-            using (SqlConnection connection =
-                   CISOFTDataOperations.Database.Connection.NewCiSoft())
-            using (SqlCommand command = new SqlCommand(sql, connection))
+            try
             {
-                command.Parameters.Add("@EmployeeId", SqlDbType.Int).Value = employeeId;
-
-                if (connection.State != ConnectionState.Open)
-                    connection.Open();
-
-                using (SqlDataReader reader = command.ExecuteReader())
+                using (SqlConnection connection =
+                       CISOFTDataOperations.Database.Connection.NewCiSoft())
+                using (SqlCommand command = new SqlCommand(
+                           "dbo.NewCiSoft_GetTeacherByEmployeeId", connection))
                 {
-                    if (!reader.Read())
+                    command.CommandType = CommandType.StoredProcedure;
+
+                    command.Parameters.Add("@EmployeeId", SqlDbType.Int).Value =
+                        employeeId;
+
+                    if (connection.State != ConnectionState.Open)
+                        connection.Open();
+
+                    using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        LimpiarCamposMaestro();
-                        return;
+                        if (!reader.Read())
+                        {
+                            LimpiarCamposMaestro();
+
+                            MessageBox.Show(
+                                "No se encontró un maestro con ese ID.",
+                                "Maestros",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+
+                            return;
+                        }
+
+                        txtEmployeeId.Text = Convert.ToString(reader["EmployeeId"]);
+                        txtFirstName.Text = Convert.ToString(reader["FirstName"]);
+                        txtPaternalSurName.Text = Convert.ToString(reader["PaternalSurname"]);
+                        txtMaternalSurName.Text = Convert.ToString(reader["MaternalSurname"]);
+                        txtCURP.Text = Convert.ToString(reader["CURP"]);
+                        txtEmail.Text = Convert.ToString(reader["Email"]);
+                        txtPersonalPhone.Text = Convert.ToString(reader["PersonalPhone"]);
+                        txtEmergencyPhone.Text = Convert.ToString(reader["EmergencyPhone"]);
+                        txtAddress.Text = Convert.ToString(reader["Address"]);
+                        txtExtNum.Text = Convert.ToString(reader["ExtNumber"]);
+                        txtIntNum.Text = Convert.ToString(reader["IntNumber"]);
+                        txtColonia.Text = Convert.ToString(reader["Colonia"]);
+                        txtZipCode.Text = Convert.ToString(reader["ZipCode"]);
+                        txtCity.Text = Convert.ToString(reader["Municipio"]);
+
+                        // Fecha de nacimiento
+                        if (reader["BirthDate"] != DBNull.Value)
+                        {
+                            DateTime fecha =
+                                Convert.ToDateTime(reader["BirthDate"]);
+
+                            if (fecha >= dtpBirthdate.MinDate &&
+                                fecha <= dtpBirthdate.MaxDate)
+                            {
+                                dtpBirthdate.Value = fecha;
+                            }
+                        }
+
+                        // Sexo
+                        string sexo = Convert.ToString(reader["Sex"]).Trim().ToUpperInvariant();
+                        cmbSex.SelectedIndex = sexo == "M" ? 0 : sexo == "F" ? 1 : -1;
                     }
-
-                    txtEmployeeId.Text = Convert.ToString(reader["EmployeeId"]);
-                    txtFirstName.Text = Convert.ToString(reader["FirstName"]);
-                    txtPaternalSurName.Text = Convert.ToString(reader["PaternalSurname"]);
-                    txtMaternalSurName.Text = Convert.ToString(reader["MaternalSurname"]);
-                    txtCURP.Text = Convert.ToString(reader["CURP"]);
-                    txtEmail.Text = Convert.ToString(reader["Email"]);
-                    txtPersonalPhone.Text = Convert.ToString(reader["PersonalPhone"]);
-                    txtEmergencyPhone.Text = Convert.ToString(reader["EmergencyPhone"]);
-                    txtAddress.Text = Convert.ToString(reader["Address"]);
-                    txtExtNum.Text = Convert.ToString(reader["ExtNumber"]);
-                    txtIntNum.Text = Convert.ToString(reader["IntNumber"]);
-                    txtColonia.Text = Convert.ToString(reader["Colonia"]);
-                    txtZipCode.Text = Convert.ToString(reader["ZipCode"]);
-                    txtCity.Text = Convert.ToString(reader["Municipio"]);
-                    dtpBirthdate.Value = Convert.ToDateTime(reader["BirthDate"]);
-
-                    string sexo = Convert.ToString(reader["Sex"]).Trim().ToUpperInvariant();
-
-                    cmbSex.SelectedIndex = sexo == "M" ? 0 : sexo == "F" ? 1 : -1;
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "No se pudieron cargar los datos del maestro: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
