@@ -331,13 +331,13 @@ label.btn:focus-within { outline: 3px solid var(--primario); outline-offset: 2px
 .alta .validation-message { font-size: 12px; }
 
 .alta-stg {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
-    padding: 16px 24px; border: 2px solid var(--linea); border-radius: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 8px 16px; border: 1px solid var(--linea); border-radius: 10px;
 }
-.alta-stg-titulo { font-size: 16px; font-weight: 700; }
-.alta-stg-buscar { display: flex; gap: 8px; flex: 1 1 360px; max-width: 520px; }
-.alta .alta-stg-buscar .control { height: 42px; font-size: 16px; }
-.alta-stg-buscar .btn { height: 42px; padding: 0 18px; border-radius: 8px; font-size: 15px; }
+.alta-stg-titulo { font-size: 14px; font-weight: 700; }
+.alta-stg-buscar { display: flex; gap: 8px; flex: 0 1 380px; max-width: 380px; }
+.alta .alta-stg-buscar .control { height: 34px; font-size: 14px; }
+.alta-stg-buscar .btn { height: 34px; padding: 0 14px; border-radius: 6px; font-size: 14px; }
 .alta-stg-estado { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; flex: 1 1 260px; }
 .alta-stg-ok {
     background: var(--fondo); color: var(--primario); font-weight: 700; font-size: 14px;

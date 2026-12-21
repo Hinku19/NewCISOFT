@@ -600,7 +600,23 @@ namespace CISOFTNEW.Servicios
             Poner(segundo,                            v => a.SegundoNombre   = v);
             Poner(Texto(r, "PaternalSurname"),        v => a.ApellidoPaterno = v);
             Poner(Texto(r, "MaternalSurname"),        v => a.ApellidoMaterno = v);
-            Poner(Texto(r, "CURP"),                   v => a.Curp            = v.ToUpperInvariant());
+
+            // Muchos clientes de STG solo tienen el nombre completo (columna Name) y vienen vacíos
+            // Nombres / Apellido_Paterno / Apellido_Materno: en ese caso se separa el nombre completo
+            bool soloNombreCompleto = Texto(r, "FirstNames") is null
+                                   && Texto(r, "PaternalSurname") is null
+                                   && Texto(r, "MaternalSurname") is null
+                                   && Texto(r, "FullName") is not null;
+            if (soloNombreCompleto)
+            {
+                var (n1, n2, ap, am) = SepararNombreCompleto(Texto(r, "FullName"));
+                Poner(n1, v => a.PrimerNombre    = v);
+                Poner(n2, v => a.SegundoNombre   = v);
+                Poner(ap, v => a.ApellidoPaterno = v);
+                Poner(am, v => a.ApellidoMaterno = v);
+            }
+
+            Poner(Texto(r, "CURP"),                  v => a.Curp            = v.ToUpperInvariant());
             Poner(PrimerCorreo(Texto(r, "Email")),    v => a.Email           = v);
             Poner(Telefono10(Texto(r, "Phone")),      v => a.Celular         = v);
 
@@ -614,11 +630,8 @@ namespace CISOFTNEW.Servicios
             // Avisos: se llenó, pero conviene que el usuario lo revise
             var avisos = new List<string>();
 
-            if (r["ExistingStudentId"] != DBNull.Value)
-                // avisos.Add($"Este cliente STG ya está ligado al alumno con matrícula {r["ExistingStudentId"]}. Revisa que no sea un duplicado.");
-
-            if (Texto(r, "FirstNames") is null && Texto(r, "PaternalSurname") is null && Texto(r, "FullName") is string completo)
-                avisos.Add($"En STG el nombre solo viene completo (\"{completo}\"); sepáralo a mano en nombre y apellidos.");
+            // if (r["ExistingStudentId"] != DBNull.Value)
+            //     avisos.Add($"Este cliente STG ya está ligado al alumno con matrícula {r["ExistingStudentId"]}. Revisa que no sea un duplicado.");
 
             if (r["HasAddress"] != DBNull.Value && !Convert.ToBoolean(r["HasAddress"]))
                 avisos.Add("El cliente no tiene domicilio registrado en STG.");
@@ -643,6 +656,52 @@ namespace CISOFTNEW.Servicios
 
             var partes = nombres.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             return (partes[0], partes.Length > 1 ? partes[1] : null);
+        }
+
+        // Partículas que van pegadas a la palabra siguiente: "DE LA CRUZ", "DEL RIO", "SAN JUAN"
+        private static readonly HashSet<string> Particulas = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "DE", "DEL", "LA", "LAS", "LOS", "Y", "SAN", "SANTA", "MC", "MAC", "VAN", "VON", "DA", "DI"
+        };
+
+        /// <summary>
+        /// "PEREZ DE LA CRUZ JUAN CARLOS" -> ("JUAN", "CARLOS", "PEREZ", "DE LA CRUZ").
+        /// En STG el nombre completo siempre viene como apellido paterno + apellido materno + nombre(s).
+        /// </summary>
+        private static (string? Primero, string? Segundo, string? Paterno, string? Materno) SepararNombreCompleto(string? completo)
+        {
+            if (string.IsNullOrWhiteSpace(completo))
+                return (null, null, null, null);
+
+            var palabras = completo.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            // Se juntan las partículas con la palabra que les sigue
+            var partes = new List<string>();
+            var pendiente = new List<string>();
+            foreach (var p in palabras)
+            {
+                pendiente.Add(p);
+                if (!Particulas.Contains(p))
+                {
+                    partes.Add(string.Join(" ", pendiente));
+                    pendiente.Clear();
+                }
+            }
+            if (pendiente.Count > 0)
+                partes.Add(string.Join(" ", pendiente));
+
+            switch (partes.Count)
+            {
+                case 1:  return (null, null, partes[0], null);              // solo apellido paterno
+                case 2:  return (partes[1], null, partes[0], null);         // paterno + nombre
+                default:
+                    // Las dos primeras partes son los apellidos; todo lo que sigue son nombres
+                    var nombres = partes.Skip(2).ToList();
+                    return (nombres[0],
+                            nombres.Count > 1 ? string.Join(" ", nombres.Skip(1)) : null,
+                            partes[0],
+                            partes[1]);
+            }
         }
 
         // En STG a veces hay varios correos juntos ("a@x.com; b@x.com"): se toma el primero

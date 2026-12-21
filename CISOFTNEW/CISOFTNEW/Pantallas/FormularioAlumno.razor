@@ -47,7 +47,7 @@
                 }
                 else if (antesDeStg is not null)
                 {
-                    <span class="alta-stg-ok" role="status">✓ Datos traídos de STG</span>
+                    <span class="alta-stg-ok" role="status">✓ Datos importados de STG</span>
                     <span class="ayuda">Revisa que estén correctos.</span>
                     <button type="button" class="enlace" @onclick="LimpiarStg">Limpiar</button>
                     @if (avisoStg is not null)
@@ -114,13 +114,6 @@
                 <label for="curp">CURP <span class="req">*</span> <span class="ayuda" style="font-weight: 400">· 18 caracteres</span></label>
                 <InputText id="curp" class="control mayusculas" maxlength="18" @bind-Value="alumno.Curp" />
                 <ValidationMessage For="() => alumno.Curp" />
-            </div>
-
-            <div class="campo">
-                <label for="apodo">Apodo</label>
-                @* @bind-Value conecta la caja con alumno.Apodo: al editar, el valor ya aparece cargado *@
-                <InputText id="apodo" class="control mayusculas" maxlength="30" @bind-Value="alumno.Apodo" />
-                <ValidationMessage For="() => alumno.Apodo" />
             </div>
         </div>
     </div>

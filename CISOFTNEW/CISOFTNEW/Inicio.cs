@@ -827,7 +827,7 @@ namespace CISOFTNEW
             Label lblNota = new Label();
             lblNota.AutoSize = true;
             lblNota.Margin = new Padding(0, 15, 0, 0);
-            lblNota.Text = "· configuración";
+            //lblNota.Text = "· configuración";
             lblNota.Font = new Font("Segoe UI Semibold", 9.5F);
             lblNota.ForeColor = TextoSecundario;
             lblNota.BackColor = Color.Transparent;
