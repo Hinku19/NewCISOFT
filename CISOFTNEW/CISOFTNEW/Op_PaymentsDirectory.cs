@@ -108,25 +108,26 @@ namespace CISOFTNEW
 
         #region Búsqueda de alumno e inscripciones
 
-        private void btnBuscarAlumno_Click(object sender, EventArgs e)
+        private void txtStudentId_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (!StudentId.HasValue)
+            if (e.KeyChar == (char)Keys.Enter)
             {
-                MostrarValidacion("Ingresa un ID de alumno válido.");
-                txtStudentId.Focus();
+                e.Handled = true;
+
+                if (!StudentId.HasValue)
+                {
+                    MostrarValidacion("Ingresa un ID de alumno válido.");
+                    txtStudentId.Focus();
+                    return;
+                }
+
+                BuscarAlumnoPorId(StudentId.Value);
                 return;
             }
 
-            BuscarAlumnoPorId(StudentId.Value);
-        }
-
-        private void txtStudentId_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar != (char)Keys.Enter)
-                return;
-
-            e.Handled = true;
-            btnBuscarAlumno.PerformClick();
+            // Permitir números y teclas de control como Backspace.
+            e.Handled = !char.IsDigit(e.KeyChar) &&
+                        !char.IsControl(e.KeyChar);
         }
 
         // Estos dos eventos están conectados desde el Designer actual.
@@ -268,7 +269,7 @@ namespace CISOFTNEW
                 string grupo = LeerTexto(fila, "GroupName");
                 string numeroGrupo = LeerTexto(fila, "GroupNumber");
                 string periodo = LeerTexto(fila, "PeriodCode");
-                string grupoCiclo = ConstruirGrupoCiclo(grupo, numeroGrupo, periodo, fila);
+                string grupoCiclo = ConstruirGrupoCiclo(fila);
 
                 EstablecerResumenInscripcion(
                     inscriptionId,
@@ -285,24 +286,19 @@ namespace CISOFTNEW
             }
         }
 
-        private static string ConstruirGrupoCiclo(
-            string grupo, string numeroGrupo, string periodo, DataRow fila)
+        private static string ConstruirGrupoCiclo(DataRow fila)
         {
-            if (!string.IsNullOrWhiteSpace(grupo))
-            {
-                string texto = grupo;
-                if (!string.IsNullOrWhiteSpace(numeroGrupo))
-                    texto += " - " + numeroGrupo;
-                if (!string.IsNullOrWhiteSpace(periodo))
-                    texto += " · " + periodo;
-                return texto;
-            }
+            string nivel = LeerTexto(fila, "LevelCode");
+            string numeroGrupo = LeerTexto(fila, "GroupNumber");
+            string periodo = LeerTexto(fila, "PeriodCode");
 
-            string groupId = LeerTexto(fila, "GroupId");
-            string periodId = LeerTexto(fila, "PeriodId");
-            return !string.IsNullOrWhiteSpace(groupId)
-                ? "Grupo " + groupId + " | Periodo " + periodId
-                : "—";
+            if (string.IsNullOrWhiteSpace(nivel) ||
+                string.IsNullOrWhiteSpace(numeroGrupo))
+                return "—";
+
+            return string.IsNullOrWhiteSpace(periodo)
+                ? $"{nivel} - {numeroGrupo}"
+                : $"{nivel} - {numeroGrupo} | {periodo}";
         }
 
         #endregion

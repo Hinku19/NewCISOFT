@@ -20,18 +20,18 @@ namespace CISOFTNEW
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges33 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges34 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges31 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges32 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges13 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges14 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges15 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -50,18 +50,16 @@ namespace CISOFTNEW
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges28 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges29 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges30 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges31 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges32 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges39 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges40 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges35 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges36 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges37 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges38 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges33 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges34 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges35 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges36 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges41 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges42 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges39 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges40 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             pnlSummary = new Guna2Panel();
             tlpSummary = new TableLayoutPanel();
             lblSumStudentTitle = new Label();
@@ -74,7 +72,6 @@ namespace CISOFTNEW
             lblSumGroupValue = new Label();
             pnlStudent = new Guna2Panel();
             tlpStudent = new TableLayoutPanel();
-            btnBuscarAlumno = new Guna2Button();
             lblStudentName = new Label();
             txtStudentId = new Guna2TextBox();
             lblInscription = new Label();
@@ -285,11 +282,11 @@ namespace CISOFTNEW
             pnlStudent.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlStudent.BorderRadius = 14;
             pnlStudent.Controls.Add(tlpStudent);
-            pnlStudent.CustomizableEdges = customizableEdges11;
+            pnlStudent.CustomizableEdges = customizableEdges9;
             pnlStudent.FillColor = Color.White;
             pnlStudent.Location = new Point(11, 200);
             pnlStudent.Name = "pnlStudent";
-            pnlStudent.ShadowDecoration.CustomizableEdges = customizableEdges12;
+            pnlStudent.ShadowDecoration.CustomizableEdges = customizableEdges10;
             pnlStudent.Size = new Size(1438, 106);
             pnlStudent.TabIndex = 1;
             // 
@@ -301,7 +298,6 @@ namespace CISOFTNEW
             tlpStudent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 61.03896F));
             tlpStudent.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 373F));
             tlpStudent.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 303F));
-            tlpStudent.Controls.Add(btnBuscarAlumno, 3, 2);
             tlpStudent.Controls.Add(lblStudentName, 1, 1);
             tlpStudent.Controls.Add(txtStudentId, 0, 2);
             tlpStudent.Controls.Add(lblInscription, 2, 1);
@@ -321,23 +317,6 @@ namespace CISOFTNEW
             tlpStudent.Size = new Size(1438, 106);
             tlpStudent.TabIndex = 7;
             // 
-            // btnBuscarAlumno
-            // 
-            btnBuscarAlumno.BackColor = Color.White;
-            btnBuscarAlumno.BorderRadius = 10;
-            btnBuscarAlumno.CustomizableEdges = customizableEdges3;
-            btnBuscarAlumno.Dock = DockStyle.Fill;
-            btnBuscarAlumno.FillColor = Color.FromArgb(25, 64, 116);
-            btnBuscarAlumno.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnBuscarAlumno.ForeColor = Color.White;
-            btnBuscarAlumno.Location = new Point(1134, 63);
-            btnBuscarAlumno.Name = "btnBuscarAlumno";
-            btnBuscarAlumno.ShadowDecoration.CustomizableEdges = customizableEdges4;
-            btnBuscarAlumno.Size = new Size(298, 37);
-            btnBuscarAlumno.TabIndex = 4;
-            btnBuscarAlumno.Text = "Buscar inscripción";
-            btnBuscarAlumno.Click += btnBuscarAlumno_Click;
-            // 
             // lblStudentName
             // 
             lblStudentName.BackColor = Color.White;
@@ -354,7 +333,7 @@ namespace CISOFTNEW
             // 
             txtStudentId.BackColor = Color.White;
             txtStudentId.BorderRadius = 12;
-            txtStudentId.CustomizableEdges = customizableEdges5;
+            txtStudentId.CustomizableEdges = customizableEdges3;
             txtStudentId.DefaultText = "";
             txtStudentId.Dock = DockStyle.Fill;
             txtStudentId.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -364,7 +343,7 @@ namespace CISOFTNEW
             txtStudentId.PlaceholderForeColor = Color.FromArgb(116, 145, 174);
             txtStudentId.PlaceholderText = "Escriba el Id del alumno...";
             txtStudentId.SelectedText = "";
-            txtStudentId.ShadowDecoration.CustomizableEdges = customizableEdges6;
+            txtStudentId.ShadowDecoration.CustomizableEdges = customizableEdges4;
             txtStudentId.Size = new Size(288, 37);
             txtStudentId.TabIndex = 3;
             txtStudentId.KeyPress += txtStudentId_KeyPress;
@@ -385,7 +364,7 @@ namespace CISOFTNEW
             // 
             txtStudentName.BackColor = Color.White;
             txtStudentName.BorderRadius = 12;
-            txtStudentName.CustomizableEdges = customizableEdges7;
+            txtStudentName.CustomizableEdges = customizableEdges5;
             txtStudentName.DefaultText = "";
             txtStudentName.Dock = DockStyle.Fill;
             txtStudentName.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -395,7 +374,7 @@ namespace CISOFTNEW
             txtStudentName.PlaceholderForeColor = Color.FromArgb(116, 145, 174);
             txtStudentName.PlaceholderText = "Escriba el nombre del alumno...";
             txtStudentName.SelectedText = "";
-            txtStudentName.ShadowDecoration.CustomizableEdges = customizableEdges8;
+            txtStudentName.ShadowDecoration.CustomizableEdges = customizableEdges6;
             txtStudentName.Size = new Size(455, 37);
             txtStudentName.TabIndex = 5;
             txtStudentName.TextChanged += txtStudentName_TextChanged;
@@ -405,7 +384,7 @@ namespace CISOFTNEW
             cmbInscription.BackColor = Color.Transparent;
             cmbInscription.BorderColor = Color.FromArgb(141, 169, 196);
             cmbInscription.BorderRadius = 10;
-            cmbInscription.CustomizableEdges = customizableEdges9;
+            cmbInscription.CustomizableEdges = customizableEdges7;
             cmbInscription.Dock = DockStyle.Fill;
             cmbInscription.DrawMode = DrawMode.OwnerDrawFixed;
             cmbInscription.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -415,7 +394,7 @@ namespace CISOFTNEW
             cmbInscription.ItemHeight = 30;
             cmbInscription.Location = new Point(761, 63);
             cmbInscription.Name = "cmbInscription";
-            cmbInscription.ShadowDecoration.CustomizableEdges = customizableEdges10;
+            cmbInscription.ShadowDecoration.CustomizableEdges = customizableEdges8;
             cmbInscription.Size = new Size(367, 36);
             cmbInscription.TabIndex = 3;
             cmbInscription.SelectedIndexChanged += cmbInscription_SelectedIndexChanged;
@@ -464,11 +443,11 @@ namespace CISOFTNEW
             pnlPayment.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlPayment.BorderRadius = 14;
             pnlPayment.Controls.Add(tlpPayment);
-            pnlPayment.CustomizableEdges = customizableEdges33;
+            pnlPayment.CustomizableEdges = customizableEdges31;
             pnlPayment.FillColor = Color.White;
             pnlPayment.Location = new Point(11, 320);
             pnlPayment.Name = "pnlPayment";
-            pnlPayment.ShadowDecoration.CustomizableEdges = customizableEdges34;
+            pnlPayment.ShadowDecoration.CustomizableEdges = customizableEdges32;
             pnlPayment.Size = new Size(1438, 180);
             pnlPayment.TabIndex = 2;
             // 
@@ -538,7 +517,7 @@ namespace CISOFTNEW
             txtDocumentNumber.BackColor = Color.White;
             txtDocumentNumber.BorderRadius = 12;
             tlpPayment.SetColumnSpan(txtDocumentNumber, 2);
-            txtDocumentNumber.CustomizableEdges = customizableEdges13;
+            txtDocumentNumber.CustomizableEdges = customizableEdges11;
             txtDocumentNumber.DefaultText = "";
             txtDocumentNumber.Dock = DockStyle.Fill;
             txtDocumentNumber.Font = new Font("Segoe UI", 9F);
@@ -546,7 +525,7 @@ namespace CISOFTNEW
             txtDocumentNumber.Name = "txtDocumentNumber";
             txtDocumentNumber.PlaceholderText = "";
             txtDocumentNumber.SelectedText = "";
-            txtDocumentNumber.ShadowDecoration.CustomizableEdges = customizableEdges14;
+            txtDocumentNumber.ShadowDecoration.CustomizableEdges = customizableEdges12;
             txtDocumentNumber.Size = new Size(280, 32);
             txtDocumentNumber.TabIndex = 3;
             txtDocumentNumber.TextAlign = HorizontalAlignment.Center;
@@ -583,7 +562,7 @@ namespace CISOFTNEW
             // 
             dtpPayDate.BorderRadius = 9;
             dtpPayDate.Checked = true;
-            dtpPayDate.CustomizableEdges = customizableEdges15;
+            dtpPayDate.CustomizableEdges = customizableEdges13;
             dtpPayDate.Dock = DockStyle.Fill;
             dtpPayDate.FillColor = Color.FromArgb(238, 244, 237);
             dtpPayDate.Font = new Font("Segoe UI", 9F);
@@ -593,7 +572,7 @@ namespace CISOFTNEW
             dtpPayDate.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
             dtpPayDate.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
             dtpPayDate.Name = "dtpPayDate";
-            dtpPayDate.ShadowDecoration.CustomizableEdges = customizableEdges16;
+            dtpPayDate.ShadowDecoration.CustomizableEdges = customizableEdges14;
             dtpPayDate.Size = new Size(137, 34);
             dtpPayDate.TabIndex = 16;
             dtpPayDate.TextAlign = HorizontalAlignment.Center;
@@ -617,7 +596,7 @@ namespace CISOFTNEW
             txtDescription.BackColor = Color.White;
             txtDescription.BorderRadius = 12;
             tlpPayment.SetColumnSpan(txtDescription, 4);
-            txtDescription.CustomizableEdges = customizableEdges17;
+            txtDescription.CustomizableEdges = customizableEdges15;
             txtDescription.DefaultText = "";
             txtDescription.Dock = DockStyle.Fill;
             txtDescription.Font = new Font("Segoe UI", 9F);
@@ -625,7 +604,7 @@ namespace CISOFTNEW
             txtDescription.Name = "txtDescription";
             txtDescription.PlaceholderText = "";
             txtDescription.SelectedText = "";
-            txtDescription.ShadowDecoration.CustomizableEdges = customizableEdges18;
+            txtDescription.ShadowDecoration.CustomizableEdges = customizableEdges16;
             txtDescription.Size = new Size(566, 34);
             txtDescription.TabIndex = 19;
             txtDescription.TextAlign = HorizontalAlignment.Center;
@@ -646,13 +625,13 @@ namespace CISOFTNEW
             // 
             btnGuardarPago.BackColor = Color.White;
             btnGuardarPago.BorderRadius = 10;
-            btnGuardarPago.CustomizableEdges = customizableEdges19;
+            btnGuardarPago.CustomizableEdges = customizableEdges17;
             btnGuardarPago.FillColor = Color.FromArgb(25, 64, 116);
             btnGuardarPago.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnGuardarPago.ForeColor = Color.White;
             btnGuardarPago.Location = new Point(273, 3);
             btnGuardarPago.Name = "btnGuardarPago";
-            btnGuardarPago.ShadowDecoration.CustomizableEdges = customizableEdges20;
+            btnGuardarPago.ShadowDecoration.CustomizableEdges = customizableEdges18;
             btnGuardarPago.Size = new Size(149, 31);
             btnGuardarPago.TabIndex = 14;
             btnGuardarPago.Text = "Guardar pago";
@@ -662,13 +641,13 @@ namespace CISOFTNEW
             // 
             btnLimpiar.BackColor = Color.White;
             btnLimpiar.BorderRadius = 10;
-            btnLimpiar.CustomizableEdges = customizableEdges21;
+            btnLimpiar.CustomizableEdges = customizableEdges19;
             btnLimpiar.FillColor = Color.FromArgb(232, 241, 249);
             btnLimpiar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnLimpiar.ForeColor = Color.FromArgb(19, 64, 116);
             btnLimpiar.Location = new Point(109, 3);
             btnLimpiar.Name = "btnLimpiar";
-            btnLimpiar.ShadowDecoration.CustomizableEdges = customizableEdges22;
+            btnLimpiar.ShadowDecoration.CustomizableEdges = customizableEdges20;
             btnLimpiar.Size = new Size(158, 31);
             btnLimpiar.TabIndex = 21;
             btnLimpiar.Text = "Limpiar";
@@ -693,7 +672,7 @@ namespace CISOFTNEW
             txtClientId.BackColor = Color.White;
             txtClientId.BorderRadius = 12;
             tlpPayment.SetColumnSpan(txtClientId, 2);
-            txtClientId.CustomizableEdges = customizableEdges23;
+            txtClientId.CustomizableEdges = customizableEdges21;
             txtClientId.DefaultText = "";
             txtClientId.Dock = DockStyle.Fill;
             txtClientId.Enabled = false;
@@ -703,7 +682,7 @@ namespace CISOFTNEW
             txtClientId.PlaceholderText = "";
             txtClientId.ReadOnly = true;
             txtClientId.SelectedText = "";
-            txtClientId.ShadowDecoration.CustomizableEdges = customizableEdges24;
+            txtClientId.ShadowDecoration.CustomizableEdges = customizableEdges22;
             txtClientId.Size = new Size(280, 32);
             txtClientId.TabIndex = 6;
             txtClientId.TextAlign = HorizontalAlignment.Center;
@@ -712,7 +691,7 @@ namespace CISOFTNEW
             // 
             txtInvoiceTotal.BackColor = Color.White;
             txtInvoiceTotal.BorderRadius = 12;
-            txtInvoiceTotal.CustomizableEdges = customizableEdges25;
+            txtInvoiceTotal.CustomizableEdges = customizableEdges23;
             txtInvoiceTotal.DefaultText = "";
             txtInvoiceTotal.Dock = DockStyle.Fill;
             txtInvoiceTotal.Enabled = false;
@@ -722,7 +701,7 @@ namespace CISOFTNEW
             txtInvoiceTotal.PlaceholderText = "";
             txtInvoiceTotal.ReadOnly = true;
             txtInvoiceTotal.SelectedText = "";
-            txtInvoiceTotal.ShadowDecoration.CustomizableEdges = customizableEdges26;
+            txtInvoiceTotal.ShadowDecoration.CustomizableEdges = customizableEdges24;
             txtInvoiceTotal.Size = new Size(137, 32);
             txtInvoiceTotal.TabIndex = 8;
             txtInvoiceTotal.TextAlign = HorizontalAlignment.Center;
@@ -731,7 +710,7 @@ namespace CISOFTNEW
             // 
             txtInvoiceUsed.BackColor = Color.White;
             txtInvoiceUsed.BorderRadius = 12;
-            txtInvoiceUsed.CustomizableEdges = customizableEdges27;
+            txtInvoiceUsed.CustomizableEdges = customizableEdges25;
             txtInvoiceUsed.DefaultText = "";
             txtInvoiceUsed.Dock = DockStyle.Fill;
             txtInvoiceUsed.Enabled = false;
@@ -741,7 +720,7 @@ namespace CISOFTNEW
             txtInvoiceUsed.PlaceholderText = "";
             txtInvoiceUsed.ReadOnly = true;
             txtInvoiceUsed.SelectedText = "";
-            txtInvoiceUsed.ShadowDecoration.CustomizableEdges = customizableEdges28;
+            txtInvoiceUsed.ShadowDecoration.CustomizableEdges = customizableEdges26;
             txtInvoiceUsed.Size = new Size(137, 32);
             txtInvoiceUsed.TabIndex = 10;
             txtInvoiceUsed.TextAlign = HorizontalAlignment.Center;
@@ -750,7 +729,7 @@ namespace CISOFTNEW
             // 
             txtInvoiceAvailable.BackColor = Color.White;
             txtInvoiceAvailable.BorderRadius = 12;
-            txtInvoiceAvailable.CustomizableEdges = customizableEdges29;
+            txtInvoiceAvailable.CustomizableEdges = customizableEdges27;
             txtInvoiceAvailable.DefaultText = "";
             txtInvoiceAvailable.Dock = DockStyle.Fill;
             txtInvoiceAvailable.Enabled = false;
@@ -760,7 +739,7 @@ namespace CISOFTNEW
             txtInvoiceAvailable.PlaceholderText = "";
             txtInvoiceAvailable.ReadOnly = true;
             txtInvoiceAvailable.SelectedText = "";
-            txtInvoiceAvailable.ShadowDecoration.CustomizableEdges = customizableEdges30;
+            txtInvoiceAvailable.ShadowDecoration.CustomizableEdges = customizableEdges28;
             txtInvoiceAvailable.Size = new Size(137, 32);
             txtInvoiceAvailable.TabIndex = 12;
             txtInvoiceAvailable.TextAlign = HorizontalAlignment.Center;
@@ -769,7 +748,7 @@ namespace CISOFTNEW
             // 
             txtAmount.BackColor = Color.White;
             txtAmount.BorderRadius = 12;
-            txtAmount.CustomizableEdges = customizableEdges31;
+            txtAmount.CustomizableEdges = customizableEdges29;
             txtAmount.DefaultText = "";
             txtAmount.Dock = DockStyle.Fill;
             txtAmount.Font = new Font("Segoe UI", 9F);
@@ -777,7 +756,7 @@ namespace CISOFTNEW
             txtAmount.Name = "txtAmount";
             txtAmount.PlaceholderText = "";
             txtAmount.SelectedText = "";
-            txtAmount.ShadowDecoration.CustomizableEdges = customizableEdges32;
+            txtAmount.ShadowDecoration.CustomizableEdges = customizableEdges30;
             txtAmount.Size = new Size(137, 32);
             txtAmount.TabIndex = 14;
             txtAmount.TextAlign = HorizontalAlignment.Center;
@@ -867,11 +846,11 @@ namespace CISOFTNEW
             pnlHistory.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlHistory.BorderRadius = 14;
             pnlHistory.Controls.Add(tlpHistory);
-            pnlHistory.CustomizableEdges = customizableEdges39;
+            pnlHistory.CustomizableEdges = customizableEdges37;
             pnlHistory.FillColor = Color.White;
             pnlHistory.Location = new Point(11, 517);
             pnlHistory.Name = "pnlHistory";
-            pnlHistory.ShadowDecoration.CustomizableEdges = customizableEdges40;
+            pnlHistory.ShadowDecoration.CustomizableEdges = customizableEdges38;
             pnlHistory.Size = new Size(1438, 372);
             pnlHistory.TabIndex = 3;
             // 
@@ -934,13 +913,13 @@ namespace CISOFTNEW
             // 
             btnDetalle.BackColor = Color.White;
             btnDetalle.BorderRadius = 10;
-            btnDetalle.CustomizableEdges = customizableEdges35;
+            btnDetalle.CustomizableEdges = customizableEdges33;
             btnDetalle.FillColor = Color.FromArgb(232, 241, 249);
             btnDetalle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnDetalle.ForeColor = Color.FromArgb(19, 64, 116);
             btnDetalle.Location = new Point(566, 3);
             btnDetalle.Name = "btnDetalle";
-            btnDetalle.ShadowDecoration.CustomizableEdges = customizableEdges36;
+            btnDetalle.ShadowDecoration.CustomizableEdges = customizableEdges34;
             btnDetalle.Size = new Size(141, 36);
             btnDetalle.TabIndex = 22;
             btnDetalle.Text = "Ver Detalle";
@@ -950,11 +929,11 @@ namespace CISOFTNEW
             // 
             pnlHistoryGrid.BorderRadius = 8;
             pnlHistoryGrid.Controls.Add(dgvHistorialPagos);
-            pnlHistoryGrid.CustomizableEdges = customizableEdges37;
+            pnlHistoryGrid.CustomizableEdges = customizableEdges35;
             pnlHistoryGrid.Dock = DockStyle.Fill;
             pnlHistoryGrid.Location = new Point(3, 72);
             pnlHistoryGrid.Name = "pnlHistoryGrid";
-            pnlHistoryGrid.ShadowDecoration.CustomizableEdges = customizableEdges38;
+            pnlHistoryGrid.ShadowDecoration.CustomizableEdges = customizableEdges36;
             pnlHistoryGrid.Size = new Size(1432, 297);
             pnlHistoryGrid.TabIndex = 3;
             // 
@@ -1039,13 +1018,13 @@ namespace CISOFTNEW
             // 
             btnExit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnExit.BorderRadius = 12;
-            btnExit.CustomizableEdges = customizableEdges41;
+            btnExit.CustomizableEdges = customizableEdges39;
             btnExit.FillColor = Color.White;
             btnExit.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnExit.ForeColor = Color.FromArgb(19, 64, 116);
             btnExit.Location = new Point(211, 3);
             btnExit.Name = "btnExit";
-            btnExit.ShadowDecoration.CustomizableEdges = customizableEdges42;
+            btnExit.ShadowDecoration.CustomizableEdges = customizableEdges40;
             btnExit.Size = new Size(180, 40);
             btnExit.TabIndex = 4;
             btnExit.Text = "Salir";
@@ -1234,7 +1213,6 @@ namespace CISOFTNEW
         private Guna2TextBox txtStudentName;
         private Label lblInscription;
         private Guna2ComboBox cmbInscription;
-        private Guna2Button btnBuscarAlumno;
 
         private Label lblPaymentSection;
         private Label lblDocumentNumber;
