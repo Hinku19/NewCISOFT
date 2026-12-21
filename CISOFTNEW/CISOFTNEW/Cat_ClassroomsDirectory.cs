@@ -1074,28 +1074,19 @@ namespace CISOFTNEW
             int classroomId = Convert.ToInt32(
                 dgvSalones.Rows[e.RowIndex].Cells["ClassroomId"].Value);
 
-            using (var ventana = new Form())
-            {
-                var editor = new Cat_ClassroomsUpdate
+            var editor = new Cat_ClassroomsUpdate();
+
+            editor.PrepararParaNuevoSalon();
+
+            FormHelper.MostrarUserControl(
+                editor,
+                this.FindForm(),
+                resultado =>
                 {
-                    Dock = DockStyle.Fill
-                };
-
-                editor.PrepararParaEditarSalon(classroomId);
-                ventana.FormBorderStyle = FormBorderStyle.None;
-                ventana.BackColor = Color.FromArgb(19, 64, 116);
-                ventana.Padding = new Padding(2);
-                ventana.ClientSize = new Size(904, 716);
-                ventana.StartPosition = FormStartPosition.CenterParent;
-                ventana.ShowInTaskbar = false;
-
-                // Carga los datos del salón elegido en la fila.
-                ventana.Controls.Add(editor);
-                editor.CargarSalon(classroomId);
-
-                if (ventana.ShowDialog(FindForm()) == DialogResult.OK)
-                    CargarSalones();
-            }
+                    if (resultado == DialogResult.OK)
+                        CargarSalones();
+                }
+            );
         }
 
         private void btnAgregar_Click(object sender, EventArgs e)
