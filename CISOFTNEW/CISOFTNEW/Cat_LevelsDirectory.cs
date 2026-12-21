@@ -665,23 +665,17 @@ namespace CISOFTNEW
 
         private void btnNuevoNivel_Click(object sender, EventArgs e)
         {
-            using (var ventana = new Form())
-            {
-                var pantalla = new Cat_LevelsInsert
+            var pantalla = new Cat_LevelsInsert();
+
+            FormHelper.MostrarUserControl(
+                pantalla,
+                this.FindForm(),
+                resultado =>
                 {
-                    Dock = DockStyle.Fill
-                };
-
-                ventana.Controls.Add(pantalla);
-                ventana.FormBorderStyle = FormBorderStyle.None;
-                ventana.ClientSize = new Size(636, 314);
-                ventana.StartPosition = FormStartPosition.CenterParent;
-                ventana.ShowInTaskbar = false;
-
-                ventana.FormClosed += (s, args) => CargarNiveles();
-
-                ventana.ShowDialog(this.FindForm());
-            }
+                    if (resultado == DialogResult.OK)
+                        CargarNiveles();
+                }
+            );
         }
     }
 }

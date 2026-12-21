@@ -794,23 +794,17 @@ namespace CISOFTNEW
 
         private void btnNuevaAlergia_Click(object sender, EventArgs e)
         {
-            using (var ventana = new Form())
-            {
-                var pantalla = new Cat_AllergiesInsert
+            var pantalla = new Cat_AllergiesInsert();
+
+            FormHelper.MostrarUserControl(
+                pantalla,
+                this.FindForm(),
+                resultado =>
                 {
-                    Dock = DockStyle.Fill,
-                };
-
-                ventana.Controls.Add(pantalla);
-                ventana.FormBorderStyle = FormBorderStyle.None;
-                ventana.ClientSize = new Size(636, 314);
-                ventana.StartPosition = FormStartPosition.CenterParent;
-                ventana.ShowInTaskbar = false;
-
-                ventana.FormClosed += (s, args) => CargarAlergias();
-
-                ventana.ShowDialog(this.FindForm());
-            }
+                    if (resultado == DialogResult.OK)
+                        CargarAlergias();
+                }
+            );
         }
 
         private void btnLimpiarFiltros_Click(object sender, EventArgs e)

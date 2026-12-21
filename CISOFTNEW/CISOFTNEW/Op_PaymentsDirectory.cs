@@ -670,26 +670,32 @@ namespace CISOFTNEW
         private void btnDetalle_Click(object sender, EventArgs e)
         {
             dgvHistorialPagos.EndEdit();
+
             DataTable detalles = null;
 
             try
             {
                 foreach (DataGridViewRow fila in dgvHistorialPagos.Rows)
                 {
-                    bool seleccionada = fila.Cells["colSeleccionar"].Value != null &&
+                    bool seleccionada =
+                        fila.Cells["colSeleccionar"].Value != null &&
                         Convert.ToBoolean(fila.Cells["colSeleccionar"].Value);
 
-                    if (!seleccionada || fila.Cells["colInscripcion"].Value == null)
+                    if (!seleccionada ||
+                        fila.Cells["colInscripcion"].Value == null)
                         continue;
 
-                    int inscriptionId = Convert.ToInt32(fila.Cells["colInscripcion"].Value);
-                    DataSet ds = CISOFTDataOperations.Database.DataOperations.ExecuteProcedure(
-                        Connection.NewCiSoft(),
-                        "dbo.NewCiSoft_GetPaymentDetailsByInscription",
-                        new SqlParameter("@InscriptionId", SqlDbType.Int)
-                        {
-                            Value = inscriptionId
-                        });
+                    int inscriptionId = Convert.ToInt32(
+                        fila.Cells["colInscripcion"].Value);
+
+                    DataSet ds = CISOFTDataOperations.Database.DataOperations
+                        .ExecuteProcedure(
+                            Connection.NewCiSoft(),
+                            "dbo.NewCiSoft_GetPaymentDetailsByInscription",
+                            new SqlParameter("@InscriptionId", SqlDbType.Int)
+                            {
+                                Value = inscriptionId
+                            });
 
                     if (!TieneTabla(ds))
                         continue;
@@ -703,38 +709,56 @@ namespace CISOFTNEW
 
                 if (detalles == null || detalles.Rows.Count == 0)
                 {
-                    MostrarValidacion("Marca una o más inscripciones con pagos para ver el detalle.");
+                    MostrarValidacion(
+                        "Marca una o más inscripciones con pagos para ver el detalle.");
+
                     return;
                 }
 
-                var controlDetalle = new T_DetallePagos();
+                // Crear y preparar el UserControl
+                var controlDetalle = new T_DetallePagos
+                {
+                    Size = new Size(1000, 500)
+                };
+
                 controlDetalle.CargarDetalle(detalles);
                 controlDetalle.CancelarPagos = CancelarPagosSeleccionados;
 
-                using (var ventana = new Form())
-                {
-                    ventana.Text = "Detalle de pagos seleccionados";
-                    ventana.StartPosition = FormStartPosition.CenterParent;
-                    ventana.Size = new Size(1000, 500);
-                    ventana.Controls.Add(controlDetalle);
-                    controlDetalle.Dock = DockStyle.Fill;
-                    ventana.KeyPreview = true;
-                    ventana.KeyDown += (s, args) =>
-                    {
-                        if (args.KeyCode == Keys.Escape)
-                        {
-                            ventana.Close();
-                            args.Handled = true;
-                        }
-                    };
+                // Abrir mediante FormHelper
+                FormHelper.MostrarUserControl(
+                    controlDetalle,
+                    this.FindForm(),
 
-                    if (ventana.ShowDialog(this) == DialogResult.OK && StudentId.HasValue)
-                        CargarHistorialPagos(StudentId.Value);
-                }
+                    resultado =>
+                    {
+                        if (resultado == DialogResult.OK &&
+                            StudentId.HasValue)
+                        {
+                            CargarHistorialPagos(StudentId.Value);
+                        }
+                    },
+
+                    "Detalle de pagos seleccionados",
+
+                    ventana =>
+                    {
+                        ventana.KeyPreview = true;
+
+                        ventana.KeyDown += (s, args) =>
+                        {
+                            if (args.KeyCode == Keys.Escape)
+                            {
+                                ventana.Close();
+                                args.Handled = true;
+                            }
+                        };
+                    }
+                );
             }
             catch (Exception ex)
             {
-                MostrarError("No se pudieron cargar los detalles: " + ex.Message);
+                MostrarError(
+                    "No se pudieron cargar los detalles: " + ex.Message);
             }
         }
 
