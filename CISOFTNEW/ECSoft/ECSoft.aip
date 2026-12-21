@@ -1,0 +1,482 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<DOCUMENT Type="Advanced Installer" CreateVersion="24.3" version="24.3" Modules="simple" RootPath="." Language="en" Id="{C83B99C2-356B-47B3-92E0-38502241EAD2}">
+  <COMPONENT cid="caphyon.advinst.msicomp.ProjectOptionsComponent">
+    <ROW Name="BackUpAipBeforeSave" Value="1"/>
+    <ROW Name="BackUpFolderPath" Value="[|AI_AIP_FOLDER][|AI_AIP_FILENAME]-backups\[|Date]_[|Time].aip_backup" ValueType="1"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiPropsComponent">
+    <ROW Property="AI_BITMAP_DISPLAY_MODE" Value="0"/>
+    <ROW Property="ALLUSERS" Value="1"/>
+    <ROW Property="ARPCOMMENTS" Value="This installer database contains the logic and data required to install [|ProductName]." ValueLocId="*"/>
+    <ROW Property="ARPPRODUCTICON" Value="Icono.exe" Type="8"/>
+    <ROW Property="Manufacturer" Value="SOCOADA"/>
+    <ROW Property="ProductCode" Value="1033:{0974BB64-D364-4DE7-AAFB-023F2CF7ACB0} " Type="16"/>
+    <ROW Property="ProductLanguage" Value="1033"/>
+    <ROW Property="ProductName" Value="ECSoft"/>
+    <ROW Property="ProductVersion" Value="1.0.0" Options="32"/>
+    <ROW Property="SecureCustomProperties" Value="OLDPRODUCTS;AI_NEWERPRODUCTFOUND"/>
+    <ROW Property="UpgradeCode" Value="{FB0AF235-F62A-440D-A676-570D641991E3}"/>
+    <ROW Property="WindowsType9X" MultiBuildValue="DefaultBuild:Windows 9x/ME" ValueLocId="-"/>
+    <ROW Property="WindowsType9XDisplay" MultiBuildValue="DefaultBuild:Windows 9x/ME" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT40" MultiBuildValue="DefaultBuild:Windows NT 4.0" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT40Display" MultiBuildValue="DefaultBuild:Windows NT 4.0" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT50" MultiBuildValue="DefaultBuild:Windows 2000" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT50Display" MultiBuildValue="DefaultBuild:Windows 2000" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT5X" MultiBuildValue="DefaultBuild:Windows XP/2003" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT5XDisplay" MultiBuildValue="DefaultBuild:Windows XP/2003" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT60" MultiBuildValue="DefaultBuild:Windows Vista/Server 2008" ValueLocId="-"/>
+    <ROW Property="WindowsTypeNT60Display" MultiBuildValue="DefaultBuild:Windows Vista/Server 2008" ValueLocId="-"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiDirsComponent">
+    <ROW Directory="APPDIR" Directory_Parent="TARGETDIR" DefaultDir="APPDIR:." IsPseudoRoot="1" DirectoryOptions="3"/>
+    <ROW Directory="Publish_Dir" Directory_Parent="APPDIR" DefaultDir="Publish" DirectoryOptions="3"/>
+    <ROW Directory="TARGETDIR" DefaultDir="SourceDir"/>
+    <ROW Directory="_framework_Dir" Directory_Parent="wwwroot_Dir" DefaultDir="_FRAME~1|_framework" DirectoryOptions="3"/>
+    <ROW Directory="cs_Dir" Directory_Parent="Publish_Dir" DefaultDir="cs" DirectoryOptions="3"/>
+    <ROW Directory="css_Dir" Directory_Parent="wwwroot_Dir" DefaultDir="css" DirectoryOptions="3"/>
+    <ROW Directory="de_Dir" Directory_Parent="Publish_Dir" DefaultDir="de" DirectoryOptions="3"/>
+    <ROW Directory="es_Dir" Directory_Parent="Publish_Dir" DefaultDir="es" DirectoryOptions="3"/>
+    <ROW Directory="fr_Dir" Directory_Parent="Publish_Dir" DefaultDir="fr" DirectoryOptions="3"/>
+    <ROW Directory="it_Dir" Directory_Parent="Publish_Dir" DefaultDir="it" DirectoryOptions="3"/>
+    <ROW Directory="ja_Dir" Directory_Parent="Publish_Dir" DefaultDir="ja" DirectoryOptions="3"/>
+    <ROW Directory="js_Dir" Directory_Parent="wwwroot_Dir" DefaultDir="js" DirectoryOptions="3"/>
+    <ROW Directory="ko_Dir" Directory_Parent="Publish_Dir" DefaultDir="ko" DirectoryOptions="3"/>
+    <ROW Directory="lib_1_Dir" Directory_Parent="win_Dir" DefaultDir="lib" DirectoryOptions="3"/>
+    <ROW Directory="lib_Dir" Directory_Parent="unix_Dir" DefaultDir="lib" DirectoryOptions="3"/>
+    <ROW Directory="linuxarm64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="LINUX-~1|linux-arm64" DirectoryOptions="3"/>
+    <ROW Directory="linuxmuslx64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="LINUX-~2|linux-musl-x64" DirectoryOptions="3"/>
+    <ROW Directory="linuxx64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="LINUX-~3|linux-x64" DirectoryOptions="3"/>
+    <ROW Directory="native_1_Dir" Directory_Parent="linuxmuslx64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_2_Dir" Directory_Parent="linuxx64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_3_Dir" Directory_Parent="osxarm64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_4_Dir" Directory_Parent="osxx64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_5_Dir" Directory_Parent="winarm64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_6_Dir" Directory_Parent="winx64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_7_Dir" Directory_Parent="winx86_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="native_Dir" Directory_Parent="linuxarm64_Dir" DefaultDir="native" DirectoryOptions="3"/>
+    <ROW Directory="net7.0_Dir" Directory_Parent="lib_1_Dir" DefaultDir="net7.0" DirectoryOptions="3"/>
+    <ROW Directory="net9.0_1_Dir" Directory_Parent="lib_1_Dir" DefaultDir="net9.0" DirectoryOptions="3"/>
+    <ROW Directory="net9.0_Dir" Directory_Parent="lib_Dir" DefaultDir="net9.0" DirectoryOptions="3"/>
+    <ROW Directory="osxarm64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="OSX-AR~1|osx-arm64" DirectoryOptions="3"/>
+    <ROW Directory="osxx64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="osx-x64" DirectoryOptions="3"/>
+    <ROW Directory="pl_Dir" Directory_Parent="Publish_Dir" DefaultDir="pl" DirectoryOptions="3"/>
+    <ROW Directory="ptBR_Dir" Directory_Parent="Publish_Dir" DefaultDir="pt-BR" DirectoryOptions="3"/>
+    <ROW Directory="ru_Dir" Directory_Parent="Publish_Dir" DefaultDir="ru" DirectoryOptions="3"/>
+    <ROW Directory="runtimes_Dir" Directory_Parent="Publish_Dir" DefaultDir="runtimes" DirectoryOptions="3"/>
+    <ROW Directory="tr_Dir" Directory_Parent="Publish_Dir" DefaultDir="tr" DirectoryOptions="3"/>
+    <ROW Directory="unix_Dir" Directory_Parent="runtimes_Dir" DefaultDir="unix" DirectoryOptions="3"/>
+    <ROW Directory="win_Dir" Directory_Parent="runtimes_Dir" DefaultDir="win" DirectoryOptions="3"/>
+    <ROW Directory="winarm64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="WIN-AR~1|win-arm64" DirectoryOptions="3"/>
+    <ROW Directory="winx64_Dir" Directory_Parent="runtimes_Dir" DefaultDir="win-x64" DirectoryOptions="3"/>
+    <ROW Directory="winx86_Dir" Directory_Parent="runtimes_Dir" DefaultDir="win-x86" DirectoryOptions="3"/>
+    <ROW Directory="wwwroot_Dir" Directory_Parent="Publish_Dir" DefaultDir="wwwroot" DirectoryOptions="3"/>
+    <ROW Directory="zhHans_Dir" Directory_Parent="Publish_Dir" DefaultDir="zh-Hans" DirectoryOptions="3"/>
+    <ROW Directory="zhHant_Dir" Directory_Parent="Publish_Dir" DefaultDir="zh-Hant" DirectoryOptions="3"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiCompsComponent">
+    <ROW Component="APPDIR" ComponentId="{975E4DF5-D03C-4483-9563-1F5075A18FD6}" Directory_="APPDIR" Attributes="0"/>
+    <ROW Component="CISOFTDataOperations.dll" ComponentId="{1A8D30D3-A761-46A3-80C8-FE2080B9903B}" Directory_="Publish_Dir" Attributes="0" KeyPath="CISOFTDataOperations.dll"/>
+    <ROW Component="CISOFTNEW.deps.json" ComponentId="{99097E6B-824A-4D59-91DA-0E3D165365DE}" Directory_="Publish_Dir" Attributes="0" KeyPath="CISOFTNEW.deps.json" Type="0"/>
+    <ROW Component="CISOFTNEW.dll" ComponentId="{293F52AF-7408-42D5-A9D8-E5AB808A19D2}" Directory_="Publish_Dir" Attributes="0" KeyPath="CISOFTNEW.dll"/>
+    <ROW Component="CISOFTNEW.exe" ComponentId="{495678E1-F91F-4886-8714-4C693DC4A54C}" Directory_="Publish_Dir" Attributes="256" KeyPath="CISOFTNEW.exe"/>
+    <ROW Component="CISOFTNEW.styles.css" ComponentId="{766324D4-11A7-49ED-92BA-ACBB78A7FEF6}" Directory_="wwwroot_Dir" Attributes="0" KeyPath="CISOFTNEW.styles.css" Type="0"/>
+    <ROW Component="Guna.UI2.dll" ComponentId="{11F759F2-1940-48B1-8288-522B31E81E17}" Directory_="Publish_Dir" Attributes="0" KeyPath="Guna.UI2.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Authorization.dll" ComponentId="{3ABA5165-9B3E-4A4F-8B67-9B526C58D405}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Authorization.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Components.Forms.dll" ComponentId="{4B0583B2-1DC2-4ADA-A8AF-B7B639D51AB5}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Components.Forms.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Components.We_1_bView.WindowsForms.dll" ComponentId="{8C875C90-21EC-475B-BD4B-3E26BA041DA4}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Components.WebView.WindowsForms.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Components.Web.dll" ComponentId="{A7D8C349-EF0D-4C2D-9D55-2091A7B86B05}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Components.Web.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Components.WebView.dll" ComponentId="{9EC37A1B-1B9E-480B-BE23-4410C19E264E}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Components.WebView.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Components.dll" ComponentId="{4DA6D1D6-B3DA-4CE1-8FDA-0F9181198241}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Components.dll"/>
+    <ROW Component="Microsoft.AspNetCore.Metadata.dll" ComponentId="{36962D2C-72C4-4381-8783-820F9D1B42F9}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.AspNetCore.Metadata.dll"/>
+    <ROW Component="Microsoft.Bcl.Cryptography.dll" ComponentId="{4A7800ED-F0A0-48D8-8508-2D52C9A4A8FA}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Bcl.Cryptography.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.Extensions.Abstractions.dll" ComponentId="{2EF58C35-3D32-4D15-A2F8-22A9EB4014DB}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.Extensions.Abstractions.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.Internal.Logging.dll" ComponentId="{BDAD8BDF-3030-45BF-905D-A5AF7F68EB66}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.Internal.Logging.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.SNI.dll" ComponentId="{43CC6D7B-79EA-4118-AE0C-369EA622EA41}" Directory_="native_5_Dir" Attributes="256" KeyPath="Microsoft.Data.SqlClient.SNI.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.SNI.dll_1" ComponentId="{CE7DAF7C-5A35-4107-B7E0-5F509F2C9450}" Directory_="native_6_Dir" Attributes="256" KeyPath="Microsoft.Data.SqlClient.SNI.dll_1"/>
+    <ROW Component="Microsoft.Data.SqlClient.SNI.dll_2" ComponentId="{4BE12784-1F2F-4F70-B54F-7EB980944AFC}" Directory_="native_7_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.SNI.dll_2"/>
+    <ROW Component="Microsoft.Data.SqlClient.dll" ComponentId="{812D33DC-C5B5-4195-B547-A51D732752E1}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.dll_1" ComponentId="{FC1DB82E-ECBD-47A1-A821-8663733A17FF}" Directory_="net9.0_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.dll_1"/>
+    <ROW Component="Microsoft.Data.SqlClient.dll_2" ComponentId="{2334E16A-1EEB-4DF1-8810-4FD67759105D}" Directory_="net9.0_1_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.dll_2"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources.dll" ComponentId="{EB3C14B9-C5F7-44DF-A7E4-6B0D489EF890}" Directory_="cs_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources.dll_1" ComponentId="{CCA588ED-1FCB-45B0-8823-D7C1888EA764}" Directory_="de_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_1"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_10_.dll" ComponentId="{7B6E678D-2D45-4A0F-AE7E-A1F984AACA94}" Directory_="es_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_2"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_11_.dll" ComponentId="{C698E7D9-2735-493F-9DD7-AEF1FDE13654}" Directory_="fr_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_3"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_12_.dll" ComponentId="{3F762520-AF1E-4EF7-82C5-EEA915848C87}" Directory_="it_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_4"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_13_.dll" ComponentId="{3D0FFF83-FEC7-4F9D-B19E-8203268C22FA}" Directory_="ja_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_5"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_14_.dll" ComponentId="{8259713A-5E86-4FF9-8A54-5D5A5EC98554}" Directory_="ko_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_6"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_15_.dll" ComponentId="{8C423CB1-6E77-4537-9599-CD6CF737064A}" Directory_="pl_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_7"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_16_.dll" ComponentId="{26DFDF3A-C9AB-47AE-BE11-E16CB87FC153}" Directory_="ptBR_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_8"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_17_.dll" ComponentId="{043CDE51-7407-4B11-A6A1-63BA258A9ED5}" Directory_="ru_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources.dll_9"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_18_.dll" ComponentId="{DEE741DF-F49E-48C7-8214-3D657F383288}" Directory_="tr_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources_10_.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_19_.dll" ComponentId="{AEF43E8D-6B7E-414E-AC09-4291508838BA}" Directory_="zhHans_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources_11_.dll"/>
+    <ROW Component="Microsoft.Data.SqlClient.resources_20_.dll" ComponentId="{39F97019-BACE-4808-BB07-249199D9EB5E}" Directory_="zhHant_Dir" Attributes="0" KeyPath="Microsoft.Data.SqlClient.resources_12_.dll"/>
+    <ROW Component="Microsoft.Extensions.Caching.Abstractions.dll" ComponentId="{DEE2D18F-01EF-436E-9727-983633A7781E}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Caching.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Caching.Memory.dll" ComponentId="{A02D5EC8-8891-4B93-A068-EF7227656D16}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Caching.Memory.dll"/>
+    <ROW Component="Microsoft.Extensions.Configuration.Abstractions.dll" ComponentId="{15669EF4-32D4-467C-A287-4168AE91FAD9}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Configuration.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Configuration.Binder.dll" ComponentId="{DF52B853-ED69-4DED-BEAB-B0E6C6C8A14F}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Configuration.Binder.dll"/>
+    <ROW Component="Microsoft.Extensions.Configuration.FileExtensions.dll" ComponentId="{7F17EEF4-09F2-47EF-88C7-B57E3759AA8B}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Configuration.FileExtensions.dll"/>
+    <ROW Component="Microsoft.Extensions.Configuration.Json.dll" ComponentId="{8140F3D6-2F5B-4A96-B6B2-FCD0B327FA9A}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Configuration.Json.dll"/>
+    <ROW Component="Microsoft.Extensions.Configuration.dll" ComponentId="{1EE2EA67-B975-45F9-B126-1AB96E4E7F83}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Configuration.dll"/>
+    <ROW Component="Microsoft.Extensions.DependencyInj_1_ection.dll" ComponentId="{BDD07416-3687-4E22-9625-7A716343AB3B}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.DependencyInjection.dll"/>
+    <ROW Component="Microsoft.Extensions.DependencyInjection.Abstractions.dll" ComponentId="{55C9D933-C66E-4A85-B15C-4499A4C875B9}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.DependencyInjection.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Diagnostics.Abstractions.dll" ComponentId="{01CC152B-6EB6-4C1A-B465-AE6520075A48}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Diagnostics.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Diagnostics.dll" ComponentId="{2EFFA4DF-1263-46EA-8213-35FE9804F617}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Diagnostics.dll"/>
+    <ROW Component="Microsoft.Extensions.FileProviders.Abstractions.dll" ComponentId="{B480157E-C170-45CF-B474-3669A5D39682}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.FileProviders.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.FileProviders.Composite.dll" ComponentId="{CEE97AE1-BC13-4038-989D-8078530FD459}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.FileProviders.Composite.dll"/>
+    <ROW Component="Microsoft.Extensions.FileProviders.Embedded.dll" ComponentId="{5C388236-733D-4A9B-9AC1-90FDACE91748}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.FileProviders.Embedded.dll"/>
+    <ROW Component="Microsoft.Extensions.FileProviders.Physical.dll" ComponentId="{82004BCD-1F13-410A-ACA6-FF77E989CFA4}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.FileProviders.Physical.dll"/>
+    <ROW Component="Microsoft.Extensions.FileSystemGlobbing.dll" ComponentId="{FC0E5743-E580-4B85-9EF0-A6908B727613}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.FileSystemGlobbing.dll"/>
+    <ROW Component="Microsoft.Extensions.Logging.Abstractions.dll" ComponentId="{AA9452B1-4BCA-403A-B2CD-53D460E6060C}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Logging.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Logging.dll" ComponentId="{ABD1CF4A-032E-464F-BAE8-D7F20FE11BC6}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Logging.dll"/>
+    <ROW Component="Microsoft.Extensions.Options.ConfigurationExtensions.dll" ComponentId="{475CD46B-42C7-46FB-BDBB-E48649FB4637}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Options.ConfigurationExtensions.dll"/>
+    <ROW Component="Microsoft.Extensions.Options.dll" ComponentId="{DF2C66C1-10E6-4D5D-975A-162E2E0C8683}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Options.dll"/>
+    <ROW Component="Microsoft.Extensions.Primitives.dll" ComponentId="{26635CA0-CD3B-4CBF-A696-BAF9070408C4}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Primitives.dll"/>
+    <ROW Component="Microsoft.Extensions.Validation.dll" ComponentId="{927FEAA0-2982-4112-A782-4426501C7664}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Extensions.Validation.dll"/>
+    <ROW Component="Microsoft.IdentityModel.Abstractions.dll" ComponentId="{B0B9BE42-FF7B-4A6D-BF94-743AB677934C}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.IdentityModel.Abstractions.dll"/>
+    <ROW Component="Microsoft.IdentityModel.JsonWebTokens.dll" ComponentId="{BE4986AE-9BD8-430C-9562-F10D02A14C5F}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.IdentityModel.JsonWebTokens.dll"/>
+    <ROW Component="Microsoft.IdentityModel.Logging.dll" ComponentId="{FFD1596C-1690-48BE-9121-5F376D061ABD}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.IdentityModel.Logging.dll"/>
+    <ROW Component="Microsoft.IdentityModel.Protocols.OpenIdConnect.dll" ComponentId="{BDFF2BBA-B6FC-41BC-AFDE-F945CB7927D0}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"/>
+    <ROW Component="Microsoft.IdentityModel.Protocols.dll" ComponentId="{4BF5302E-D768-44EF-B9D7-A3F4C41A2681}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.IdentityModel.Protocols.dll"/>
+    <ROW Component="Microsoft.IdentityModel.Tokens.dll" ComponentId="{79315757-98CD-490C-A07A-2B055DAC6843}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.IdentityModel.Tokens.dll"/>
+    <ROW Component="Microsoft.JSInterop.dll" ComponentId="{1790A764-42A0-4C05-ADEE-98A7D3B05224}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.JSInterop.dll"/>
+    <ROW Component="Microsoft.SqlServer.Server.dll" ComponentId="{DED33421-7AB9-4EDF-BFF7-BB4F626623A9}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.SqlServer.Server.dll"/>
+    <ROW Component="Microsoft.Web.WebView2.Core.dll" ComponentId="{EE77A289-5EA1-4C7D-974E-D70F1B2AC03D}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Web.WebView2.Core.dll"/>
+    <ROW Component="Microsoft.Web.WebView2.WinForms.dll" ComponentId="{4DD8877F-2840-4125-8A20-ABA9B0EF158E}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Web.WebView2.WinForms.dll"/>
+    <ROW Component="Microsoft.Web.WebView2.Wpf.dll" ComponentId="{6921E998-94EC-42AD-9EAE-716F8C24D7F3}" Directory_="Publish_Dir" Attributes="0" KeyPath="Microsoft.Web.WebView2.Wpf.dll"/>
+    <ROW Component="ProductInformation" ComponentId="{C4512B7C-F5A9-48A0-AD51-3A3FA1C8B57A}" Directory_="APPDIR" Attributes="4" KeyPath="Version"/>
+    <ROW Component="QuestPDF.dll" ComponentId="{84B95A63-8602-4826-9CFA-C3FD910B48A3}" Directory_="Publish_Dir" Attributes="0" KeyPath="QuestPDF.dll"/>
+    <ROW Component="System.IdentityModel.Tokens.Jwt.dll" ComponentId="{814CB6C7-DD48-420A-B07E-0258CD63D76C}" Directory_="Publish_Dir" Attributes="0" KeyPath="System.IdentityModel.Tokens.Jwt.dll"/>
+    <ROW Component="System.Management.dll" ComponentId="{E64E267F-2E0C-449C-AF23-C679847646DC}" Directory_="net7.0_Dir" Attributes="0" KeyPath="System.Management.dll"/>
+    <ROW Component="System.Management.dll_1" ComponentId="{3665CBA2-FC3F-4176-8AE3-3F0CA3B67A4A}" Directory_="Publish_Dir" Attributes="0" KeyPath="System.Management.dll_1"/>
+    <ROW Component="System.Threading.RateLimiting.dll" ComponentId="{021A148B-9464-4142-B5B3-4F0EB03D3F0E}" Directory_="Publish_Dir" Attributes="0" KeyPath="System.Threading.RateLimiting.dll"/>
+    <ROW Component="WebView2Loader.dll" ComponentId="{BC951A0A-514E-4E07-BB64-D2DC707959B9}" Directory_="native_5_Dir" Attributes="256" KeyPath="WebView2Loader.dll"/>
+    <ROW Component="WebView2Loader.dll_1" ComponentId="{13D5758E-3693-4438-B853-66BB4FE78283}" Directory_="native_6_Dir" Attributes="256" KeyPath="WebView2Loader.dll_1"/>
+    <ROW Component="WebView2Loader.dll_2" ComponentId="{BAF3C872-2B4B-4EC4-B2FB-272895786541}" Directory_="native_7_Dir" Attributes="0" KeyPath="WebView2Loader.dll_2"/>
+    <ROW Component="app.css" ComponentId="{D8A74811-D521-4BB7-A311-A674FEAA7C13}" Directory_="css_Dir" Attributes="0" KeyPath="app.css" Type="0"/>
+    <ROW Component="blazor.modules.json" ComponentId="{BD2A9E96-1340-4FCA-86D8-006703FD80C6}" Directory_="_framework_Dir" Attributes="0" KeyPath="blazor.modules.json" Type="0"/>
+    <ROW Component="evaluacion.js" ComponentId="{718B2FA1-1DAF-462A-90CC-8DD839A3E2B5}" Directory_="js_Dir" Attributes="0" KeyPath="evaluacion.js" Type="0"/>
+    <ROW Component="libquestpdf_qpdf.dylib" ComponentId="{9D6F3D72-C705-4721-8D76-222E97E14CF3}" Directory_="native_3_Dir" Attributes="0" KeyPath="libquestpdf_qpdf.dylib" Type="0"/>
+    <ROW Component="libquestpdf_qpdf.dylib_1" ComponentId="{094D11D9-D685-49D9-B49D-B705C1E27313}" Directory_="native_4_Dir" Attributes="0" KeyPath="libquestpdf_qpdf.dylib_1" Type="0"/>
+    <ROW Component="libquestpdf_qpdf.so" ComponentId="{F6140AB5-A7BC-4B7C-B82B-C54C2B27FAAD}" Directory_="native_Dir" Attributes="0" KeyPath="libquestpdf_qpdf.so" Type="0"/>
+    <ROW Component="libquestpdf_qpdf.so_1" ComponentId="{14C0C078-DCAE-43CA-A5CA-C218CA2CCEE1}" Directory_="native_1_Dir" Attributes="0" KeyPath="libquestpdf_qpdf.so_1" Type="0"/>
+    <ROW Component="libquestpdf_qpdf.so_2" ComponentId="{3E561B81-7C68-4401-BA15-76A6EF680839}" Directory_="native_2_Dir" Attributes="0" KeyPath="libquestpdf_qpdf.so_2" Type="0"/>
+    <ROW Component="questpdf_qpdf.dll" ComponentId="{74CA7435-6BDA-455B-8526-DD5D268EF4C3}" Directory_="native_5_Dir" Attributes="256" KeyPath="questpdf_qpdf.dll"/>
+    <ROW Component="questpdf_qpdf.dll_1" ComponentId="{FE186B62-230A-48B0-9938-3E2596BE7CEC}" Directory_="native_6_Dir" Attributes="256" KeyPath="questpdf_qpdf.dll_1"/>
+    <ROW Component="questpdf_qpdf.dll_2" ComponentId="{BAAAEE36-5DF0-41A7-A603-923DFCFFAF3E}" Directory_="native_7_Dir" Attributes="0" KeyPath="questpdf_qpdf.dll_2"/>
+    <ROW Component="questpdf_skia.dll" ComponentId="{9E6A2962-BB7C-4106-BC2D-20FFF3C93EFB}" Directory_="native_5_Dir" Attributes="256" KeyPath="questpdf_skia.dll"/>
+    <ROW Component="questpdf_skia.dll_1" ComponentId="{B01FE5C1-59E9-4638-93AA-6958CB7007DA}" Directory_="native_6_Dir" Attributes="256" KeyPath="questpdf_skia.dll_1"/>
+    <ROW Component="questpdf_skia.dll_2" ComponentId="{0E9A123B-46D9-47DC-8E4B-3B8750E84A9F}" Directory_="native_7_Dir" Attributes="0" KeyPath="questpdf_skia.dll_2"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatsComponent">
+    <ROW Feature="MainFeature" Title="MainFeature" Description="Description" Display="1" Level="1" Directory_="APPDIR" Attributes="0"/>
+    <ATTRIBUTE name="CurrentFeature" value="MainFeature"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiFilesComponent">
+    <ROW File="CISOFTDataOperations.dll" Component_="CISOFTDataOperations.dll" FileName="CISOFT~1.DLL|CISOFTDataOperations.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTDataOperations.dll" SelfReg="false"/>
+    <ROW File="CISOFTDataOperations.pdb" Component_="CISOFTDataOperations.dll" FileName="CISOFT~1.PDB|CISOFTDataOperations.pdb" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTDataOperations.pdb" SelfReg="false"/>
+    <ROW File="CISOFTNEW.deps.json" Component_="CISOFTNEW.deps.json" FileName="CISOFT~1.JSO|CISOFTNEW.deps.json" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTNEW.deps.json" SelfReg="false"/>
+    <ROW File="CISOFTNEW.dll" Component_="CISOFTNEW.dll" FileName="CISOFT~2.DLL|CISOFTNEW.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTNEW.dll" SelfReg="false"/>
+    <ROW File="CISOFTNEW.exe" Component_="CISOFTNEW.exe" FileName="CISOFT~1.EXE|CISOFTNEW.exe" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTNEW.exe" SelfReg="false" DigSign="true"/>
+    <ROW File="CISOFTNEW.pdb" Component_="CISOFTNEW.exe" FileName="CISOFT~2.PDB|CISOFTNEW.pdb" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTNEW.pdb" SelfReg="false"/>
+    <ROW File="CISOFTNEW.runtimeconfig.json" Component_="CISOFTNEW.deps.json" FileName="CISOFT~2.JSO|CISOFTNEW.runtimeconfig.json" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTNEW.runtimeconfig.json" SelfReg="false"/>
+    <ROW File="CISOFTNEW.staticwebassets.endpoints.json" Component_="CISOFTNEW.deps.json" FileName="CISOFT~3.JSO|CISOFTNEW.staticwebassets.endpoints.json" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\CISOFTNEW.staticwebassets.endpoints.json" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll" Component_="Microsoft.Data.SqlClient.resources.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\cs\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_1" Component_="Microsoft.Data.SqlClient.resources.dll_1" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\de\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_2" Component_="Microsoft.Data.SqlClient.resources_10_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\es\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_3" Component_="Microsoft.Data.SqlClient.resources_11_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\fr\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Guna.UI2.dll" Component_="Guna.UI2.dll" FileName="GUNAUI~1.DLL|Guna.UI2.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Guna.UI2.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_4" Component_="Microsoft.Data.SqlClient.resources_12_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\it\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_5" Component_="Microsoft.Data.SqlClient.resources_13_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\ja\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_6" Component_="Microsoft.Data.SqlClient.resources_14_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\ko\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Authorization.dll" Component_="Microsoft.AspNetCore.Authorization.dll" FileName="MICROS~1.DLL|Microsoft.AspNetCore.Authorization.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Authorization.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Components.dll" Component_="Microsoft.AspNetCore.Components.dll" FileName="MICROS~2.DLL|Microsoft.AspNetCore.Components.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Components.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Components.Forms.dll" Component_="Microsoft.AspNetCore.Components.Forms.dll" FileName="MICROS~3.DLL|Microsoft.AspNetCore.Components.Forms.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Components.Forms.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Components.Web.dll" Component_="Microsoft.AspNetCore.Components.Web.dll" FileName="MICROS~4.DLL|Microsoft.AspNetCore.Components.Web.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Components.Web.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Components.WebView.dll" Component_="Microsoft.AspNetCore.Components.WebView.dll" FileName="MICROS~5.DLL|Microsoft.AspNetCore.Components.WebView.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Components.WebView.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Components.WebView.WindowsForms.dll" Component_="Microsoft.AspNetCore.Components.We_1_bView.WindowsForms.dll" FileName="MICROS~6.DLL|Microsoft.AspNetCore.Components.WebView.WindowsForms.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Components.WebView.WindowsForms.dll" SelfReg="false"/>
+    <ROW File="Microsoft.AspNetCore.Metadata.dll" Component_="Microsoft.AspNetCore.Metadata.dll" FileName="MICROS~7.DLL|Microsoft.AspNetCore.Metadata.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.AspNetCore.Metadata.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Bcl.Cryptography.dll" Component_="Microsoft.Bcl.Cryptography.dll" FileName="MICROS~8.DLL|Microsoft.Bcl.Cryptography.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Bcl.Cryptography.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.dll" Component_="Microsoft.Data.SqlClient.dll" FileName="MICROS~9.DLL|Microsoft.Data.SqlClient.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Data.SqlClient.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.Extensions.Abstractions.dll" Component_="Microsoft.Data.SqlClient.Extensions.Abstractions.dll" FileName="MICRO~10.DLL|Microsoft.Data.SqlClient.Extensions.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Data.SqlClient.Extensions.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.Internal.Logging.dll" Component_="Microsoft.Data.SqlClient.Internal.Logging.dll" FileName="MICRO~11.DLL|Microsoft.Data.SqlClient.Internal.Logging.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Data.SqlClient.Internal.Logging.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Caching.Abstractions.dll" Component_="Microsoft.Extensions.Caching.Abstractions.dll" FileName="MICRO~12.DLL|Microsoft.Extensions.Caching.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Caching.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Caching.Memory.dll" Component_="Microsoft.Extensions.Caching.Memory.dll" FileName="MICRO~13.DLL|Microsoft.Extensions.Caching.Memory.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Caching.Memory.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Configuration.Abstractions.dll" Component_="Microsoft.Extensions.Configuration.Abstractions.dll" FileName="MICRO~14.DLL|Microsoft.Extensions.Configuration.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Configuration.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Configuration.Binder.dll" Component_="Microsoft.Extensions.Configuration.Binder.dll" FileName="MICRO~15.DLL|Microsoft.Extensions.Configuration.Binder.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Configuration.Binder.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Configuration.dll" Component_="Microsoft.Extensions.Configuration.dll" FileName="MICRO~16.DLL|Microsoft.Extensions.Configuration.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Configuration.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Configuration.FileExtensions.dll" Component_="Microsoft.Extensions.Configuration.FileExtensions.dll" FileName="MICRO~17.DLL|Microsoft.Extensions.Configuration.FileExtensions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Configuration.FileExtensions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Configuration.Json.dll" Component_="Microsoft.Extensions.Configuration.Json.dll" FileName="MICRO~18.DLL|Microsoft.Extensions.Configuration.Json.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Configuration.Json.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.DependencyInjection.Abstractions.dll" Component_="Microsoft.Extensions.DependencyInjection.Abstractions.dll" FileName="MICRO~19.DLL|Microsoft.Extensions.DependencyInjection.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.DependencyInjection.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.DependencyInjection.dll" Component_="Microsoft.Extensions.DependencyInj_1_ection.dll" FileName="MICRO~20.DLL|Microsoft.Extensions.DependencyInjection.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.DependencyInjection.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Diagnostics.Abstractions.dll" Component_="Microsoft.Extensions.Diagnostics.Abstractions.dll" FileName="MICRO~21.DLL|Microsoft.Extensions.Diagnostics.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Diagnostics.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Diagnostics.dll" Component_="Microsoft.Extensions.Diagnostics.dll" FileName="MICRO~22.DLL|Microsoft.Extensions.Diagnostics.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Diagnostics.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.FileProviders.Abstractions.dll" Component_="Microsoft.Extensions.FileProviders.Abstractions.dll" FileName="MICRO~23.DLL|Microsoft.Extensions.FileProviders.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.FileProviders.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.FileProviders.Composite.dll" Component_="Microsoft.Extensions.FileProviders.Composite.dll" FileName="MICRO~24.DLL|Microsoft.Extensions.FileProviders.Composite.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.FileProviders.Composite.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.FileProviders.Embedded.dll" Component_="Microsoft.Extensions.FileProviders.Embedded.dll" FileName="MICRO~25.DLL|Microsoft.Extensions.FileProviders.Embedded.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.FileProviders.Embedded.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.FileProviders.Physical.dll" Component_="Microsoft.Extensions.FileProviders.Physical.dll" FileName="MICRO~26.DLL|Microsoft.Extensions.FileProviders.Physical.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.FileProviders.Physical.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.FileSystemGlobbing.dll" Component_="Microsoft.Extensions.FileSystemGlobbing.dll" FileName="MICRO~27.DLL|Microsoft.Extensions.FileSystemGlobbing.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.FileSystemGlobbing.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Logging.Abstractions.dll" Component_="Microsoft.Extensions.Logging.Abstractions.dll" FileName="MICRO~28.DLL|Microsoft.Extensions.Logging.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Logging.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Logging.dll" Component_="Microsoft.Extensions.Logging.dll" FileName="MICRO~29.DLL|Microsoft.Extensions.Logging.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Logging.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Options.ConfigurationExtensions.dll" Component_="Microsoft.Extensions.Options.ConfigurationExtensions.dll" FileName="MICRO~30.DLL|Microsoft.Extensions.Options.ConfigurationExtensions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Options.ConfigurationExtensions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Options.dll" Component_="Microsoft.Extensions.Options.dll" FileName="MICRO~31.DLL|Microsoft.Extensions.Options.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Options.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Primitives.dll" Component_="Microsoft.Extensions.Primitives.dll" FileName="MICRO~32.DLL|Microsoft.Extensions.Primitives.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Primitives.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Extensions.Validation.dll" Component_="Microsoft.Extensions.Validation.dll" FileName="MICRO~33.DLL|Microsoft.Extensions.Validation.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Extensions.Validation.dll" SelfReg="false"/>
+    <ROW File="Microsoft.IdentityModel.Abstractions.dll" Component_="Microsoft.IdentityModel.Abstractions.dll" FileName="MICRO~34.DLL|Microsoft.IdentityModel.Abstractions.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.IdentityModel.Abstractions.dll" SelfReg="false"/>
+    <ROW File="Microsoft.IdentityModel.JsonWebTokens.dll" Component_="Microsoft.IdentityModel.JsonWebTokens.dll" FileName="MICRO~35.DLL|Microsoft.IdentityModel.JsonWebTokens.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.IdentityModel.JsonWebTokens.dll" SelfReg="false"/>
+    <ROW File="Microsoft.IdentityModel.Logging.dll" Component_="Microsoft.IdentityModel.Logging.dll" FileName="MICRO~36.DLL|Microsoft.IdentityModel.Logging.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.IdentityModel.Logging.dll" SelfReg="false"/>
+    <ROW File="Microsoft.IdentityModel.Protocols.dll" Component_="Microsoft.IdentityModel.Protocols.dll" FileName="MICRO~37.DLL|Microsoft.IdentityModel.Protocols.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.IdentityModel.Protocols.dll" SelfReg="false"/>
+    <ROW File="Microsoft.IdentityModel.Protocols.OpenIdConnect.dll" Component_="Microsoft.IdentityModel.Protocols.OpenIdConnect.dll" FileName="MICRO~38.DLL|Microsoft.IdentityModel.Protocols.OpenIdConnect.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll" SelfReg="false"/>
+    <ROW File="Microsoft.IdentityModel.Tokens.dll" Component_="Microsoft.IdentityModel.Tokens.dll" FileName="MICRO~39.DLL|Microsoft.IdentityModel.Tokens.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.IdentityModel.Tokens.dll" SelfReg="false"/>
+    <ROW File="Microsoft.JSInterop.dll" Component_="Microsoft.JSInterop.dll" FileName="MICRO~40.DLL|Microsoft.JSInterop.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.JSInterop.dll" SelfReg="false"/>
+    <ROW File="Microsoft.SqlServer.Server.dll" Component_="Microsoft.SqlServer.Server.dll" FileName="MICRO~41.DLL|Microsoft.SqlServer.Server.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.SqlServer.Server.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Web.WebView2.Core.dll" Component_="Microsoft.Web.WebView2.Core.dll" FileName="MICRO~42.DLL|Microsoft.Web.WebView2.Core.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Web.WebView2.Core.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Web.WebView2.Core.xml" Component_="CISOFTNEW.deps.json" FileName="MICROS~1.XML|Microsoft.Web.WebView2.Core.xml" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Web.WebView2.Core.xml" SelfReg="false"/>
+    <ROW File="Microsoft.Web.WebView2.WinForms.dll" Component_="Microsoft.Web.WebView2.WinForms.dll" FileName="MICRO~43.DLL|Microsoft.Web.WebView2.WinForms.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Web.WebView2.WinForms.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Web.WebView2.WinForms.xml" Component_="CISOFTNEW.deps.json" FileName="MICROS~2.XML|Microsoft.Web.WebView2.WinForms.xml" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Web.WebView2.WinForms.xml" SelfReg="false"/>
+    <ROW File="Microsoft.Web.WebView2.Wpf.dll" Component_="Microsoft.Web.WebView2.Wpf.dll" FileName="MICRO~44.DLL|Microsoft.Web.WebView2.Wpf.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Web.WebView2.Wpf.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Web.WebView2.Wpf.xml" Component_="CISOFTNEW.deps.json" FileName="MICROS~3.XML|Microsoft.Web.WebView2.Wpf.xml" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\Microsoft.Web.WebView2.Wpf.xml" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_7" Component_="Microsoft.Data.SqlClient.resources_15_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\pl\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_8" Component_="Microsoft.Data.SqlClient.resources_16_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\pt-BR\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="QuestPDF.dll" Component_="QuestPDF.dll" FileName="QuestPDF.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\QuestPDF.dll" SelfReg="false"/>
+    <ROW File="questpdf_fonts_lato.br" Component_="CISOFTNEW.deps.json" FileName="QUESTP~1.BR|questpdf_fonts_lato.br" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\questpdf_fonts_lato.br" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources.dll_9" Component_="Microsoft.Data.SqlClient.resources_17_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\ru\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="libquestpdf_qpdf.so" Component_="libquestpdf_qpdf.so" FileName="LIBQUE~1.SO|libquestpdf_qpdf.so" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\linux-arm64\native\libquestpdf_qpdf.so" SelfReg="false"/>
+    <ROW File="libquestpdf_skia.so" Component_="libquestpdf_qpdf.so" FileName="LIBQUE~2.SO|libquestpdf_skia.so" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\linux-arm64\native\libquestpdf_skia.so" SelfReg="false"/>
+    <ROW File="libquestpdf_qpdf.so_1" Component_="libquestpdf_qpdf.so_1" FileName="LIBQUE~1.SO|libquestpdf_qpdf.so" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\linux-musl-x64\native\libquestpdf_qpdf.so" SelfReg="false"/>
+    <ROW File="libquestpdf_skia.so_1" Component_="libquestpdf_qpdf.so_1" FileName="LIBQUE~2.SO|libquestpdf_skia.so" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\linux-musl-x64\native\libquestpdf_skia.so" SelfReg="false"/>
+    <ROW File="libquestpdf_qpdf.so_2" Component_="libquestpdf_qpdf.so_2" FileName="LIBQUE~1.SO|libquestpdf_qpdf.so" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\linux-x64\native\libquestpdf_qpdf.so" SelfReg="false"/>
+    <ROW File="libquestpdf_skia.so_2" Component_="libquestpdf_qpdf.so_2" FileName="LIBQUE~2.SO|libquestpdf_skia.so" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\linux-x64\native\libquestpdf_skia.so" SelfReg="false"/>
+    <ROW File="libquestpdf_qpdf.dylib" Component_="libquestpdf_qpdf.dylib" FileName="LIBQUE~1.DYL|libquestpdf_qpdf.dylib" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\osx-arm64\native\libquestpdf_qpdf.dylib" SelfReg="false"/>
+    <ROW File="libquestpdf_skia.dylib" Component_="libquestpdf_qpdf.dylib" FileName="LIBQUE~2.DYL|libquestpdf_skia.dylib" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\osx-arm64\native\libquestpdf_skia.dylib" SelfReg="false"/>
+    <ROW File="libquestpdf_qpdf.dylib_1" Component_="libquestpdf_qpdf.dylib_1" FileName="LIBQUE~1.DYL|libquestpdf_qpdf.dylib" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\osx-x64\native\libquestpdf_qpdf.dylib" SelfReg="false"/>
+    <ROW File="libquestpdf_skia.dylib_1" Component_="libquestpdf_qpdf.dylib_1" FileName="LIBQUE~2.DYL|libquestpdf_skia.dylib" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\osx-x64\native\libquestpdf_skia.dylib" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.dll_1" Component_="Microsoft.Data.SqlClient.dll_1" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\unix\lib\net9.0\Microsoft.Data.SqlClient.dll" SelfReg="false"/>
+    <ROW File="System.Management.dll" Component_="System.Management.dll" FileName="SYSTEM~1.DLL|System.Management.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win\lib\net7.0\System.Management.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.dll_2" Component_="Microsoft.Data.SqlClient.dll_2" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win\lib\net9.0\Microsoft.Data.SqlClient.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.SNI.dll" Component_="Microsoft.Data.SqlClient.SNI.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.SNI.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll" SelfReg="false"/>
+    <ROW File="questpdf_qpdf.dll" Component_="questpdf_qpdf.dll" FileName="QUESTP~1.DLL|questpdf_qpdf.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-arm64\native\questpdf_qpdf.dll" SelfReg="false"/>
+    <ROW File="questpdf_skia.dll" Component_="questpdf_skia.dll" FileName="QUESTP~2.DLL|questpdf_skia.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-arm64\native\questpdf_skia.dll" SelfReg="false"/>
+    <ROW File="WebView2Loader.dll" Component_="WebView2Loader.dll" FileName="WEBVIE~1.DLL|WebView2Loader.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-arm64\native\WebView2Loader.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.SNI.dll_1" Component_="Microsoft.Data.SqlClient.SNI.dll_1" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.SNI.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll" SelfReg="false"/>
+    <ROW File="questpdf_qpdf.dll_1" Component_="questpdf_qpdf.dll_1" FileName="QUESTP~1.DLL|questpdf_qpdf.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x64\native\questpdf_qpdf.dll" SelfReg="false"/>
+    <ROW File="questpdf_skia.dll_1" Component_="questpdf_skia.dll_1" FileName="QUESTP~2.DLL|questpdf_skia.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x64\native\questpdf_skia.dll" SelfReg="false"/>
+    <ROW File="WebView2Loader.dll_1" Component_="WebView2Loader.dll_1" FileName="WEBVIE~1.DLL|WebView2Loader.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x64\native\WebView2Loader.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.SNI.dll_2" Component_="Microsoft.Data.SqlClient.SNI.dll_2" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.SNI.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll" SelfReg="false"/>
+    <ROW File="questpdf_qpdf.dll_2" Component_="questpdf_qpdf.dll_2" FileName="QUESTP~1.DLL|questpdf_qpdf.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x86\native\questpdf_qpdf.dll" SelfReg="false"/>
+    <ROW File="questpdf_skia.dll_2" Component_="questpdf_skia.dll_2" FileName="QUESTP~2.DLL|questpdf_skia.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x86\native\questpdf_skia.dll" SelfReg="false"/>
+    <ROW File="WebView2Loader.dll_2" Component_="WebView2Loader.dll_2" FileName="WEBVIE~1.DLL|WebView2Loader.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\runtimes\win-x86\native\WebView2Loader.dll" SelfReg="false"/>
+    <ROW File="System.IdentityModel.Tokens.Jwt.dll" Component_="System.IdentityModel.Tokens.Jwt.dll" FileName="SYSTEM~1.DLL|System.IdentityModel.Tokens.Jwt.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\System.IdentityModel.Tokens.Jwt.dll" SelfReg="false"/>
+    <ROW File="System.Management.dll_1" Component_="System.Management.dll_1" FileName="SYSTEM~2.DLL|System.Management.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\System.Management.dll" SelfReg="false"/>
+    <ROW File="System.Threading.RateLimiting.dll" Component_="System.Threading.RateLimiting.dll" FileName="SYSTEM~3.DLL|System.Threading.RateLimiting.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\System.Threading.RateLimiting.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources_10_.dll" Component_="Microsoft.Data.SqlClient.resources_18_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\tr\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="CISOFTNEW.styles.css" Component_="CISOFTNEW.styles.css" FileName="CISOFT~1.CSS|CISOFTNEW.styles.css" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\CISOFTNEW.styles.css" SelfReg="false"/>
+    <ROW File="app.css" Component_="app.css" FileName="app.css" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\css\app.css" SelfReg="false"/>
+    <ROW File="index.html" Component_="CISOFTNEW.styles.css" FileName="INDEX~1.HTM|index.html" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\index.html" SelfReg="false"/>
+    <ROW File="evaluacion.js" Component_="evaluacion.js" FileName="EVALUA~1.JS|evaluacion.js" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\js\evaluacion.js" SelfReg="false"/>
+    <ROW File="mayusculas.js" Component_="evaluacion.js" FileName="MAYUSC~1.JS|mayusculas.js" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\js\mayusculas.js" SelfReg="false"/>
+    <ROW File="blazor.modules.json" Component_="blazor.modules.json" FileName="BLAZOR~1.JSO|blazor.modules.json" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\_framework\blazor.modules.json" SelfReg="false"/>
+    <ROW File="blazor.webview.js" Component_="blazor.modules.json" FileName="BLAZOR~1.JS|blazor.webview.js" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\wwwroot\_framework\blazor.webview.js" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources_11_.dll" Component_="Microsoft.Data.SqlClient.resources_19_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\zh-Hans\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Data.SqlClient.resources_12_.dll" Component_="Microsoft.Data.SqlClient.resources_20_.dll" FileName="MICROS~1.DLL|Microsoft.Data.SqlClient.resources.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\..\..\Publish\zh-Hant\Microsoft.Data.SqlClient.resources.dll" SelfReg="false"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.BuildComponent">
+    <ROW BuildKey="DefaultBuild" BuildName="DefaultBuild" BuildOrder="1" BuildType="0" PackageFolder="[|AI_AIP_FOLDER][|AI_AIP_FILENAME]-SetupFiles" PackageFileName="[|AI_AIP_FILENAME]" Languages="en" InstallationType="4" UseLargeSchema="true"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.DictionaryComponent">
+    <ROW Path="&lt;AI_DICTS&gt;ui.ail"/>
+    <ROW Path="&lt;AI_DICTS&gt;ui_en.ail"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.FragmentComponent">
+    <ROW Fragment="CommonUI.aip" Path="&lt;AI_FRAGS&gt;CommonUI.aip"/>
+    <ROW Fragment="FolderDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\FolderDlg.aip"/>
+    <ROW Fragment="MaintenanceTypeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\MaintenanceTypeDlg.aip"/>
+    <ROW Fragment="MaintenanceWelcomeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\MaintenanceWelcomeDlg.aip"/>
+    <ROW Fragment="SequenceDialogs.aip" Path="&lt;AI_THEMES&gt;classic\fragments\SequenceDialogs.aip"/>
+    <ROW Fragment="Sequences.aip" Path="&lt;AI_FRAGS&gt;Sequences.aip"/>
+    <ROW Fragment="StaticUIStrings.aip" Path="&lt;AI_FRAGS&gt;StaticUIStrings.aip"/>
+    <ROW Fragment="Themes.aip" Path="&lt;AI_FRAGS&gt;Themes.aip"/>
+    <ROW Fragment="UI.aip" Path="&lt;AI_THEMES&gt;classic\fragments\UI.aip"/>
+    <ROW Fragment="Validation.aip" Path="&lt;AI_FRAGS&gt;Validation.aip"/>
+    <ROW Fragment="VerifyRemoveDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\VerifyRemoveDlg.aip"/>
+    <ROW Fragment="VerifyRepairDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\VerifyRepairDlg.aip"/>
+    <ROW Fragment="WelcomeDlg.aip" Path="&lt;AI_THEMES&gt;classic\fragments\WelcomeDlg.aip"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiBinaryComponent">
+    <ROW Name="aicustact.dll" SourcePath="&lt;AI_CUSTACTS&gt;aicustact.dll"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiControlEventComponent">
+    <ROW Dialog_="WelcomeDlg" Control_="Next" Event="NewDialog" Argument="FolderDlg" Condition="AI_INSTALL" Ordering="1"/>
+    <ROW Dialog_="FolderDlg" Control_="Next" Event="NewDialog" Argument="VerifyReadyDlg" Condition="AI_INSTALL" Ordering="201"/>
+    <ROW Dialog_="FolderDlg" Control_="Back" Event="NewDialog" Argument="WelcomeDlg" Condition="AI_INSTALL" Ordering="1"/>
+    <ROW Dialog_="MaintenanceWelcomeDlg" Control_="Next" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT" Ordering="99"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_MAINT" Ordering="198"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="CustomizeDlg" Condition="AI_MAINT" Ordering="202"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_INSTALL" Ordering="197"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="FolderDlg" Condition="AI_INSTALL" Ordering="201"/>
+    <ROW Dialog_="CustomizeDlg" Control_="Next" Event="NewDialog" Argument="VerifyReadyDlg" Condition="AI_MAINT" Ordering="101"/>
+    <ROW Dialog_="CustomizeDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT" Ordering="1"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="ChangeButton" Event="NewDialog" Argument="CustomizeDlg" Condition="AI_MAINT" Ordering="501"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceWelcomeDlg" Condition="AI_MAINT" Ordering="1"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="RemoveButton" Event="NewDialog" Argument="VerifyRemoveDlg" Condition="AI_MAINT AND InstallMode=&quot;Remove&quot;" Ordering="601"/>
+    <ROW Dialog_="VerifyRemoveDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT AND InstallMode=&quot;Remove&quot;" Ordering="1"/>
+    <ROW Dialog_="MaintenanceTypeDlg" Control_="RepairButton" Event="NewDialog" Argument="VerifyRepairDlg" Condition="AI_MAINT AND InstallMode=&quot;Repair&quot;" Ordering="601"/>
+    <ROW Dialog_="VerifyRepairDlg" Control_="Back" Event="NewDialog" Argument="MaintenanceTypeDlg" Condition="AI_MAINT AND InstallMode=&quot;Repair&quot;" Ordering="1"/>
+    <ROW Dialog_="VerifyRepairDlg" Control_="Repair" Event="EndDialog" Argument="Return" Condition="AI_MAINT AND InstallMode=&quot;Repair&quot;" Ordering="399" Options="1"/>
+    <ROW Dialog_="VerifyRemoveDlg" Control_="Remove" Event="EndDialog" Argument="Return" Condition="AI_MAINT AND InstallMode=&quot;Remove&quot;" Ordering="299" Options="1"/>
+    <ROW Dialog_="PatchWelcomeDlg" Control_="Next" Event="NewDialog" Argument="VerifyReadyDlg" Condition="AI_PATCH" Ordering="201"/>
+    <ROW Dialog_="ResumeDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_RESUME" Ordering="299"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Install" Event="EndDialog" Argument="Return" Condition="AI_PATCH" Ordering="199"/>
+    <ROW Dialog_="VerifyReadyDlg" Control_="Back" Event="NewDialog" Argument="PatchWelcomeDlg" Condition="AI_PATCH" Ordering="203"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiCreateFolderComponent">
+    <ROW Directory_="APPDIR" Component_="APPDIR" ManualDelete="true"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiCustActComponent">
+    <ROW Action="AI_DOWNGRADE" Type="19" Target="4010"/>
+    <ROW Action="AI_DpiContentScale" Type="1" Source="aicustact.dll" Target="DpiContentScale"/>
+    <ROW Action="AI_EnableDebugLog" Type="321" Source="aicustact.dll" Target="EnableDebugLog"/>
+    <ROW Action="AI_InstallModeCheck" Type="1" Source="aicustact.dll" Target="UpdateInstallMode" WithoutSeq="true"/>
+    <ROW Action="AI_PREPARE_UPGRADE" Type="65" Source="aicustact.dll" Target="PrepareUpgrade"/>
+    <ROW Action="AI_PRESERVE_INSTALL_TYPE" Type="65" Source="aicustact.dll" Target="PreserveInstallType"/>
+    <ROW Action="AI_RESTORE_LOCATION" Type="65" Source="aicustact.dll" Target="RestoreLocation"/>
+    <ROW Action="AI_ResolveKnownFolders" Type="1" Source="aicustact.dll" Target="AI_ResolveKnownFolders"/>
+    <ROW Action="AI_SHOW_LOG" Type="65" Source="aicustact.dll" Target="LaunchLogFile" WithoutSeq="true"/>
+    <ROW Action="AI_STORE_LOCATION" Type="51" Source="ARPINSTALLLOCATION" Target="[APPDIR]"/>
+    <ROW Action="SET_APPDIR" Type="307" Source="APPDIR" Target="[ProgramFilesFolder][Manufacturer]\[ProductName]"/>
+    <ROW Action="SET_SHORTCUTDIR" Type="307" Source="SHORTCUTDIR" Target="[ProgramMenuFolder][ProductName]"/>
+    <ROW Action="SET_TARGETDIR_TO_APPDIR" Type="51" Source="TARGETDIR" Target="[APPDIR]"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatCompsComponent">
+    <ROW Feature_="MainFeature" Component_="APPDIR"/>
+    <ROW Feature_="MainFeature" Component_="ProductInformation"/>
+    <ROW Feature_="MainFeature" Component_="CISOFTDataOperations.dll"/>
+    <ROW Feature_="MainFeature" Component_="CISOFTNEW.deps.json"/>
+    <ROW Feature_="MainFeature" Component_="CISOFTNEW.dll"/>
+    <ROW Feature_="MainFeature" Component_="CISOFTNEW.exe"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_10_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_11_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Guna.UI2.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_12_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_13_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_14_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Authorization.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Components.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Components.Forms.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Components.Web.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Components.WebView.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Components.We_1_bView.WindowsForms.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.AspNetCore.Metadata.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Bcl.Cryptography.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.Extensions.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.Internal.Logging.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Caching.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Caching.Memory.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Configuration.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Configuration.Binder.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Configuration.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Configuration.FileExtensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Configuration.Json.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.DependencyInjection.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.DependencyInj_1_ection.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Diagnostics.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Diagnostics.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.FileProviders.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.FileProviders.Composite.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.FileProviders.Embedded.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.FileProviders.Physical.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.FileSystemGlobbing.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Logging.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Logging.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Options.ConfigurationExtensions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Options.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Primitives.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Extensions.Validation.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.IdentityModel.Abstractions.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.IdentityModel.JsonWebTokens.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.IdentityModel.Logging.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.IdentityModel.Protocols.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.IdentityModel.Tokens.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.JSInterop.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.SqlServer.Server.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Web.WebView2.Core.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Web.WebView2.WinForms.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Web.WebView2.Wpf.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_15_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_16_.dll"/>
+    <ROW Feature_="MainFeature" Component_="QuestPDF.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_17_.dll"/>
+    <ROW Feature_="MainFeature" Component_="libquestpdf_qpdf.so"/>
+    <ROW Feature_="MainFeature" Component_="libquestpdf_qpdf.so_1"/>
+    <ROW Feature_="MainFeature" Component_="libquestpdf_qpdf.so_2"/>
+    <ROW Feature_="MainFeature" Component_="libquestpdf_qpdf.dylib"/>
+    <ROW Feature_="MainFeature" Component_="libquestpdf_qpdf.dylib_1"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="System.Management.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.dll_2"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.SNI.dll"/>
+    <ROW Feature_="MainFeature" Component_="questpdf_qpdf.dll"/>
+    <ROW Feature_="MainFeature" Component_="questpdf_skia.dll"/>
+    <ROW Feature_="MainFeature" Component_="WebView2Loader.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.SNI.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="questpdf_qpdf.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="questpdf_skia.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="WebView2Loader.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.SNI.dll_2"/>
+    <ROW Feature_="MainFeature" Component_="questpdf_qpdf.dll_2"/>
+    <ROW Feature_="MainFeature" Component_="questpdf_skia.dll_2"/>
+    <ROW Feature_="MainFeature" Component_="WebView2Loader.dll_2"/>
+    <ROW Feature_="MainFeature" Component_="System.IdentityModel.Tokens.Jwt.dll"/>
+    <ROW Feature_="MainFeature" Component_="System.Management.dll_1"/>
+    <ROW Feature_="MainFeature" Component_="System.Threading.RateLimiting.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_18_.dll"/>
+    <ROW Feature_="MainFeature" Component_="CISOFTNEW.styles.css"/>
+    <ROW Feature_="MainFeature" Component_="app.css"/>
+    <ROW Feature_="MainFeature" Component_="evaluacion.js"/>
+    <ROW Feature_="MainFeature" Component_="blazor.modules.json"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_19_.dll"/>
+    <ROW Feature_="MainFeature" Component_="Microsoft.Data.SqlClient.resources_20_.dll"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiIconsComponent">
+    <ROW Name="Icono.exe" SourcePath="..\..\..\EnglishIcons\Icono.ico" Index="0"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiInstExSeqComponent">
+    <ROW Action="AI_DOWNGRADE" Condition="AI_NEWERPRODUCTFOUND AND (UILevel &lt;&gt; 5)" Sequence="210"/>
+    <ROW Action="AI_RESTORE_LOCATION" Condition="APPDIR=&quot;&quot;" Sequence="749"/>
+    <ROW Action="AI_STORE_LOCATION" Condition="(Not Installed) OR REINSTALL" Sequence="1501"/>
+    <ROW Action="AI_PREPARE_UPGRADE" Condition="AI_UPGRADE=&quot;No&quot; AND (Not Installed)" Sequence="1399"/>
+    <ROW Action="AI_ResolveKnownFolders" Sequence="52"/>
+    <ROW Action="AI_EnableDebugLog" Sequence="51"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiInstallUISequenceComponent">
+    <ROW Action="AI_PRESERVE_INSTALL_TYPE" Sequence="199"/>
+    <ROW Action="AI_RESTORE_LOCATION" Condition="APPDIR=&quot;&quot;" Sequence="749"/>
+    <ROW Action="AI_ResolveKnownFolders" Sequence="53"/>
+    <ROW Action="AI_DpiContentScale" Sequence="52"/>
+    <ROW Action="AI_EnableDebugLog" Sequence="51"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiLaunchConditionsComponent">
+    <ROW Condition="((VersionNT &lt;&gt; 501) AND (VersionNT &lt;&gt; 502))" Description="[ProductName] cannot be installed on [WindowsTypeNT5XDisplay]." DescriptionLocId="AI.LaunchCondition.NoNT5X" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="(VersionNT &lt;&gt; 400)" Description="[ProductName] cannot be installed on [WindowsTypeNT40Display]." DescriptionLocId="AI.LaunchCondition.NoNT40" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="(VersionNT &lt;&gt; 500)" Description="[ProductName] cannot be installed on [WindowsTypeNT50Display]." DescriptionLocId="AI.LaunchCondition.NoNT50" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="(VersionNT &lt;&gt; 600)" Description="[ProductName] cannot be installed on [WindowsTypeNT60Display]." DescriptionLocId="AI.LaunchCondition.NoNT60" IsPredefined="true" Builds="DefaultBuild"/>
+    <ROW Condition="VersionNT" Description="[ProductName] cannot be installed on [WindowsType9XDisplay]." DescriptionLocId="AI.LaunchCondition.No9X" IsPredefined="true" Builds="DefaultBuild"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiRegsComponent">
+    <ROW Registry="Manufacturer" Root="-1" Key="Software\[Manufacturer]" Name="\"/>
+    <ROW Registry="Path" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Path" Value="[APPDIR]" Component_="ProductInformation"/>
+    <ROW Registry="ProductName" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="\"/>
+    <ROW Registry="Software" Root="-1" Key="Software" Name="\"/>
+    <ROW Registry="Version" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Version" Value="[ProductVersion]" Component_="ProductInformation"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiThemeComponent">
+    <ATTRIBUTE name="UsedTheme" value="classic"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiUpgradeComponent">
+    <ROW UpgradeCode="[|UpgradeCode]" VersionMin="0.0.1" VersionMax="[|ProductVersion]" Attributes="257" ActionProperty="OLDPRODUCTS"/>
+    <ROW UpgradeCode="[|UpgradeCode]" VersionMin="[|ProductVersion]" Attributes="2" ActionProperty="AI_NEWERPRODUCTFOUND"/>
+  </COMPONENT>
+</DOCUMENT>

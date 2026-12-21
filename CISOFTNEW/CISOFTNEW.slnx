@@ -1,3 +1,14 @@
 <Solution>
-  <Project Path="CISOFTNEW/CISOFTNEW.csproj" />
+  <Configurations>
+    <BuildType Name="All" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Project Path="CISOFTNEW/CISOFTNEW.csproj">
+    <BuildType Solution="All|*" Project="Debug" />
+  </Project>
+  <Project Path="ECSoft/ECSoft.aiproj" Type="840c416c-b8f3-42bc-b0dd-f6bb14c9f8cb" Id="ca7a332f-33cb-4c26-baf3-0bd1af6882ce">
+    <BuildType Project="All" />
+    <Platform Project="?" />
+  </Project>
 </Solution>
