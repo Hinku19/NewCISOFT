@@ -91,6 +91,10 @@ namespace CISOFTNEW.Servicios
         /// y el "Mover" de la pantalla de Grupos.</summary>
         public int? LevelId { get; set; }
 
+        /// <summary>Condición médica en caso de emergencia (Students.MedicalCondition); null = ninguna.</summary>
+        [StringLength(200, ErrorMessage = "Máximo 200 caracteres.")]
+        public string? Condicion {get; set;}
+
         /// <summary>Código del nivel del grupo vigente, por ejemplo "1A" o "2AKIDS", o "GRADUADO" si ya
         /// terminó 5C. Solo lectura.</summary>
         public string? Nivel { get; set; }
@@ -119,6 +123,33 @@ namespace CISOFTNEW.Servicios
 
     /// <summary>Un renglón del historial del alumno: en qué grupo estuvo en cada periodo.</summary>
     public record PeriodoCursado(string? Periodo, string? DescripcionPeriodo, string? Grupo, string? Nivel, string? Maestro, DateTime? Fecha);
+
+    /// <summary>
+    /// Un renglón del Kardex: un grupo en el que estuvo el alumno (inscripción vigente). Lo arma la
+    /// pantalla Pantallas/ReporteKardex.razor con el historial (<see cref="ServicioAlumnos.Historial"/>),
+    /// los grupos de cada periodo (<see cref="ServicioGrupos.GruposDelPeriodo"/>) y el promedio
+    /// (<see cref="ServicioEvaluaciones"/>).
+    /// </summary>
+    /// <param name="GrupoId">null = no se encontró el grupo (eliminado, o dos grupos con el mismo nombre en el periodo).</param>
+    public record RenglonKardex(
+        int? GrupoId,
+        int? CodigoGrupo,
+        string? Grupo,
+        string? Periodo,
+        string? DescripcionPeriodo,
+        string? Nivel,
+        string? Maestro,
+        DateTime? HoraInicio,
+        DateTime? HoraFin,
+        string? Salon,
+        DateTime? FechaInscripcion)
+    {
+        /// <summary>Promedio final del alumno en el grupo; null = sin evaluación o sin calificaciones.</summary>
+        public decimal? Promedio { get; init; }
+
+        /// <summary>false = promedio parcial (le faltan calificaciones).</summary>
+        public bool PromedioCompleto { get; init; }
+    }
 
     /// <summary>Lo que dicen los catálogos SAT de un código postal: su ciudad (municipio) y sus colonias.</summary>
     public record DireccionCodigoPostal(string? Ciudad, List<string> Colonias)
@@ -288,6 +319,8 @@ namespace CISOFTNEW.Servicios
                 DescripcionPeriodo = r.Table.Columns.Contains("PeriodDescription") ? Texto(r, "PeriodDescription") : null,
                 BloodTypeId     =Entero(r,"BloodTypeId"),
                 AllergiesId = Entero(r, "AllergiesId"),
+                // Llega cuando ya se ejecutó la versión de Sql/NewCisoft_StudentData.sql con MedicalCondition
+                Condicion   = r.Table.Columns.Contains("MedicalCondition") ? Texto(r, "MedicalCondition") : null,
                 LevelId         = Entero(r, "LevelId"),
                 Nivel           = graduacion is null ? Texto(r, "LevelCode") : "GRADUADO",
                 FechaGraduacion = graduacion,
@@ -427,6 +460,7 @@ namespace CISOFTNEW.Servicios
                 P("@City",             Mayus(a.Ciudad)),
                 P("@AllergiesId",      a.AllergiesId),
                 P("@BloodTypeId",      a.BloodTypeId),
+                P("@MedicalCondition", Limpio(a.Condicion)),
                 P("@IsActive",         a.Activo),
                 // No. cliente STG (no es la matrícula). En UPDATE, NULL conserva el que ya tenía.
                 P("@ClientId",         int.TryParse(a.NoClienteStg, out int clienteStg) ? (object)clienteStg : null)
@@ -544,6 +578,7 @@ namespace CISOFTNEW.Servicios
             Revisar("Colonia",              Mayus(antes.Colonia),               Mayus(despues.Colonia));
             Revisar("Ciudad",               Mayus(antes.Ciudad),                Mayus(despues.Ciudad));
             Revisar("Alergia",              antes.AllergiesId,                  despues.AllergiesId);
+            Revisar("Condición médica",     Limpio(antes.Condicion),            Limpio(despues.Condicion));
             Revisar("Estado",               antes.Activo,                       despues.Activo);
 
             return campos;

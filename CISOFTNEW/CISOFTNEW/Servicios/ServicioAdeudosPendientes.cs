@@ -6,10 +6,24 @@ namespace CISOFTNEW.Servicios
 {
     public class ServicioAdeudosPendientes
     {
+        // Adeudos de las inscripciones actuales y del histórico (vista dbo.NewCisoft_AllInscriptions,
+        // script Sql/CrearVistaAllInscriptions.sql). Solo inscripciones numeradas, activas y con saldo.
+        private const string Adeudos = @"
+                SELECT
+                    StudentId,
+                    MAX(StudentName) AS StudentName,
+                    SUM(Balance) AS TotalDebt,
+                    COUNT(*) AS UnpaidInscriptionCount
+                FROM dbo.NewCisoft_AllInscriptions
+                WHERE InscriptionId IS NOT NULL
+                  AND Status = 1
+                  AND Balance > 0
+                GROUP BY StudentId";
+
         public int ContarAlumnosConAdeudo()
         {
             const string sql =
-                "SELECT COUNT(*) FROM dbo.vw_StudentDebtSummary;";
+                "SELECT COUNT(*) FROM (" + Adeudos + ") AS A;";
 
             object resultado = DataOperations.ExecuteScalar(
                 Connection.NewCiSoft(),
@@ -23,13 +37,8 @@ namespace CISOFTNEW.Servicios
 
         public DataTable ObtenerAlumnosConAdeudo()
         {
-            const string sql = @"
-                SELECT
-                    StudentId,
-                    StudentName,
-                    TotalDebt,
-                    UnpaidInscriptionCount
-                FROM dbo.vw_StudentDebtSummary
+            const string sql =
+                Adeudos + @"
                 ORDER BY TotalDebt DESC, StudentName;";
 
             DataSet ds = DataOperations.GetData(

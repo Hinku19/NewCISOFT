@@ -73,7 +73,17 @@ namespace CISOFTNEW.Servicios
     /// (activos, con sus alumnos inscritos y ya en el nivel siguiente) y cuántos alumnos se
     /// graduaron al cerrarlo. null = no hay nada que mostrar.
     /// </summary>
-    public record GruposSiguientes(string PeriodoOrigen, string DescripcionOrigen, int Grupos, int Alumnos, int? Graduados);
+    public record GruposSiguientes(string PeriodoOrigen, string DescripcionOrigen, int Grupos, int Alumnos, int? Graduados)
+    {
+        /// <summary>Inscripciones que pasan a InscriptionHistorical; null = el SP de la base es anterior.</summary>
+        public int? AlHistorico { get; init; }
+
+        /// <summary>Alumnos que pasan con calificación perfecta: su inscripción automática lleva "Descuento especial".</summary>
+        public List<AlumnoConDescuento> ConDescuento { get; init; } = new();
+    }
+
+    /// <summary>Alumno con calificación y asistencia perfectas en el periodo que se cerró.</summary>
+    public record AlumnoConDescuento(int Id, string Nombre);
 
     /// <summary>Lo que hará "Cerrar periodo", calculado sin cambiar nada.</summary>
     public class VistaPreviaCierre
@@ -169,6 +179,21 @@ namespace CISOFTNEW.Servicios
 
             string descripcion = (periodo.Descripcion ?? "").Trim();
 
+            // Al iniciar: alumnos con calificación perfecta (su inscripción automática lleva el tipo 4).
+            // Se calcula aquí, con el mismo criterio del reporte "Asistencia y calificación perfecta".
+            string? perfectos = null;
+            if (periodo.Id == 0)
+            {
+                try
+                {
+                    perfectos = string.Join(",", AlumnosConDescuento(LeerGruposSiguientes()).Select(a => a.Id));
+                }
+                catch (Exception ex)
+                {
+                    return $"No se pudo revisar quién tuvo calificación perfecta; no se inició el periodo. {ex.Message}";
+                }
+            }
+
             try
             {
                 EjecutarSP(
@@ -177,7 +202,9 @@ namespace CISOFTNEW.Servicios
                     new SqlParameter("@PeriodCode", SqlDbType.Int) { Value = codigo },
                     new SqlParameter("@PeriodDescription", SqlDbType.VarChar, 50) { Value = descripcion },
                     new SqlParameter("@StartDate", SqlDbType.Date) { Value = periodo.FechaInicio!.Value.Date },
-                    new SqlParameter("@EndDate", SqlDbType.Date) { Value = periodo.FechaFin!.Value.Date });
+                    new SqlParameter("@EndDate", SqlDbType.Date) { Value = periodo.FechaFin!.Value.Date },
+                    new SqlParameter("@UserId", SqlDbType.Int) { Value = (object?)SesionActual.Usuario?.UserId ?? DBNull.Value },
+                    new SqlParameter("@PerfectStudentIds", SqlDbType.VarChar, -1) { Value = (object?)perfectos ?? DBNull.Value });
             }
             catch (SqlException ex)
             {
@@ -250,8 +277,7 @@ namespace CISOFTNEW.Servicios
         /// </summary>
         public GruposSiguientes? VistaPreviaGruposSiguientes()
         {
-            DataSet ds = EjecutarSP(
-                new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "NEXTGROUPS" });
+            DataSet ds = LeerGruposSiguientes();
 
             if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                 return null;
@@ -263,9 +289,52 @@ namespace CISOFTNEW.Servicios
                 Convert.ToInt32(r["Groups"]),
                 Convert.ToInt32(r["Students"]),
                 // null = el SP de la base es anterior y no regresa este dato
-                r.Table.Columns.Contains("Graduated") ? Convert.ToInt32(r["Graduated"]) : null);
+                r.Table.Columns.Contains("Graduated") ? Convert.ToInt32(r["Graduated"]) : null)
+            {
+                AlHistorico = r.Table.Columns.Contains("InscriptionsToArchive") ? Convert.ToInt32(r["InscriptionsToArchive"]) : null,
+                ConDescuento = AlumnosConDescuento(ds)
+            };
 
-            return grupos.Grupos == 0 && (grupos.Graduados ?? 0) == 0 ? null : grupos;
+            return grupos.Grupos == 0 && (grupos.Graduados ?? 0) == 0 && (grupos.AlHistorico ?? 0) == 0 ? null : grupos;
+        }
+
+        /// <summary>Opción NEXTGROUPS: resumen del periodo de origen y candidatos a "Descuento especial".</summary>
+        private static DataSet LeerGruposSiguientes() =>
+            EjecutarSP(new SqlParameter("@Option", SqlDbType.VarChar, 10) { Value = "NEXTGROUPS" });
+
+        /// <summary>
+        /// De los candidatos de NEXTGROUPS (alumnos que pasan y cuyo grupo de origen se marcó como
+        /// evaluado), los que tuvieron calificación y asistencia perfectas: 100 % en todas las columnas,
+        /// incluida la asistencia (<see cref="CalificacionesGrupo.CalificacionPerfecta"/>). A un alumno
+        /// con calificaciones sin capturar no le toca.
+        /// </summary>
+        private static List<AlumnoConDescuento> AlumnosConDescuento(DataSet ds)
+        {
+            var lista = new List<AlumnoConDescuento>();
+
+            // Un SP anterior no regresa el segundo resultado
+            if (ds == null || ds.Tables.Count < 2)
+                return lista;
+
+            var evaluaciones = new ServicioEvaluaciones();
+
+            foreach (var grupo in ds.Tables[1].Rows.Cast<DataRow>()
+                         .GroupBy(r => Convert.ToInt32(r["SourceGroupId"]),
+                                  r => Convert.ToInt32(r["StudentId"])))
+            {
+                var candidatos = grupo.ToHashSet();
+                CalificacionesGrupo calificaciones = evaluaciones.Calificaciones(grupo.Key);
+
+                lista.AddRange(calificaciones.Alumnos
+                    .Where(a => candidatos.Contains(a.Alumno.Id) && calificaciones.CalificacionPerfecta(a))
+                    .Select(a => new AlumnoConDescuento(a.Alumno.Id, a.Alumno.Nombre)));
+            }
+
+            return lista
+                .GroupBy(a => a.Id)
+                .Select(g => g.First())
+                .OrderBy(a => a.Nombre, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
         }
 
         /// <summary>

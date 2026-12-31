@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace CISOFTNEW
@@ -10,6 +11,10 @@ namespace CISOFTNEW
         private bool? _pagosDebajoDeDatos;
         private int _altoDatos;
         private int _altoPago;
+
+        // Franja "calificación perfecta" debajo del tipo de alumno (fila propia en tlpInscripcionAlumno)
+        private Label lblAvisoPerfecta;
+        private const int FilaAvisoPerfecta = 4;
 
         private int EscalarDiseno(int pixeles)
         {
@@ -40,8 +45,10 @@ namespace CISOFTNEW
             int subtituloPago = EscalarDiseno(30);
             int etiquetaPago = EscalarDiseno(26);
             int ayudaPago = EscalarDiseno(24);
+            int avisoDatos = EscalarDiseno(34);
 
             tlpInscripcionAlumno.SuspendLayout();
+            CrearAvisoCalificacionPerfecta();
             tlpInscripcionAlumno.RowStyles.Clear();
             tlpInscripcionAlumno.RowStyles.Add(new RowStyle(SizeType.Absolute, tituloDatos));
             tlpInscripcionAlumno.RowStyles.Add(new RowStyle(SizeType.Absolute, subtituloDatos));
@@ -49,6 +56,10 @@ namespace CISOFTNEW
             {
                 tlpInscripcionAlumno.RowStyles.Add(new RowStyle(SizeType.Absolute, etiquetaDatos));
                 tlpInscripcionAlumno.RowStyles.Add(new RowStyle(SizeType.Absolute, campoDatos));
+
+                // Debajo de "No. inscripción / Tipo de alumno / Cliente"
+                if (i == 0)
+                    tlpInscripcionAlumno.RowStyles.Add(new RowStyle(SizeType.Absolute, avisoDatos));
             }
             tlpInscripcionAlumno.RowStyles.Add(new RowStyle(SizeType.Absolute, 0F));
             tlpInscripcionAlumno.ResumeLayout(true);
@@ -75,7 +86,7 @@ namespace CISOFTNEW
             tlpCamposPago.ResumeLayout(true);
 
             // Incluye el relleno de las tarjetas y sus márgenes exteriores.
-            _altoDatos = tituloDatos + subtituloDatos + 5 * (etiquetaDatos + campoDatos)
+            _altoDatos = tituloDatos + subtituloDatos + 5 * (etiquetaDatos + campoDatos) + avisoDatos
                 + pnlDatosInscripcion.Padding.Vertical + pnlDatosInscripcion.Margin.Vertical
                 + EscalarDiseno(4);
             _altoPago = tituloPago + subtituloPago + 7 * (etiquetaPago + ayudaPago)
@@ -101,6 +112,40 @@ namespace CISOFTNEW
                 importe.Margin = new Padding(EscalarDiseno(4), 0, EscalarDiseno(4), EscalarDiseno(3));
                 importe.Height = EscalarDiseno(36);
             }
+        }
+
+        /// <summary>
+        /// Agrega, debajo del tipo de alumno, la franja que avisa que el alumno tuvo calificación
+        /// perfecta el periodo pasado. Recorre una fila hacia abajo los controles de la fila 4 en adelante.
+        /// </summary>
+        private void CrearAvisoCalificacionPerfecta()
+        {
+            TableLayoutPanel tabla = tlpInscripcionAlumno;
+
+            foreach (Control control in tabla.Controls.Cast<Control>().ToList())
+            {
+                int fila = tabla.GetRow(control);
+                if (fila >= FilaAvisoPerfecta)
+                    tabla.SetRow(control, fila + 1);
+            }
+            tabla.RowCount += 1;
+
+            lblAvisoPerfecta = new Label
+            {
+                Name = "lblAvisoPerfecta",
+                AutoSize = false,
+                Dock = DockStyle.Fill,
+                Text = "★  Este alumno tuvo calificación perfecta el periodo pasado",
+                TextAlign = ContentAlignment.MiddleLeft,
+                BackColor = Color.FromArgb(220, 252, 231),
+                ForeColor = Color.FromArgb(21, 101, 52),
+                Font = new Font(lblTipoAlumno.Font.FontFamily, 10F, FontStyle.Bold),
+                Margin = new Padding(EscalarDiseno(4), EscalarDiseno(4), EscalarDiseno(4), 0),
+                Padding = new Padding(EscalarDiseno(10), 0, 0, 0),
+                Visible = false
+            };
+            tabla.Controls.Add(lblAvisoPerfecta, 1, FilaAvisoPerfecta);
+            tabla.SetColumnSpan(lblAvisoPerfecta, 2);
         }
 
         private static void PrepararEsquinas(Control panel, int radio)

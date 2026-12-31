@@ -30,6 +30,14 @@ namespace CISOFTNEW.Servicios
                 "/reportes/info-alumnos"),
 
             new Reporte(
+                "kardex",
+                "Kardex del alumno",
+                "Todos los grupos en los que ha estado un alumno: ciclo, grupo, nivel, maestro, horario, salón, fecha de inscripción y promedio final. Se genera en PDF.",
+                "Alumnos",
+                "E81C",
+                "/reportes/kardex"),
+
+            new Reporte(
                 "alumnos-por-grupo",
                 "Alumnos por grupo",
                 "Alumnos de los grupos que elijas de una etapa, con teléfono, correo y promedio del bimestre. Un grupo por hoja, en PDF, o en Excel para filtrar y ordenar.",

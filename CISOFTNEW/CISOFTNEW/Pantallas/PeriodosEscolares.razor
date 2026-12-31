@@ -342,15 +342,37 @@
                                 <dd>@gruposSiguientes.Alumnos</dd>
                                 <dt>Se graduaron al cerrar (5C)</dt>
                                 <dd>@(gruposSiguientes.Graduados?.ToString() ?? "No disponible: falta actualizar el SP NewCisoft_AcademicPeriods")</dd>
+                                <dt>Inscripciones que pasan al histórico</dt>
+                                <dd>@(gruposSiguientes.AlHistorico?.ToString() ?? "No disponible: falta actualizar el SP NewCisoft_AcademicPeriods")</dd>
+                                <dt>Con descuento especial</dt>
+                                <dd>@gruposSiguientes.ConDescuento.Count</dd>
                             </dl>
                             @if (gruposSiguientes.Grupos > 0)
                             {
                                 <p class="ayuda" style="margin: 0">
                                     Cada grupo nuevo sale de uno del periodo anterior, con el nivel siguiente y el mismo
                                     maestro, salón y horario. Los alumnos pasan a ese nivel, también los que deben dinero,
-                                    y quedan <strong>inactivos</strong> hasta que se inscriben. Si a los 15 días del inicio
-                                    no se han inscrito, salen del grupo. Los grupos nacen <strong>activos</strong>.
+                                    y siguen <strong>activos</strong> con una inscripción automática (sin número) hasta que
+                                    se inscriben. Si a los 15 días del inicio no se han inscrito, salen del grupo y quedan
+                                    inactivos. Los grupos nacen <strong>activos</strong>.
                                 </p>
+                            }
+                            <p class="ayuda" style="margin: 0">
+                                Todas las inscripciones del periodo anterior pasan al histórico: se siguen viendo en
+                                Kardex, evaluaciones, reportes y Pagos (las deudas se pueden seguir abonando).
+                            </p>
+                            @if (gruposSiguientes.ConDescuento.Count > 0)
+                            {
+                                <p class="ayuda" style="margin: 0">
+                                    Tuvieron <strong>calificación perfecta</strong>: su inscripción automática queda como
+                                    "Descuento especial".
+                                </p>
+                                <ul style="margin: 0; max-height: 9rem; overflow-y: auto">
+                                    @foreach (var a in gruposSiguientes.ConDescuento)
+                                    {
+                                        <li>@a.Nombre</li>
+                                    }
+                                </ul>
                             }
                         }
                     }

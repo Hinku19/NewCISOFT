@@ -1,0 +1,310 @@
+@page "/reportes/kardex"
+@using CISOFTNEW.Servicios.Pdf
+@inject ServicioAlumnos Alumnos
+@inject ServicioGrupos Grupos
+@inject ServicioEvaluaciones Evaluaciones
+@inject ServicioExportar Exportar
+
+<header class="encabezado">
+    <div>
+        <div class="migas"><a href="/reportes">Reportes</a> / Kardex del alumno</div>
+        <h1>Kardex del alumno</h1>
+        <p class="subtitulo">
+            Todos los grupos en los que ha estado el alumno: ciclo, grupo, maestro, horario, salón y promedio final.
+            @* <span class="insignia activo">Historial completo · sin inscripciones canceladas</span> *@
+        </p>
+    </div>
+    <div class="acciones no-imprimir">
+        <button type="button" class="btn btn-primario"
+                disabled="@(elegido is null || generando)"
+                @onclick="GenerarPdf">
+            <span class="ico" aria-hidden="true">&#xEA90;</span> @(generando ? "Generando…" : "Generar PDF")
+        </button>
+    </div>
+</header>
+
+<section class="tarjeta filtros compactos" aria-label="Elegir alumno">
+    <div class="campo" style="flex: 1; min-width: 260px; position: relative">
+        <label for="buscar">Alumno</label>
+        @if (elegido is null)
+        {
+            <input id="buscar" type="search" class="control" autocomplete="off"
+                   placeholder="Escribe matrícula o nombre"
+                   @bind="busqueda" @bind:event="oninput" @bind:after="BuscarAlumnos" />
+            @if (sugerencias.Count > 0)
+            {
+                <div class="tarjeta" role="listbox"
+                     style="position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin-top: 4px; padding: 4px; max-height: 260px; overflow-y: auto">
+                    @foreach (var a in sugerencias)
+                    {
+                        var alumno = a;
+                        <button type="button" class="btn" role="option"
+                                style="display: block; width: 100%; text-align: left; height: auto; padding: 6px 10px"
+                                @onclick="() => ElegirAlumno(alumno)">
+                            <strong>@alumno.Matricula</strong> · @alumno.NombreCompleto
+                        </button>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="control" style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span><strong>@elegido.Matricula</strong> · @elegido.NombreCompleto</span>
+                <button type="button" class="btn btn-icono" title="Elegir otro alumno"
+                        aria-label="Quitar alumno elegido" @onclick="QuitarAlumno">
+                    <span class="ico" aria-hidden="true">&#xE711;</span>
+                </button>
+            </div>
+        }
+    </div>
+</section>
+
+@if (mensaje is not null)
+{
+    <div class="vacio" role="alert">@mensaje</div>
+}
+
+<section class="tarjeta tabla-contenedor" aria-label="Vista previa">
+    @if (errorCarga is not null)
+    {
+        <div class="vacio" role="alert">No se pudo cargar el kardex. @errorCarga</div>
+    }
+    else if (elegido is null)
+    {
+        <div class="vacio">Busca y elige un alumno para ver su kardex.</div>
+    }
+    else if (renglones.Count == 0)
+    {
+        <div class="vacio">El alumno no tiene grupos registrados.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Ciclo</th>
+                    <th scope="col">Grupo</th>
+                    <th scope="col">Nivel</th>
+                    <th scope="col">Maestro</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Salón</th>
+                    <th scope="col">Inscripción</th>
+                    <th scope="col" style="text-align: right">Promedio</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in renglones)
+                {
+                    <tr>
+                        <td>@r.Periodo</td>
+                        <td>@(r.Grupo ?? "Sin grupo")</td>
+                        <td>@r.Nivel</td>
+                        <td>@r.Maestro</td>
+                        <td class="texto-sec">@Horario(r)</td>
+                        <td class="texto-sec">@r.Salon</td>
+                        <td class="texto-sec">@r.FechaInscripcion?.ToString("dd/MM/yyyy")</td>
+                        <td style="text-align: right">
+                            @if (r.Promedio is decimal p)
+                            {
+                                <span class="insignia @(p >= ServicioEvaluaciones.Minima ? "activo" : "inactivo")">
+                                    @($"{p:0.0}{(r.PromedioCompleto ? "" : "*")}")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="texto-sec">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pie-tabla">
+        <span>@Resumen</span>
+    </div>
+</section>
+
+@code {
+    private bool alumnosCargados;
+    private string busqueda = "";
+    private List<Alumno> sugerencias = new();
+    private Alumno? elegido;
+
+    private List<RenglonKardex> renglones = new();
+    private string? errorCarga;
+    private string? mensaje;
+    private bool generando;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            Alumnos.CargarAlumnos();
+            alumnosCargados = true;
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo cargar la lista de alumnos. {ex.Message}";
+        }
+    }
+
+    private void BuscarAlumnos()
+    {
+        var q = busqueda.Trim();
+        sugerencias = q.Length < 2 || !alumnosCargados
+            ? new()
+            : Alumnos.Buscar(q, "", "", "").Take(10).ToList();
+    }
+
+    private void ElegirAlumno(Alumno a)
+    {
+        busqueda = "";
+        sugerencias = new();
+        string? aviso = null;
+
+        // La lista general no trae nivel ni graduación: se lee la ficha completa (la misma de Alumnos)
+        try
+        {
+            elegido = Alumnos.ObtenerPorMatricula(a.Matricula ?? "") ?? a;
+        }
+        catch (Exception ex)
+        {
+            elegido = a;
+            aviso = $"No se pudo leer el nivel actual del alumno. {ex.Message}";
+        }
+
+        Cargar();   // limpia el mensaje: el aviso va después
+        mensaje ??= aviso;
+    }
+
+    private void QuitarAlumno()
+    {
+        elegido = null;
+        renglones = new();
+        errorCarga = null;
+        mensaje = null;
+    }
+
+    /// <summary>
+    /// Arma el kardex sin SP propio: el historial del alumno (SP de alumnos, HISTORY) trae ciclo, grupo,
+    /// nivel, maestro y fecha; el horario, el salón y el Id del grupo salen de los grupos de cada
+    /// periodo, empatando por nombre del grupo; con el Id se calcula el promedio final (el mismo de la
+    /// pantalla de Evaluación). Del periodo más antiguo al más reciente.
+    /// </summary>
+    private void Cargar()
+    {
+        mensaje = null;
+        errorCarga = null;
+        renglones = new();
+
+        if (elegido is null || !int.TryParse(elegido.Matricula, out int alumnoId))
+            return;
+
+        try
+        {
+            var historial = Alumnos.Historial(elegido.Matricula!);
+
+            // Código del periodo ("202610") -> periodo, para buscar sus grupos y ordenar por fecha de inicio
+            var periodos = Grupos.Periodos()
+                .Where(p => p.Codigo is not null)
+                .GroupBy(p => p.Codigo!)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            // Los grupos de cada periodo se leen una sola vez, aunque el alumno haya estado en varios
+            var gruposPorPeriodo = new Dictionary<int, List<Grupo>>();
+
+            Grupo? BuscarGrupo(PeriodoEscolar? periodo, string? nombre)
+            {
+                if (periodo is null || string.IsNullOrWhiteSpace(nombre))
+                    return null;
+
+                if (!gruposPorPeriodo.TryGetValue(periodo.Id, out var grupos))
+                    gruposPorPeriodo[periodo.Id] = grupos = Grupos.GruposDelPeriodo(periodo.Id);
+
+                // Si hubiera dos grupos con el mismo nombre en el periodo no se sabe cuál es: sin datos del grupo
+                var iguales = grupos
+                    .Where(g => string.Equals(g.Nombre, nombre.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .Take(2)
+                    .ToList();
+
+                return iguales.Count == 1 ? iguales[0] : null;
+            }
+
+            renglones = historial
+                .Select(h =>
+                {
+                    PeriodoEscolar? periodo = h.Periodo is not null && periodos.TryGetValue(h.Periodo, out var p) ? p : null;
+                    Grupo? grupo = BuscarGrupo(periodo, h.Grupo);
+
+                    var renglon = new RenglonKardex(
+                        grupo?.Id,
+                        grupo?.Codigo,
+                        h.Grupo,
+                        h.Periodo,
+                        h.DescripcionPeriodo,
+                        h.Nivel,
+                        h.Maestro,
+                        grupo?.HoraInicio,
+                        grupo?.HoraFin,
+                        grupo?.Salon,
+                        h.Fecha);
+
+                    var calificado = grupo is null
+                        ? null
+                        : Evaluaciones.AlumnosConPromedio(grupo.Id).FirstOrDefault(a => a.Id == alumnoId);
+
+                    return (Inicio: periodo?.FechaInicio,
+                            Renglon: calificado is null
+                                ? renglon
+                                : renglon with { Promedio = calificado.Promedio, PromedioCompleto = calificado.PromedioCompleto });
+                })
+                .OrderBy(x => x.Inicio ?? DateTime.MaxValue)
+                .ThenBy(x => x.Renglon.FechaInscripcion ?? DateTime.MaxValue)
+                .Select(x => x.Renglon)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+        }
+    }
+
+    private async Task GenerarPdf()
+    {
+        if (elegido is null)
+            return;
+
+        generando = true;
+        mensaje = null;
+        await Task.Yield();   // que se vea "Generando…" antes de armar el PDF
+
+        try
+        {
+            var documento = new KardexPdf(elegido, renglones, DateTime.Now);
+            string nombre = $"Kardex {elegido.Matricula}";
+            await Task.Run(() => Exportar.GuardarPDF(nombre, documento));
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"No se pudo generar el PDF. {ex.Message}";
+        }
+        finally
+        {
+            generando = false;
+        }
+    }
+
+    private static string Horario(RenglonKardex r) =>
+        r.HoraInicio is null
+            ? ""
+            : r.HoraFin is null
+                ? $"{r.HoraInicio:HH:mm}"
+                : $"{r.HoraInicio:HH:mm} – {r.HoraFin:HH:mm}";
+
+    private string Resumen => renglones.Count == 0
+        ? "Sin resultados"
+        : $"{renglones.Count} {(renglones.Count == 1 ? "grupo cursado" : "grupos cursados")}";
+}

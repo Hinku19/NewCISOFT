@@ -33,6 +33,10 @@ namespace CISOFTNEW
         int ModoInscripcion;
         public event EventHandler BackRequested;
 
+        // StudentTypes: "Descuento especial". "Iniciar periodo" se lo pone a la inscripción automática
+        // de los alumnos con calificación perfecta (siempre es el 4).
+        private const int TipoDescuentoEspecial = 4;
+
         // El diseñador necesita el constructor sin parámetros.
         public Op_EnrollmentsDirectory() : this(null)
         {
@@ -815,6 +819,7 @@ namespace CISOFTNEW
             try
             {
                 ModoInscripcion = 0;
+                MostrarAvisoPerfecta(false);
                 _studentIdSeleccionado = null;
                 _inscripcionIdSeleccionada = null;
                 _enrollmentRowId = null;
@@ -862,6 +867,12 @@ namespace CISOFTNEW
                 _cargandoInscripcion = false;
             }
             txtAlumnoId.Focus();
+        }
+
+        private void MostrarAvisoPerfecta(bool mostrar)
+        {
+            if (lblAvisoPerfecta != null)
+                lblAvisoPerfecta.Visible = mostrar;
         }
 
         private DataRow ConsultarAlumno(int id)
@@ -920,6 +931,7 @@ namespace CISOFTNEW
             if (_seleccionandoAlumno || _cargandoInscripcion) return;
             _studentIdSeleccionado = null;
             _clientIdAlumno = null;
+            MostrarAvisoPerfecta(false);
             _seleccionandoAlumno = true;
             try { txtNombreAlumno.Clear(); txtClientId.Clear(); }
             finally { _seleccionandoAlumno = false; }
@@ -931,6 +943,7 @@ namespace CISOFTNEW
             if (_seleccionandoAlumno || _cargandoInscripcion) return;
             _studentIdSeleccionado = null;
             _clientIdAlumno = null;
+            MostrarAvisoPerfecta(false);
             _seleccionandoAlumno = true;
             try { txtAlumnoId.Clear(); txtClientId.Clear(); }
             finally { _seleccionandoAlumno = false; }
@@ -993,6 +1006,7 @@ namespace CISOFTNEW
                     if (!_enrollmentRowId.HasValue)
                     {
                         ModoInscripcion = 1;
+                        MostrarAvisoPerfecta(false);
                         lblEstadoCaptura.Text = "Nueva inscripción";
                     }
                     else
@@ -1016,6 +1030,9 @@ namespace CISOFTNEW
                         _totalInscripcion = LeerDecimal(fila["Total"]) ?? 0;
                         _totalOriginal = _totalInscripcion;
                         _tipoOriginal = fila.IsNull("StudentTypeId") ? (int?)null : Convert.ToInt32(fila["StudentTypeId"]);
+                        // Automática (sin número) con "Descuento especial": tuvo calificación perfecta.
+                        // El tipo se puede cambiar; el aviso se quita cuando la inscripción ya tiene número.
+                        MostrarAvisoPerfecta(!_inscripcionIdSeleccionada.HasValue && _tipoOriginal == TipoDescuentoEspecial);
                         _saldoBase = LeerDecimal(fila["Balance"]) ?? 0;
                         _pagadoAnterior = _totalInscripcion - _saldoBase;
                         if (!_inscripcionIdSeleccionada.HasValue && _totalInscripcion == 0 &&
@@ -1040,7 +1057,8 @@ namespace CISOFTNEW
                         if (cmbEtapa.SelectedItem is DataRowView etapa)
                             lblCicloEscolar.Text = Convert.ToString(etapa["PeriodCode"]);
                         int? estado = fila.IsNull("Status") ? (int?)null : Convert.ToInt32(fila["Status"]);
-                        bool pendiente = !_inscripcionIdSeleccionada.HasValue && estado == 1;
+                        // Pendiente de numerar: la automática de "Iniciar periodo" (Status 0) o una con Status 1
+                        bool pendiente = !_inscripcionIdSeleccionada.HasValue && (estado ?? 0) <= 1;
                         ModoInscripcion = pendiente || (_inscripcionIdSeleccionada.HasValue && estado == 1) ? 2 : 3;
                         if (pendiente) lblEstadoCaptura.Text = "Pendiente de numerar";
                     }
